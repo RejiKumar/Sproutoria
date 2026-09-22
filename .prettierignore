@@ -1,0 +1,14 @@
+node_modules
+.expo
+dist
+android
+ios
+package-lock.json
+.env
+.env.*
+*.jks
+*.keystore
+service-account*.json
+WonderSprout-OpenSpec-Roadmap-v1
+WonderSprout-OpenSpec-Roadmap-v2
+openspec

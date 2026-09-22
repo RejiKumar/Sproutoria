@@ -1,0 +1,89 @@
+name: Release QA APK
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: release-qa-apk
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-qa-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: QA branch gate
+        if: github.ref_name != 'qa'
+        run: |
+          echo "::error::release-qa-apk may only be dispatched on the 'qa' branch (current: ${{ github.ref_name }})"
+          exit 1
+
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Tests
+        run: npm run test
+      - name: Format check
+        run: npm run format:check
+
+      - name: Read version and build number
+        run: |
+          echo "version=$(node -p "require('./app.json').expo.version")" >> "$GITHUB_ENV"
+          echo "versionCode=$(node -p "require('./app.json').expo.android.versionCode")" >> "$GITHUB_ENV"
+          echo "sha_short=${GITHUB_SHA::8}" >> "$GITHUB_ENV"
+
+      - name: Validate QA environment
+        env:
+          EXPO_PUBLIC_APP_ENV: qa
+          EXPO_PUBLIC_FIREBASE_API_KEY: ${{ secrets.QA_FIREBASE_API_KEY }}
+          EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ secrets.QA_FIREBASE_AUTH_DOMAIN }}
+          EXPO_PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.QA_FIREBASE_PROJECT_ID }}
+          EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ secrets.QA_FIREBASE_STORAGE_BUCKET }}
+          EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.QA_FIREBASE_MESSAGING_SENDER_ID }}
+          EXPO_PUBLIC_FIREBASE_APP_ID: ${{ secrets.QA_FIREBASE_APP_ID }}
+        run: npm run validate:env -- qa
+
+      - name: Prebuild Android project
+        run: npx expo prebuild --platform android --no-install --clean
+
+      - name: Apply release signing config
+        env:
+          QA_KEYSTORE_BASE64: ${{ secrets.QA_KEYSTORE_BASE64 }}
+          QA_KEYSTORE_PASSWORD: ${{ secrets.QA_KEYSTORE_PASSWORD }}
+          QA_KEY_ALIAS: ${{ secrets.QA_KEY_ALIAS }}
+          QA_KEY_PASSWORD: ${{ secrets.QA_KEY_PASSWORD }}
+        run: node scripts/patch-gradle-signing.mjs
+
+      - name: Build signed release APK
+        working-directory: android
+        run: ./gradlew assembleRelease
+
+      - name: Stage artifact
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/wondersprout-qa-${{ env.version }}-${{ env.versionCode }}-${{ env.sha_short }}.apk"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: wondersprout-qa-${{ env.version }}-${{ env.versionCode }}-${{ env.sha_short }}.apk
+          path: dist/wondersprout-qa-${{ env.version }}-${{ env.versionCode }}-${{ env.sha_short }}.apk
+          if-no-files-found: error
