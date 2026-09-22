@@ -64,6 +64,9 @@ jobs:
       - name: Prebuild Android project
         run: npx expo prebuild --platform android --no-install --clean
 
+      - name: Patch Rive Android CMake (libc++ link fix)
+        run: node scripts/patch-rive-android-cmake.mjs
+
       - name: Apply release signing config
         env:
           QA_KEYSTORE_BASE64: ${{ secrets.QA_KEYSTORE_BASE64 }}

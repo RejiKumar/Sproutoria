@@ -69,6 +69,21 @@ npx expo run:android      # builds and launches the dev client on a device/emula
 
 A physical device attached over adb works too; confirm with `adb devices`.
 
+The generated `android/` folder is a build artifact (gitignored); re-run `npx expo run:android`
+or `npx expo prebuild` to regenerate it.
+
+### Windows/Linux native build troubleshooting
+
+- **Rive CMake link failure**: `@rive-app/react-native` links `librive.so` with
+  `-Wl,--no-undefined` but never adds libc++ to the link line, so the build fails with
+  undefined symbols (`__cxa_guard_acquire`, `operator new`, `std::__ndk1::*`, …). The
+  `scripts/patch-rive-android-cmake.mjs` script (run automatically in CI) injects
+  `-lc++_shared` into `CMAKE_CXX_STANDARD_LIBRARIES`. If you rebuild manually after an
+  `npm ci`, re-run `node scripts/patch-rive-android-cmake.mjs` first.
+- If the rive Android module picks an incompatible CMake version, set
+  `CMAKE_VERSION=<installed-version>` in the build environment (e.g. `3.30.5`) and restart
+  the Gradle daemon (`./gradlew --stop`) after changing env vars.
+
 ## EAS
 
 ```bash

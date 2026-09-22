@@ -6,7 +6,6 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "wondersprout",
-    "userInterfaceStyle": "automatic",
     "android": {
       "package": "com.wondersprout.app",
       "versionCode": 1,

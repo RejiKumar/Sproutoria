@@ -45,6 +45,11 @@ firebase*.json
 # typescript
 *.tsbuildinfo
 
+# ide + local logs
+.idea/
+.vscode/
+*.log
+
 example
 
 # generated native folders

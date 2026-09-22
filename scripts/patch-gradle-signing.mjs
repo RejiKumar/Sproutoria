@@ -10,8 +10,9 @@ function fail(message) {
 
 const keystoreBase64 = process.env.QA_KEYSTORE_BASE64 ?? '';
 if (!keystoreBase64) {
-  console.log('patch-gradle-signing: skip (QA_KEYSTORE_BASE64 not set)');
-  process.exit(0);
+  fail(
+    'QA_KEYSTORE_BASE64 not set — release signing cannot proceed (set QA signing secrets before dispatching release-qa-apk)',
+  );
 }
 
 const password = process.env.QA_KEYSTORE_PASSWORD ?? '';
