@@ -7,7 +7,32 @@ and dashboard stages build on; Stage 03 adds the app shell (Home/World/Play/Prog
 gated Parent route) with reusable loading, empty, error, and offline-aware states; Stage 04 layers
 the design system (tokens + presentational components) over that shell. Stage 05 locks the typed
 content model — worlds, skills, games, levels, questions, rewards, characters, world items,
-achievements, and assets — that the game, world, and progression stages render from.
+achievements, and assets — that the game, world, and progression stages render from. Stage 06 adds a
+reusable, data-driven game engine that plays any authored game through one generic screen.
+
+> **Branches and releases**: nothing in this project is automatic. People review, verify, and
+> approve every step (see [Branching & approval flow](#branching--approval-flow)).
+
+## Stage 06: game engine
+
+- **Pure engine core** in `src/game/` (no React/Firestore/network): question rules
+  (`rules.ts` — pick-one, pick-many, sequence, match, open), session lifecycle
+  (`session.ts` — start/answer/advance/complete as pure reductions over a `PlaySession`),
+  scoring (`scoring.ts` — per-question points, half credit for overtime, accuracy),
+  timing (`timing.ts` — elapsed/remaining/overtime, non-total so kids can still answer),
+  and reward resolution (`rewards.ts` — collectible/badge/currency per level, surfaced with the
+  result, never persisted).
+- **One generic screen + one route**: `app/play/[gameId].tsx` + `src/components/GameScreen.tsx`
+  render any game from its `GameDefinition`/levels/questions via `@/data` — no per-game-kind
+  screens, satisfying "a generic game definition renders without a dedicated screen." Play and
+  World tabs link to it when a game exists and keep their earlier strings while content is empty.
+- **Validation stays the gate**: the route only starts sessions for ids present in the validated
+  content pack, with loading/empty/error/retry states identical to the rest of the shell.
+- **Session state** lives in a non-persisted Zustand slice (`src/state/playSessionStore.ts`);
+  progression/reward persistence is a later stage.
+- Levels may now declare `rewardIds` (optional, additive to the Stage 05 model), validated by
+  `validateContentPack`.
+- No first-games content, world-building UI, or progression yet — later stages build on this engine.
 
 > **Branches and releases**: nothing in this project is automatic. People review, verify, and
 > approve every step (see [Branching & approval flow](#branching--approval-flow)).

@@ -1,18 +1,57 @@
 import { useRouter } from 'expo-router';
 
-import { EmptyState } from '@/components/state-views';
+import { EmptyState, LoadingState } from '@/components/state-views';
+import { useContentPack } from '@/data';
+import { Card } from '@/design-system/Card';
 import { Screen } from '@/design-system/Screen';
+import { Text } from '@/design-system/Text';
 
 export default function PlayTab() {
   const router = useRouter();
+  const contentPack = useContentPack();
+
+  if (contentPack.isPending) {
+    return (
+      <Screen>
+        <LoadingState />
+      </Screen>
+    );
+  }
+
+  if (contentPack.isError || !contentPack.data) {
+    return (
+      <Screen>
+        <EmptyState
+          title="Games arrive in a later stage"
+          message="Head to the World tab to see what's ready to explore."
+          actionLabel="View World"
+          onAction={() => router.push('/world')}
+        />
+      </Screen>
+    );
+  }
+
+  if (contentPack.data.games.length === 0) {
+    return (
+      <Screen>
+        <EmptyState
+          title="Games arrive in a later stage"
+          message="Head to the World tab to see what's ready to explore."
+          actionLabel="View World"
+          onAction={() => router.push('/world')}
+        />
+      </Screen>
+    );
+  }
+
   return (
     <Screen>
-      <EmptyState
-        title="Games arrive in a later stage"
-        message="Head to the World tab to see what's ready to explore."
-        actionLabel="View World"
-        onAction={() => router.push('/world')}
-      />
+      <Text variant="heading">Play</Text>
+      {contentPack.data.games.map((game) => (
+        <Card key={game.id} id={game.id} onPress={() => router.push(`/play/${game.id}`)}>
+          <Text variant="label">{game.name}</Text>
+        </Card>
+      ))}
     </Screen>
   );
 }

@@ -1,9 +1,13 @@
+import { useRouter } from 'expo-router';
+
 import { useContentPack } from '@/data';
 import { ErrorState, LoadingState } from '@/components/state-views';
+import { Card } from '@/design-system/Card';
 import { Screen } from '@/design-system/Screen';
 import { Text } from '@/design-system/Text';
 
 export default function WorldTab() {
+  const router = useRouter();
   const contentPack = useContentPack();
 
   if (contentPack.isPending) {
@@ -46,6 +50,11 @@ export default function WorldTab() {
       <Text variant="caption" color="textMuted" style={styles.centered}>
         {skillCount} skills · {gameCount} games ready to explore.
       </Text>
+      {contentPack.data?.games.map((game) => (
+        <Card key={game.id} id={game.id} onPress={() => router.push(`/play/${game.id}`)}>
+          <Text variant="label">{game.name}</Text>
+        </Card>
+      ))}
     </Screen>
   );
 }

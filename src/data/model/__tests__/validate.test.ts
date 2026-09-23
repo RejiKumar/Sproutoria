@@ -170,6 +170,35 @@ describe('validateContentPack', () => {
     expect(validateContentPack(pack).ok).toBe(true);
   });
 
+  it('rejects a level referencing an unknown reward', () => {
+    const pack = basePack();
+    pack.rewards = [{ id: 'reward-1', kind: 'badge', name: 'Sticker' }];
+    pack.levels = [
+      {
+        id: 'level-1',
+        gameId: 'game-1',
+        order: 1,
+        questionIds: [],
+        rewardIds: ['reward-1', 'reward-missing'],
+      },
+    ];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'levels.level-1.rewardIds')).toBe(true);
+    }
+  });
+
+  it('accepts a level whose rewards exist', () => {
+    const pack = basePack();
+    pack.games = [{ id: 'game-1', kind: 'monster-count', name: 'G', skillIds: [] }];
+    pack.rewards = [{ id: 'reward-1', kind: 'badge', name: 'Sticker' }];
+    pack.levels = [
+      { id: 'level-1', gameId: 'game-1', order: 1, questionIds: [], rewardIds: ['reward-1'] },
+    ];
+    expect(validateContentPack(pack).ok).toBe(true);
+  });
+
   it('rejects an item referencing an unknown world', () => {
     const pack = basePack();
     pack.items = [{ id: 'item-1', worldId: 'world-missing', kind: 'plant', name: 'Seedling' }];

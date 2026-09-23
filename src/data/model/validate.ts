@@ -5,6 +5,7 @@ import {
   type GameDefinition,
   type LevelDefinition,
   type QuestionDefinition,
+  type RewardDefinition,
   type SkillDefinition,
   type WorldDefinition,
   type WorldItemDefinition,
@@ -109,6 +110,9 @@ export function validateContentPack(pack: unknown): ContentPackValidationResult 
   const worldIds = new Set(
     (pack.worlds as Partial<WorldDefinition>[] | undefined)?.map((w) => w.id as string) ?? [],
   );
+  const rewardIds = new Set(
+    (pack.rewards as Partial<RewardDefinition>[] | undefined)?.map((r) => r.id as string) ?? [],
+  );
 
   if (Array.isArray(pack.games)) {
     for (const game of pack.games as Partial<GameDefinition>[]) {
@@ -136,6 +140,16 @@ export function validateContentPack(pack: unknown): ContentPackValidationResult 
             errors.push({
               path: `levels.${levelId}.questionIds`,
               message: `Level ${levelId} references an unknown question ${questionId}.`,
+            });
+          }
+        }
+      }
+      if (Array.isArray(level.rewardIds)) {
+        for (const rewardId of level.rewardIds) {
+          if (!rewardIds.has(rewardId)) {
+            errors.push({
+              path: `levels.${levelId}.rewardIds`,
+              message: `Level ${levelId} references an unknown reward ${rewardId}.`,
             });
           }
         }

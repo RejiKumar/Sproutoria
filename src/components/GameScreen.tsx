@@ -1,0 +1,201 @@
+import { useState } from 'react';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+
+import { Button } from '@/design-system/Button';
+import { Card } from '@/design-system/Card';
+import { Screen } from '@/design-system/Screen';
+import { Text } from '@/design-system/Text';
+import { EmptyState, ErrorState, LoadingState } from '@/components/state-views';
+import { getActiveQuestion } from '@/game/session';
+import type { PlaySession } from '@/game/types';
+import { colors } from '@/theme/colors';
+import { radii } from '@/theme/radii';
+import { spacing } from '@/theme/spacing';
+
+export interface GameScreenProps {
+  session: PlaySession | null;
+  pending: boolean;
+  error: unknown;
+  onRetry: () => void;
+  onSubmitAnswer: (answer: unknown) => void;
+  onDone: () => void;
+}
+
+export function GameScreen({
+  session,
+  pending,
+  error,
+  onRetry,
+  onSubmitAnswer,
+  onDone,
+}: GameScreenProps) {
+  if (pending) {
+    return (
+      <Screen>
+        <LoadingState label="Preparing game…" />
+      </Screen>
+    );
+  }
+
+  if (error) {
+    return (
+      <Screen>
+        <ErrorState error={error} onRetry={onRetry} />
+      </Screen>
+    );
+  }
+
+  if (!session || session.state === 'complete') {
+    return (
+      <Screen>
+        {session ? (
+          <Card id={session.gameId}>
+            <Text variant="heading">You finished {session.gameName}!</Text>
+            <Text variant="body">Score: {session.score}</Text>
+            <Text variant="body">Accuracy: {Math.round(session.accuracy * 100)}%</Text>
+            {session.rewarded.length > 0 ? (
+              <Text variant="caption" color="textMuted">
+                Rewards: {session.rewarded.map((reward) => reward.name).join(', ')}
+              </Text>
+            ) : null}
+            <View style={styles.spacer}>
+              <Button label="Play again" onPress={onDone} />
+            </View>
+          </Card>
+        ) : (
+          <EmptyState
+            title="Game not available"
+            message="This game could not be found in the content pack."
+          />
+        )}
+      </Screen>
+    );
+  }
+
+  const question = getActiveQuestion(session);
+  if (!question) {
+    return (
+      <Screen>
+        <EmptyState title="No question available" message="There is nothing to play yet." />
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen>
+      <Text variant="heading">{question.prompt}</Text>
+      <Text variant="caption" color="textMuted">
+        {session.gameName} · Question {session.currentIndex + 1} of {session.questions.length}
+      </Text>
+      <QuestionOptions
+        kind={question.kind}
+        options={question.options ?? []}
+        onSubmit={onSubmitAnswer}
+      />
+    </Screen>
+  );
+}
+
+function QuestionOptions({
+  kind,
+  options,
+  onSubmit,
+}: {
+  kind: string;
+  options: string[];
+  onSubmit: (answer: unknown) => void;
+}) {
+  const [picked, setPicked] = useState<string[]>([]);
+  const [textAnswer, setTextAnswer] = useState('');
+
+  if (kind === 'open') {
+    return (
+      <View style={styles.stack}>
+        <TextInput
+          value={textAnswer}
+          onChangeText={setTextAnswer}
+          placeholder="Type your answer"
+          style={styles.input}
+          testID="game-open-input"
+        />
+        <Button
+          label="Submit"
+          disabled={textAnswer.trim().length === 0}
+          onPress={() => onSubmit(textAnswer.trim())}
+        />
+      </View>
+    );
+  }
+
+  if (kind === 'pick-one') {
+    return (
+      <View style={styles.stack}>
+        {options.map((option) => (
+          <Pressable
+            key={option}
+            accessibilityRole="button"
+            onPress={() => onSubmit(option)}
+            style={styles.option}
+          >
+            <Text variant="label">{option}</Text>
+          </Pressable>
+        ))}
+      </View>
+    );
+  }
+
+  const toggle = (option: string) => {
+    setPicked((current) =>
+      current.includes(option) ? current.filter((entry) => entry !== option) : [...current, option],
+    );
+  };
+
+  return (
+    <View style={styles.stack}>
+      {options.map((option) => {
+        const selected = picked.includes(option);
+        return (
+          <Pressable
+            key={option}
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+            onPress={() => toggle(option)}
+            style={[styles.option, selected && styles.optionSelected]}
+          >
+            <Text variant="label">{option}</Text>
+          </Pressable>
+        );
+      })}
+      <Button label="Submit" disabled={picked.length === 0} onPress={() => onSubmit(picked)} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  stack: {
+    gap: spacing.sm,
+    marginTop: spacing.md,
+  },
+  option: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.md,
+    padding: spacing.md,
+  },
+  optionSelected: {
+    borderColor: colors.primary,
+    backgroundColor: colors.surfaceMuted,
+  },
+  input: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.md,
+    padding: spacing.md,
+    color: colors.text,
+  },
+  spacer: {
+    marginTop: spacing.md,
+  },
+});

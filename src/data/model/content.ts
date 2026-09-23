@@ -51,6 +51,7 @@ export interface LevelDefinition {
   gameId: string;
   order: number;
   questionIds: string[];
+  rewardIds?: string[];
 }
 
 export interface QuestionDefinition {
