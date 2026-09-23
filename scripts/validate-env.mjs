@@ -4,15 +4,18 @@ import { existsSync } from 'node:fs';
 
 const EXPECTED_LABEL = process.argv[2] ?? 'qa';
 
-const FIREBASE_PROJECTS = {
-  qa: 'wondersprout-qa',
-  prod: 'wondersprout-prod',
-};
+// There is exactly ONE Firebase backend for WonderSprout (the production project).
+// Both qa and prod builds resolve to this same project id.
+const FIREBASE_PROJECT_ID = 'wondersprout-759a5';
 
-const REQUIREMENTS = {
-  qa: ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'],
-  prod: ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'],
-};
+const REQUIREMENTS = [
+  'apiKey',
+  'authDomain',
+  'projectId',
+  'storageBucket',
+  'messagingSenderId',
+  'appId',
+];
 
 function parseEnvFiles() {
   let merged = {};
@@ -60,23 +63,22 @@ function envVar(field) {
   return `EXPO_PUBLIC_FIREBASE_${snake}`;
 }
 
-for (const field of REQUIREMENTS[EXPECTED_LABEL]) {
+for (const field of REQUIREMENTS) {
   const raw = values[envVar(field)];
   if (!raw || raw.startsWith('<')) {
     fail(`missing ${envVar(field)} for ${EXPECTED_LABEL}`);
   }
 }
 
-const project = FIREBASE_PROJECTS[EXPECTED_LABEL];
 const resolvedProject = values.EXPO_PUBLIC_FIREBASE_PROJECT_ID ?? '';
-if (resolvedLabel === EXPECTED_LABEL && resolvedProject !== project) {
+if (resolvedProject !== FIREBASE_PROJECT_ID) {
   fail(
-    `project mismatch: expected "${project}" but found "${resolvedProject}" — a ${EXPECTED_LABEL} build cannot carry other-environment values`,
+    `project mismatch: expected "${FIREBASE_PROJECT_ID}" but found "${resolvedProject}" — WonderSprout has ONE Firebase backend (the production project) used by both qa and prod builds`,
   );
 }
 
 if (!process.exitCode) {
   console.log(
-    `validate-env: OK -> label=${resolvedLabel} project=${resolvedProject || '(unset)'} required fields present`,
+    `validate-env: OK -> label=${resolvedLabel} project=${resolvedProject} required fields present`,
   );
 }

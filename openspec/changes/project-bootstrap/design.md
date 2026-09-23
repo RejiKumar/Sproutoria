@@ -12,7 +12,7 @@ WonderSprout is a greenfield children's learning app. The foundation review is c
 - A single data-access boundary serving versioned bundled content today with a clean seam for a future Firestore-backed provider.
 - Enforced lint/format/typecheck/test gates plus a baseline CI workflow.
 - Two permanent branches (`qa`, `prod`) with an explicit, manual Product-Owner approval gate; no automatic promotion or direct production deployment.
-- Two clearly separate environments (QA/PROD) with explicit, build-time-validated selection and fail-safe isolation.
+- QA/PROD build shells with explicit, build-time-validated selection and fail-safe isolation over ONE production Firebase backend (QA never publishes, promotes, or merges to prod).
 - Manual release pipelines producing a signed QA release APK (PO verification artifact) and a PROD EAS AAB (Play Console submission) with protected signing and credentials.
 
 **Non-Goals:**
@@ -104,13 +104,13 @@ src/data/
 - Rationale: the required verify → PO-approve → promote gate is a people/process control; the publication tooling must not be able to bypass it.
 - Alternatives: auto-promotion tooling after green CI (rejected: violates the required manual approval gate); a single default branch (rejected: does not provide the QA/PROD separation the roadmap requires).
 
-### 14. Environment separation: QA and PROD as separate Firebase environments
-Two Firebase environments/projects: QA (`wondersprout-qa`) and PROD (`wondersprout-prod`), each with its own configuration. Isolation is by project — never simulated by switching collections inside one project.
-- **Selection mechanism:** per-environment configuration injected at build time. Local dev defaults to QA (gitignored `.env.local` carries QA values, copied from `.env.example`). CI on `qa` and the QA release workflow inject QA values from GitHub variables/secrets. The PROD workflow injects PROD values from protected secrets only.
-- **Explicit validation (`scripts/validate-env.mjs`):** runs at the build entry points and asserts the expected environment label (`qa` for QA workflows, `prod` for PROD workflows) plus presence of required fields; mismatch or missing values exit non-zero (fail safely). `src/config/env.ts` exposes the resolved label for runtime/indicator display.
-- **Cross-connect prevention:** each pipeline inlines only its own environment's Firebase values; the branch gate and env validation run first, so a QA APK cannot carry PROD identifiers and a PROD AAB cannot carry QA values.
-- Rationale: explicit, build-time, fail-safe validation is the only isolation the CI/console can verify mechanically.
-- Alternatives: runtime environment switching from a single in-app flag (rejected: fails the separate-environment requirement and invites cross-connect); same project with prefixed collections (rejected explicitly by the roadmap).
+### 14. Environment separation: QA and PROD build shells on ONE production Firebase backend
+WonderSprout uses exactly ONE Firebase project — the production backend (`wondersprout-759a5`). Both the QA APK and the production AAB use this same project configuration; the QA/PROD labels separate build shells (signing, publishing behavior), **not** the Firebase backend. No secondary Firebase project exists, and separation is never simulated by switching collections inside the project.
+- **Selection mechanism:** per-build-shell configuration injected at build time. Local dev defaults to the QA label (gitignored `.env` carries the single production Firebase values, copied from `.env.example`). The QA release workflow injects `EXPO_PUBLIC_APP_ENV=qa`; the PROD workflow injects `EXPO_PUBLIC_APP_ENV=prod`; both use the same `FIREBASE_*` secrets.
+- **Explicit validation (`scripts/validate-env.mjs`):** runs at the build entry points and asserts the expected build label (`qa` for QA workflows, `prod` for PROD workflows), the presence of all required Firebase fields, and that `projectId` equals the single production project `wondersprout-759a5`; any mismatch or missing value exits non-zero (fail safely). `src/config/env.ts` exposes the resolved label for runtime/indicator display.
+- **Cross-build prevention:** each pipeline inlines the label it was dispatched for (never the other label), and the branch gate + env validation run first, so a QA APK can never masquerade as a PROD build and vice versa. The shared Firebase backend is the same production project by design.
+- Rationale: explicit, build-time, fail-safe validation is the only isolation the CI/console can verify mechanically; a single production backend removes the QA/PROD project-split maintenance burden (two builds must genuinely be distinguishable only by label and signing).
+- Alternatives: two separate Firebase projects (superseded: the Product Owner decision fixes ONE production project for WonderSprout; QA remains a testing/release-validation artifact that must never publish, promote, or merge to prod); runtime environment switching from a single in-app flag (rejected: fails the explicit build-time selection requirement and invites cross-connect); same project with prefixed collections (rejected explicitly by the roadmap).
 
 ### 15. Release pipelines (GitHub Actions)
 - **`release-qa-apk.yml`** (manual `workflow_dispatch`, `qa` branch only):
@@ -147,9 +147,9 @@ Two Firebase environments/projects: QA (`wondersprout-qa`) and PROD (`wonderspro
 - **`EXPO_PUBLIC_*` inlining means env changes need a rebuild** → documented in local dev workflow; a single `.env.local` source of truth per machine.
 - **Rive native code (and Skia on low/mid Android) can regress with SDK upgrades** → versions pinned via lockfile; smoke screen makes regressions visible immediately; Android-first perf budget tracked later (Stage 19).
 - **Firebase JS SDK covers Auth/Firestore/Storage/Analytics but not Crashlytics/AppCheck/FCM** → expected and intentional (see Decision 5); native modules arrive with their owning stages and each triggers a rebuild.
-- **No real Firebase project exists yet** → nothing in this stage requires one; guarded init keeps everything testable offline (foundation: no Firebase collections, no ordinary network dependency).
+- **Firebase availability** → the single production project (`wondersprout-759a5`) exists and hosts the Android app; guarded init keeps the app fully testable offline even if its config is later rotated (foundation: no Firebase collections, no ordinary network dependency).
 - **Human approval gate is the only thing between qa and prod** → branch protection on `prod` plus the README runbook; no CI path can merge or push, so automation cannot bypass the gate.
-- **Cross-environment contamination (e.g., wrong Firebase project baked in)** → `validate-env` fails the build on label mismatch; each pipeline injects only its own environment's secrets and a device smoke check confirms the resolved app-environment label. QA and PROD are separate Firebase projects per the roadmap.
+- **Cross-build contamination (e.g., wrong label baked in)** → `validate-env` fails the build on label mismatch or when the single production `projectId` is missing/wrong; each pipeline injects only its own label and a device smoke check confirms the resolved app-environment label. QA and PROD share the one production Firebase project by design.
 - **Missing/rotated GitHub Secrets (QA keystore, EXPO_TOKEN, env values)** → workflows fail safely on missing variables and upload nothing; the README documents the secrets inventory and rotation procedure (values never shown).
 - **GitHub Actions / EAS free-tier minute consumption by release builds** → QA APKs build on GitHub Ubuntu runners (no EAS); PROD EAS builds are manual and rare; the automatic push/PR pipeline performs no Android builds.
 
@@ -161,5 +161,5 @@ Greenfield — no existing application to migrate. The repo is currently empty o
 
 - Concrete Expo SDK version string: resolved at implementation time from the current `create-expo-app` default (defaults to latest stable); does not change the specs, approach, or task breakdown.
 - Reanimated major (3 vs 4 / Worklets requirement): resolved by `npx expo install` for the chosen SDK; both are supported paths in this design.
-- Whether to create the actual Firebase project during Stage 01: a credentials/developer action in the Firebase console, not repository code; the design keeps the app fully functional without it. If created, the two environment projects (QA `wondersprout-qa`, PROD `wondersprout-prod`) are provisioned with only free-tier Spark defaults.
+- Whether to create the actual Firebase project during Stage 01: a credentials/developer action in the Firebase console, not repository code; the design keeps the app fully functional without it. When created, the single production project (`wondersprout-759a5`) is provisioned with only free-tier Spark defaults and hosts the Android app (`com.wondersprout.app`) used by both QA and PROD builds.
 - End-to-end execution of the two release workflows requires a hosted GitHub remote plus the secret inventory (QA keystore, passwords, `EXPO_TOKEN`, per-environment values) and an Expo account — external credentials outside the repository. The code, configuration, and workflow files are authored and validated for structure now; live runs happen once those credentials are provisioned. Implementation proceeds without blocking on them, and the QA release for PO verification is produced on demand.

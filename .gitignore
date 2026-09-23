@@ -39,6 +39,7 @@ yarn-error.*
 /keystores
 service-account*.json
 firebase*.json
+google-services.json
 *.keystore
 *.keystore.jks
 

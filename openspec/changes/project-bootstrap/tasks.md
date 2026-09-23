@@ -25,19 +25,20 @@
 
 - [x] 4.1 Create `src/config/env.ts`: typed accessor for `EXPO_PUBLIC_APP_ENV`, Firebase fields, and `EXPO_PUBLIC_ANALYTICS_ENABLED`
 - [x] 4.2 Create `.env.example` documenting every variable (no real values)
-- [x] 4.3 Update `.gitignore` to ignore `.env`, `.env.*.local`, all keystore files, service-account JSON, and production env files
+- [x] 4.3 Update `.gitignore` to ignore `.env`, `.env.*.local`, all keystore files, service-account JSON, `google-services.json`, and production env files
 - [x] 4.4 Create `src/config/firebase.ts`: guarded initializer that returns a null app handle when required config is missing and never throws at import time
 - [x] 4.5 Add a development-mode indicator (non-crashing) when Firebase is unconfigured, surfaced in the root layout
 - [x] 4.6 Ensure lint/typecheck/test resolve bundled JSON imports (e.g., `resolveJsonModule`, Jest transform)
 - [x] 4.7 Add a secrets inventory to the README (where each secret lives; values never shown) covering GitHub Actions secrets, EAS credentials, and Firebase config
 
-## 5. Environment Separation
+## 5. Environment Separation (one production Firebase backend)
 
-- [x] 5.1 Define QA and PROD environment manifests (distinct Firebase project IDs + config fields) in `.env.example` documentation
-- [x] 5.2 Create `scripts/validate-env.mjs`: asserts the expected environment label (`qa`/`prod`) and required fields; exits non-zero on mismatch/missing values
+- [x] 5.1 Define the single Firebase manifest (production project `wondersprout-759a5`; all six config fields) in `.env.example` documentation, used by both QA and PROD builds
+- [x] 5.2 Create `scripts/validate-env.mjs`: asserts the expected build label (`qa`/`prod`), required fields, and the single production `projectId`; exits non-zero on mismatch/missing values
 - [x] 5.3 Wire `validate-env` into build entry points (local run, QA workflow, PROD workflow) and the app's env resolution
-- [x] 5.4 Confirm local development defaults to QA (`.env.local` carries QA values, copied from `.env.example`)
-- [x] 5.5 Verify a QA build cannot carry PROD values and vice versa (label validation + branch gates; smoke check shows resolved app-environment label)
+- [x] 5.4 Confirm local development defaults to the QA shell (`.env` carries the single production Firebase values, copied from `.env.example`; `EXPO_PUBLIC_APP_ENV=qa`)
+- [x] 5.5 Verify a QA build cannot carry the PROD label and vice versa (label validation + branch gates; smoke check shows the resolved build label); QA never publishes, promotes, or merges to prod
+- [x] 5.6 Add `scripts/sync-google-services.mjs`: restores `android/app/google-services.json` from `GOOGLE_SERVICES_JSON_BASE64` (or a gitignored root copy) after `expo prebuild --clean`, validating the Android package (`com.wondersprout.app`) and project id
 
 ## 6. Data-Access Boundary
 
@@ -81,10 +82,10 @@
 
 ## 11. Release Workflows
 
-- [x] 11.1 Create `.github/workflows/release-qa-apk.yml`: manual `workflow_dispatch`, `qa` branch gate (abort otherwise), QA env inject + validate, checks, `expo prebuild` + `gradlew assembleRelease` with the signing config, signed APK
-- [x] 11.2 Ensure the QA workflow names the artifact `wondersprout-qa-<version>-<buildNumber>-<sha>.apk` and never references PROD config/secrets, never publishes to Play, and uploads nothing on failure
-- [x] 11.3 Create `.github/workflows/release-prod-aab.yml`: manual `workflow_dispatch`, `prod` branch gate (abort otherwise), PROD env inject + validate, checks, `eas build --profile production --non-interactive` authenticated with `EXPO_TOKEN` secret, EAS build identifier reported in the summary
-- [x] 11.4 Ensure the PROD workflow never uses QA secrets, never auto-triggers on `qa` changes, never auto-publishes, and never merges branches
+- [x] 11.1 Create `.github/workflows/release-qa-apk.yml`: manual `workflow_dispatch`, `qa` branch gate (abort otherwise), QA label env inject + validate (single production Firebase backend), checks, `expo prebuild` + google-services sync + `gradlew assembleRelease` with the signing config, signed APK
+- [x] 11.2 Ensure the QA workflow names the artifact `wondersprout-qa-<version>-<buildNumber>-<sha>.apk`, uses only the QA signing config and the shared production Firebase config, never publishes to Play, never promotes/merges to prod, and uploads nothing on failure
+- [x] 11.3 Create `.github/workflows/release-prod-aab.yml`: manual `workflow_dispatch`, `prod` branch gate (abort otherwise), PROD label env inject + validate (single production Firebase backend), checks, `eas build --profile production --non-interactive` authenticated with `EXPO_TOKEN` secret, EAS build identifier reported in the summary
+- [x] 11.4 Ensure the PROD workflow never uses the QA signing config, never auto-triggers on `qa` changes, never auto-publishes, and never merges branches
 - [x] 11.5 Set least-privilege workflow permissions (`contents: read`; no write token) on `ci.yml`, `release-qa-apk.yml`, and `release-prod-aab.yml`
 - [x] 11.6 Verify fail-safe behavior: missing/mismatched environment or secrets fails the workflow without partial artifact upload or secret leakage in logs
 
@@ -101,8 +102,8 @@
 - [x] 13.2 Build and launch the Android development build (`expo run:android`); home route renders; smoke screen shows Skia, Rive, and Reanimated working
 - [x] 13.3 Confirm the app starts with Firebase unconfigured (guard/indicator path) and makes no network calls on ordinary startup
 - [ ] 13.4 Confirm `qa` and `prod` branches exist, `prod` is protected, and no CI path can merge `qa` into `prod` — branches exist and no CI merge path exists (verified); `prod` protection blocked on GitHub remote
-- [x] 13.5 Confirm the environment label resolution works for QA and PROD and `scripts/validate-env.mjs` fails on mismatch/missing values
+- [x] 13.5 Confirm the build-label resolution works for QA and PROD and `scripts/validate-env.mjs` fails on label mismatch, missing values, or a project id other than `wondersprout-759a5`
 - [x] 13.6 Confirm the QA release workflow blocks non-`qa` dispatch, fails safely without QA config, and would produce an identifiable signed APK artifact (structural verification; live run requires the GitHub credentials)
-- [x] 13.7 Confirm keystores, signing passwords, service-account JSON, `.env.prod`, and EAS tokens are absent from source control (scan)
+- [x] 13.7 Confirm keystores, signing passwords, service-account JSON, `.env.prod`, google-services.json, and EAS tokens are absent from source control (scan)
 - [x] 13.8 Confirm `.env.example` is committed and contains no real values
 - [x] 13.9 Verify every requirement in the `app-bootstrap`, `config-environment`, `environment-separation`, `data-access`, `quality-gates`, and `release-workflows` specs is demonstrably satisfied and record acceptance evidence

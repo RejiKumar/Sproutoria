@@ -41,8 +41,9 @@ npm install
 copy .env.example .env        # PowerShell: Copy-Item .env.example .env
 ```
 
-`.env` carries **QA** values only. Local development always runs against the QA environment
-(`EXPO_PUBLIC_APP_ENV=qa`); PROD values are never stored locally.
+`.env` carries the single production Firebase manifest. Local development always runs against the
+QA build shell (`EXPO_PUBLIC_APP_ENV=qa`) with the production Firebase backend — WonderSprout has
+ONE Firebase project (`wondersprout-759a5`); real values are never stored in git.
 
 ## Commands
 
@@ -97,17 +98,18 @@ eas.json: development | preview | production
 
 ## Environment matrix
 
-| Where                  | Environment    | How it is set                                                |
-| ---------------------- | -------------- | ------------------------------------------------------------ |
-| Local dev              | QA             | `.env` (copied from `.env.example`)                          |
-| `ci.yml`               | QA (not built) | green-light checks only — no env values needed               |
-| `release-qa-apk.yml`   | QA             | GitHub secrets `QA_FIREBASE_*`, label `qa`                   |
-| `release-prod-aab.yml` | PROD           | GitHub secrets `PROD_FIREBASE_*` + EAS secrets, label `prod` |
+| Where                  | Environment    | How it is set                                                   |
+| ---------------------- | -------------- | --------------------------------------------------------------- |
+| Local dev              | QA             | `.env` (copied from `.env.example`), single production Firebase |
+| `ci.yml`               | QA (not built) | green-light checks only — no env values needed                  |
+| `release-qa-apk.yml`   | QA             | GitHub secrets `FIREBASE_*`, label `qa`                         |
+| `release-prod-aab.yml` | PROD           | GitHub secrets `FIREBASE_*` + EAS secrets, label `prod`         |
 
 Environment resolution is fail-safe: any value other than `prod` resolves to `qa`, and
-`scripts/validate-env.mjs` exits non-zero on a label mismatch or any missing field. A QA build
-cannot carry PROD project values (`projectId` must be `wondersprout-qa`) and vice versa — the
-smoke screen (`app/smoke.tsx`) shows the resolved runtime label.
+`scripts/validate-env.mjs` exits non-zero on a label mismatch or any missing field. There is a
+single Firebase backend (`projectId` must be `wondersprout-759a5` for qa and prod builds alike):
+labels separate the build shells, not the Firebase project. The smoke screen (`app/smoke.tsx`)
+shows the resolved runtime label.
 
 ## Branching & approval flow
 
@@ -128,18 +130,19 @@ feature/development → qa → automated tests (CI) → QA release APK
 
 Secrets are never committed. Values live only in the places listed below.
 
-| Secret                                                                                                                                                            | Location                            | Used by                                                                            |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------- |
-| `QA_FIREBASE_API_KEY`, `QA_FIREBASE_AUTH_DOMAIN`, `QA_FIREBASE_PROJECT_ID`, `QA_FIREBASE_STORAGE_BUCKET`, `QA_FIREBASE_MESSAGING_SENDER_ID`, `QA_FIREBASE_APP_ID` | GitHub Actions secrets (repo)       | `release-qa-apk.yml` env validation                                                |
-| `QA_KEYSTORE_BASE64` (base64 of the QA release keystore), `QA_KEYSTORE_PASSWORD`, `QA_KEY_ALIAS`, `QA_KEY_PASSWORD`                                               | GitHub Actions secrets (repo)       | `release-qa-apk.yml` signing (`scripts/patch-gradle-signing.mjs`)                  |
-| `PROD_FIREBASE_API_KEY` … `PROD_FIREBASE_APP_ID`                                                                                                                  | GitHub Actions secrets (repo)       | `release-prod-aab.yml` env validation                                              |
-| `PROD_FIREBASE_*` under `EXPO_PUBLIC_FIREBASE_*` names                                                                                                            | EAS project secrets                 | production AAB build (inlined by Expo)                                             |
-| `EXPO_TOKEN`                                                                                                                                                      | GitHub Actions secret (repo)        | `release-prod-aab.yml` EAS authentication                                          |
-| PROD Android signing keystore                                                                                                                                     | EAS-managed credentials             | `eas build --profile production`; upload key remains reserved for Play App Signing |
-| Firebase config (QA/PROD)                                                                                                                                         | Firebase console → project settings | end-to-end API wiring in later stages                                              |
+| Secret                                                                                                                                          | Location                            | Used by                                                                            |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------- |
+| `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_STORAGE_BUCKET`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_APP_ID` | GitHub Actions secrets (repo)       | `release-qa-apk.yml` + `release-prod-aab.yml` env validation and EAS build env     |
+| `GOOGLE_SERVICES_JSON_BASE64` (base64 of the Android app's production `google-services.json`)                                                   | GitHub Actions secret (repo)        | `release-qa-apk.yml` restores `android/app/google-services.json` after `prebuild`  |
+| `QA_KEYSTORE_BASE64` (base64 of the QA release keystore), `QA_KEYSTORE_PASSWORD`, `QA_KEY_ALIAS`, `QA_KEY_PASSWORD`                             | GitHub Actions secrets (repo)       | `release-qa-apk.yml` signing (`scripts/patch-gradle-signing.mjs`)                  |
+| `FIREBASE_*` under `EXPO_PUBLIC_FIREBASE_*` names                                                                                               | EAS project secrets                 | production AAB build (inlined by Expo)                                             |
+| `EXPO_TOKEN`                                                                                                                                    | GitHub Actions secret (repo)        | `release-prod-aab.yml` EAS authentication                                          |
+| PROD Android signing keystore                                                                                                                   | EAS-managed credentials             | `eas build --profile production`; upload key remains reserved for Play App Signing |
+| Firebase config (single production project `wondersprout-759a5`)                                                                                | Firebase console → project settings | end-to-end API wiring in later stages                                              |
 
 Local generated artifacts (`keystores/`, `release-keystore.jks`, `service-account*.json`, `.env`,
-`.env.prod`) are all gitignored.
+`.env.prod`, `google-services.json`) are all gitignored. There is exactly one Firebase backend; the
+QA APK and the production AAB both use it.
 
 ## Release runbooks
 
@@ -148,7 +151,8 @@ Local generated artifacts (`keystores/`, `release-keystore.jks`, `service-accoun
 1. All work is merged to `qa`.
 2. Dispatch **Release QA APK** manually on the `qa` branch.
 3. Workflow: gates (typecheck/lint/test/format) → validates QA env (fail-closed) → `expo prebuild`
-   → applies release signing from secrets → `./gradlew assembleRelease`.
+   → restores `google-services.json` (production Firebase) → applies release signing from secrets →
+   `./gradlew assembleRelease`.
 4. Artifact: `wondersprout-qa-<version>-<versionCode>-<sha>.apk` (e.g.
    `wondersprout-qa-1.0.0-2-a1b2c3d4.apk`) — download from the run; it is **not** published to
    Play and nothing is uploaded on failure.

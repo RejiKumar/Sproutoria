@@ -7,9 +7,9 @@ jest.mock('@/config/env', () => ({
   env: {
     firebase: {
       apiKey: 'test-api-key',
-      authDomain: 'wondersprout-qa.firebaseapp.com',
-      projectId: 'wondersprout-qa',
-      storageBucket: 'wondersprout-qa.appspot.com',
+      authDomain: 'wondersprout-759a5.firebaseapp.com',
+      projectId: 'wondersprout-759a5',
+      storageBucket: 'wondersprout-759a5.firebasestorage.app',
       messagingSenderId: 'test-sender',
       appId: 'test-app-id',
     },
