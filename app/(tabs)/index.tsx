@@ -1,8 +1,10 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
 
 import { useChildProfiles, useActiveChild } from '@/parents';
 import { EmptyState, ErrorState, LoadingState } from '@/components/state-views';
+import { Screen } from '@/design-system/Screen';
+import { Text } from '@/design-system/Text';
+import { spacing } from '@/theme/spacing';
 
 export default function HomeTab() {
   const router = useRouter();
@@ -10,47 +12,44 @@ export default function HomeTab() {
   const { profile } = useActiveChild();
 
   if (childProfiles.isLoading) {
-    return <LoadingState />;
+    return (
+      <Screen>
+        <LoadingState />
+      </Screen>
+    );
   }
 
   if (childProfiles.isError) {
-    return <ErrorState error={childProfiles.error} onRetry={() => childProfiles.refetch()} />;
+    return (
+      <Screen>
+        <ErrorState error={childProfiles.error} onRetry={() => childProfiles.refetch()} />
+      </Screen>
+    );
   }
 
   if (!profile) {
     return (
-      <View style={styles.container}>
+      <Screen>
         <EmptyState
           title="Pick a child profile"
           message="Set up or select a child profile in the parent area to start playing."
           actionLabel="Open parent area"
           onAction={() => router.push('/parent')}
         />
-      </View>
+      </Screen>
     );
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Welcome, {profile.nickname}!</Text>
-      <Text style={styles.note}>Pick the Play tab to start. More is coming soon.</Text>
-    </View>
+    <Screen>
+      <Text variant="title">Welcome, {profile.nickname}!</Text>
+      <Text variant="caption" color="textMuted" style={styles.note}>
+        Pick the Play tab to start. More is coming soon.
+      </Text>
+    </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 24,
-    justifyContent: 'center',
-    gap: 8,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '700',
-  },
-  note: {
-    fontSize: 14,
-    opacity: 0.7,
-  },
-});
+const styles = {
+  note: { marginTop: spacing.xs },
+} as const;

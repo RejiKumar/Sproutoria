@@ -1,6 +1,8 @@
 import { Tabs } from 'expo-router';
 import { StyleSheet, Text, type ColorValue } from 'react-native';
 
+import { colors } from '@/theme/colors';
+
 function TabIcon({ emoji, color }: { emoji: string; color: ColorValue }) {
   return <Text style={[styles.icon, { color }]}>{emoji}</Text>;
 }
@@ -10,8 +12,10 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#3FA66B',
-        tabBarInactiveTintColor: '#6A716C',
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textMuted,
+        tabBarStyle: styles.tabBar,
+        sceneStyle: styles.scene,
       }}
     >
       <Tabs.Screen
@@ -43,5 +47,12 @@ export default function TabsLayout() {
 const styles = StyleSheet.create({
   icon: {
     fontSize: 20,
+  },
+  tabBar: {
+    backgroundColor: colors.backgroundAlt,
+    borderTopColor: colors.border,
+  },
+  scene: {
+    backgroundColor: colors.background,
   },
 });

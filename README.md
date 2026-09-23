@@ -4,7 +4,34 @@ A safe, ad-free, COPPA-friendly learning app for children. Children's play accou
 family device; remote play accounts arrive in a later stage. Stage 01 bootstrapped the app project;
 Stage 02 adds parent authentication and a minimal, parent-owned child profile model that the game
 and dashboard stages build on; Stage 03 adds the app shell (Home/World/Play/Progress tabs plus a
-gated Parent route) with reusable loading, empty, error, and offline-aware states.
+gated Parent route) with reusable loading, empty, error, and offline-aware states; Stage 04 layers
+the design system (tokens + presentational components) over that shell.
+
+> **Branches and releases**: nothing in this project is automatic. People review, verify, and
+> approve every step (see [Branching & approval flow](#branching--approval-flow)).
+
+## Stage 04: design system
+
+- **Design tokens** in `src/theme/`: a dark blue/purple atmosphere palette (`night #17113B`,
+  `atmosphere #221A52`, `surface #2C2361`) with playful accents (brand green, sky, sun, berry,
+  grape, leaf), semantic color roles (`colors.ts`), spacing + responsive `maxWidth` cap
+  (`spacing.ts`), `sm→xl` + `pill` radii (`radii.ts`), typography variants
+  title/heading/body/caption/label (`typography.ts`), and motion presets (`motion.ts`). Everything
+  is typed and exported from one facade (`src/theme/index.ts`); `pickAccent`/`accentColor` give
+  deterministic per-seed avatar/card accents.
+- **Presentational components** in `src/design-system/`: `Screen` (atmosphere + safe area +
+  centered max-width content), `Text` (token variants/colors), `Button` (primary/secondary,
+  loading→ActivityIndicator+disabled, disabled state), `Card` (colorful rounded surface with
+  optional press), `AvatarBadge` (deterministic accent, emoji avatar), and `PressedScale`
+  (Reanimated press feedback reading motion tokens). No game/progression/content logic lives here.
+- **Applied to the entire shell**: Home/World/Play/Progress, tab bar, parent area, sign-in,
+  state-views, parent gate, and env banner all consume the tokens/components; routes, strings, and
+  behavior are unchanged. `app.json` splash/adaptive-icon backgrounds moved to the dark
+  atmosphere (`#17113B`) and the status bar renders light.
+- **Testing**: `jest.setup.js` mocks `react-native-worklets` + reanimated's `setUpTests()`, so the
+  Reanimated-based components are unit-testable. New token-integrity tests include WCAG contrast
+  checks; component tests cover render/variants/press/disabled/loading. Existing suites pass with
+  a safe-area provider wrapper where screens now use `Screen`.
 
 > **Branches and releases**: nothing in this project is automatic. People review, verify, and
 > approve every step (see [Branching & approval flow](#branching--approval-flow)).

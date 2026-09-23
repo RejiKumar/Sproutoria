@@ -25,7 +25,7 @@ export default function RootLayout() {
         <Stack.Screen name="sign-in" />
       </Stack>
       <EnvBanner />
-      <StatusBar style="auto" />
+      <StatusBar style="light" />
     </QueryClientProvider>
   );
 }

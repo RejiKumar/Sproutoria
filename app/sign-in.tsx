@@ -1,9 +1,14 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { useAuth, useAuthActions, useGoogleSignInFlow } from '@/auth';
+import { Button } from '@/design-system/Button';
+import { Screen } from '@/design-system/Screen';
+import { Text } from '@/design-system/Text';
+import { colors } from '@/theme/colors';
+import { radii } from '@/theme/radii';
+import { spacing } from '@/theme/spacing';
 
 type Mode = 'signIn' | 'signUp';
 
@@ -40,125 +45,129 @@ export default function SignInScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
-        <Text style={styles.title}>WonderSprout Parent</Text>
-        <Text style={styles.subtitle}>Sign in to manage child profiles.</Text>
+    <Screen style={styles.container}>
+      <Text variant="title">WonderSprout Parent</Text>
+      <Text variant="caption" color="textMuted">
+        Sign in to manage child profiles.
+      </Text>
 
-        <View style={styles.switcher}>
-          {(['signIn', 'signUp'] as const).map((m) => (
-            <Pressable
-              key={m}
-              accessibilityRole="button"
-              style={[styles.segment, mode === m && styles.segmentActive]}
-              onPress={() => switchMode(m)}
+      <View style={styles.switcher}>
+        {(['signIn', 'signUp'] as const).map((m) => (
+          <Pressable
+            key={m}
+            accessibilityRole="button"
+            style={[styles.segment, mode === m && styles.segmentActive]}
+            onPress={() => switchMode(m)}
+          >
+            <Text
+              variant="label"
+              color={mode === m ? 'textOnBrand' : 'text'}
+              style={styles.segmentText}
             >
-              <Text style={[styles.segmentText, mode === m && styles.segmentTextActive]}>
-                {m === 'signIn' ? 'Sign in' : 'Create account'}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-
-        <TextInput
-          style={styles.input}
-          placeholder="Email"
-          autoCapitalize="none"
-          autoComplete="email"
-          keyboardType="email-address"
-          value={email}
-          onChangeText={setEmail}
-        />
-        <TextInput
-          style={styles.input}
-          placeholder="Password"
-          autoCapitalize="none"
-          secureTextEntry
-          value={password}
-          onChangeText={setPassword}
-        />
-
-        {auth.error ? <Text style={styles.error}>{auth.error.message}</Text> : null}
-
-        <Pressable
-          accessibilityRole="button"
-          style={[styles.button, auth.pending && styles.buttonDisabled]}
-          disabled={auth.pending}
-          onPress={onSubmit}
-        >
-          {auth.pending ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Text style={styles.buttonText}>
-              {mode === 'signIn' ? 'Sign in' : 'Create account'}
+              {m === 'signIn' ? 'Sign in' : 'Create account'}
             </Text>
-          )}
-        </Pressable>
-
-        <View style={styles.divider} />
-
-        <Pressable
-          accessibilityRole="button"
-          style={[styles.button, styles.googleButton, !googleConfigured && styles.buttonDisabled]}
-          disabled={!googleConfigured || auth.pending || !flow}
-          onPress={onGoogle}
-        >
-          {auth.pending ? (
-            <ActivityIndicator color="#222" />
-          ) : googleConfigured ? (
-            <Text style={styles.googleButtonText}>Continue with Google</Text>
-          ) : (
-            <Text style={styles.googleButtonText}>Google sign-in unavailable (not configured)</Text>
-          )}
-        </Pressable>
+          </Pressable>
+        ))}
       </View>
-    </SafeAreaView>
+
+      <TextInput
+        style={styles.input}
+        placeholder="Email"
+        placeholderTextColor={colors.textMuted}
+        autoCapitalize="none"
+        autoComplete="email"
+        keyboardType="email-address"
+        value={email}
+        onChangeText={setEmail}
+      />
+      <TextInput
+        style={styles.input}
+        placeholder="Password"
+        placeholderTextColor={colors.textMuted}
+        autoCapitalize="none"
+        secureTextEntry
+        value={password}
+        onChangeText={setPassword}
+      />
+
+      {auth.error ? (
+        <Text variant="caption" color="danger">
+          {auth.error.message}
+        </Text>
+      ) : null}
+
+      <Button
+        label={mode === 'signIn' ? 'Sign in' : 'Create account'}
+        loading={auth.pending}
+        onPress={onSubmit}
+      />
+
+      <View style={styles.divider} />
+
+      <Pressable
+        accessibilityRole="button"
+        style={[styles.googleButton, !googleConfigured && styles.googleDisabled]}
+        disabled={!googleConfigured || auth.pending || !flow}
+        onPress={onGoogle}
+      >
+        {auth.pending ? (
+          <Text variant="label" color="textInverse">
+            …
+          </Text>
+        ) : googleConfigured ? (
+          <Text variant="label" color="textInverse">
+            Continue with Google
+          </Text>
+        ) : (
+          <Text variant="label" color="textMuted">
+            Google sign-in unavailable (not configured)
+          </Text>
+        )}
+      </Pressable>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1 },
   container: {
-    flex: 1,
     justifyContent: 'center',
-    padding: 24,
-    gap: 12,
+    gap: spacing.sm,
   },
-  title: { fontSize: 24, fontWeight: '700' },
-  subtitle: { fontSize: 14, opacity: 0.7 },
   switcher: {
     flexDirection: 'row',
-    borderRadius: 999,
+    borderRadius: radii.pill,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#DDE3E0',
+    borderColor: colors.border,
+    marginTop: spacing.xs,
   },
   segment: {
     flex: 1,
     paddingVertical: 10,
     alignItems: 'center',
   },
-  segmentActive: { backgroundColor: '#3FA66B' },
-  segmentText: { fontSize: 14, fontWeight: '600', color: '#3A4A42' },
-  segmentTextActive: { color: '#FFFFFF' },
+  segmentActive: { backgroundColor: colors.primary },
+  segmentText: {
+    textAlign: 'center',
+  },
   input: {
     borderWidth: 1,
-    borderColor: '#C7D1CB',
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    borderColor: colors.border,
+    borderRadius: radii.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
     fontSize: 16,
+    color: colors.text,
+    backgroundColor: colors.surfaceMuted,
   },
-  error: { color: '#B3261E', fontSize: 13 },
-  button: {
-    backgroundColor: '#3FA66B',
-    paddingVertical: 14,
-    borderRadius: 12,
+  divider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.sm },
+  googleButton: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.md,
+    paddingVertical: spacing.md,
     alignItems: 'center',
   },
-  buttonDisabled: { opacity: 0.6 },
-  buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
-  divider: { height: 1, backgroundColor: '#E4E9E6', marginVertical: 8 },
-  googleButton: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#C7D1CB' },
-  googleButtonText: { color: '#222', fontSize: 16, fontWeight: '600' },
+  googleDisabled: { opacity: 0.55 },
 });

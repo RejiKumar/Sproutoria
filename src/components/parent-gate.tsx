@@ -1,14 +1,22 @@
 import { type PropsWithChildren } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { useAuth } from '@/auth/hooks';
+import { Button } from '@/design-system/Button';
+import { Screen } from '@/design-system/Screen';
+import { Text } from '@/design-system/Text';
+import { spacing } from '@/theme/spacing';
 
 function GateLoading() {
   return (
-    <View style={styles.center}>
-      <Text style={styles.note}>Loading…</Text>
-    </View>
+    <Screen>
+      <View style={styles.center}>
+        <Text variant="caption" color="textMuted">
+          Loading…
+        </Text>
+      </View>
+    </Screen>
   );
 }
 
@@ -22,17 +30,15 @@ export function ParentGate({ children }: PropsWithChildren) {
 
   if (!auth.isSignedIn) {
     return (
-      <View style={styles.center}>
-        <Text style={styles.title}>WonderSprout</Text>
-        <Text style={styles.note}>This area is for parents.</Text>
-        <Pressable
-          accessibilityRole="button"
-          style={styles.button}
-          onPress={() => router.push('/sign-in')}
-        >
-          <Text style={styles.buttonText}>Sign in</Text>
-        </Pressable>
-      </View>
+      <Screen>
+        <View style={styles.center}>
+          <Text variant="title">WonderSprout</Text>
+          <Text variant="caption" color="textMuted" style={styles.centered}>
+            This area is for parents.
+          </Text>
+          <Button label="Sign in" onPress={() => router.push('/sign-in')} />
+        </View>
+      </Screen>
     );
   }
 
@@ -44,26 +50,9 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 24,
-    gap: 12,
+    gap: spacing.sm,
   },
-  title: {
-    fontSize: 24,
-    fontWeight: '700',
-  },
-  note: {
-    fontSize: 14,
-    opacity: 0.7,
+  centered: {
     textAlign: 'center',
-  },
-  button: {
-    backgroundColor: '#3FA66B',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 999,
-  },
-  buttonText: {
-    color: '#FFFFFF',
-    fontWeight: '600',
   },
 });

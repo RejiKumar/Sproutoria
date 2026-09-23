@@ -4,13 +4,16 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from 'react-native';
 
 import { useAuth, useAuthActions } from '@/auth';
 import { ParentGate } from '@/components/parent-gate';
+import { AvatarBadge } from '@/design-system/AvatarBadge';
+import { Button } from '@/design-system/Button';
+import { Screen } from '@/design-system/Screen';
+import { Text } from '@/design-system/Text';
 import {
   AGE_BANDS,
   AVATAR_IDS,
@@ -21,6 +24,9 @@ import {
   useDeleteChild,
   validateChildProfile,
 } from '@/parents';
+import { colors } from '@/theme/colors';
+import { radii } from '@/theme/radii';
+import { spacing } from '@/theme/spacing';
 
 function AddChildForm() {
   const { data: children = [], isLoading } = useChildProfiles();
@@ -32,7 +38,7 @@ function AddChildForm() {
   const [error, setError] = useState<string | null>(null);
 
   if (isLoading) {
-    return <ActivityIndicator style={styles.form} color="#3FA66B" />;
+    return <ActivityIndicator color={colors.primary} />;
   }
 
   const atCap = !canAddChild(children.length);
@@ -53,63 +59,67 @@ function AddChildForm() {
   }
 
   if (atCap) {
-    return <Text style={styles.capNote}>A parent can have up to 3 child profiles.</Text>;
+    return (
+      <Text variant="caption" color="textMuted">
+        A parent can have up to 3 child profiles.
+      </Text>
+    );
   }
 
   return (
-    <View style={styles.form}>
-      <Text style={styles.formTitle}>Add a child profile</Text>
+    <View style={styles.card}>
+      <Text variant="heading">Add a child profile</Text>
       <TextInput
         style={styles.input}
         placeholder="Nickname"
+        placeholderTextColor={colors.textMuted}
         maxLength={24}
         value={nickname}
         onChangeText={setNickname}
       />
 
-      <Text style={styles.fieldLabel}>Avatar</Text>
-      <View style={styles.avatarRow}>
+      <Text variant="label" color="textMuted">
+        Avatar
+      </Text>
+      <View style={styles.pillRow}>
         {AVATAR_IDS.map((id) => (
           <Pressable
             key={id}
             accessibilityRole="button"
             accessibilityLabel={`Avatar ${id}`}
             onPress={() => setAvatarId(id)}
-            style={[styles.avatarPill, avatarId === id && styles.avatarPillActive]}
+            style={[styles.pill, avatarId === id && styles.pillActive]}
           >
-            <Text style={styles.avatarEmoji}>{id.replace('sprout-', '')}</Text>
+            <Text style={[styles.pillText, avatarId === id && styles.pillTextActive]}>
+              {id.replace('sprout-', '')}
+            </Text>
           </Pressable>
         ))}
       </View>
 
-      <Text style={styles.fieldLabel}>Age band</Text>
-      <View style={styles.avatarRow}>
+      <Text variant="label" color="textMuted">
+        Age band
+      </Text>
+      <View style={styles.pillRow}>
         {AGE_BANDS.map((band) => (
           <Pressable
             key={band}
             accessibilityRole="button"
             onPress={() => setAgeBand(band)}
-            style={[styles.avatarPill, ageBand === band && styles.avatarPillActive]}
+            style={[styles.pill, ageBand === band && styles.pillActive]}
           >
-            <Text style={styles.avatarEmoji}>{band}</Text>
+            <Text style={[styles.pillText, ageBand === band && styles.pillTextActive]}>{band}</Text>
           </Pressable>
         ))}
       </View>
 
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? (
+        <Text variant="caption" color="danger">
+          {error}
+        </Text>
+      ) : null}
 
-      <Pressable
-        accessibilityRole="button"
-        disabled={isPending}
-        onPress={onSubmit}
-        style={[styles.button, isPending && styles.buttonDisabled]}
-      >
-        {isPending ? (
-          <ActivityIndicator color="#FFFFFF" />
-        ) : (
-          <Text style={styles.buttonText}>Add child</Text>
-        )}
-      </Pressable>
+      <Button label="Add child" loading={isPending} onPress={onSubmit} />
     </View>
   );
 }
@@ -120,15 +130,23 @@ function ChildList() {
   const { mutateAsync: deleteChild, isPending } = useDeleteChild();
 
   if (isLoading) {
-    return <ActivityIndicator color="#3FA66B" />;
+    return <ActivityIndicator color={colors.primary} />;
   }
 
   if (isError) {
-    return <Text style={styles.error}>Could not load children. Pull to retry.</Text>;
+    return (
+      <Text variant="caption" color="danger">
+        Could not load children. Pull to retry.
+      </Text>
+    );
   }
 
   if (children.length === 0) {
-    return <Text style={styles.empty}>No child profiles yet.</Text>;
+    return (
+      <Text variant="caption" color="textMuted" style={styles.empty}>
+        No child profiles yet.
+      </Text>
+    );
   }
 
   return (
@@ -142,10 +160,16 @@ function ChildList() {
             onPress={() => setActiveChild(active ? null : child.childId)}
             style={[styles.childCard, active && styles.childCardActive]}
           >
-            <Text style={styles.childEmoji}>{child.avatarId.replace('sprout-', '')}</Text>
+            <AvatarBadge
+              emoji={child.avatarId.replace('sprout-', '')}
+              id={child.childId}
+              size={40}
+            />
             <View style={styles.childInfo}>
-              <Text style={styles.childName}>{child.nickname}</Text>
-              <Text style={styles.childMeta}>
+              <Text variant="body" style={styles.childName}>
+                {child.nickname}
+              </Text>
+              <Text variant="label" color="textMuted">
                 {child.ageBand} · avatar {child.avatarId}
               </Text>
             </View>
@@ -155,7 +179,9 @@ function ChildList() {
               onPress={() => deleteChild(child.childId)}
               style={styles.deleteButton}
             >
-              <Text style={styles.deleteText}>Remove</Text>
+              <Text variant="label" color="danger">
+                Remove
+              </Text>
             </Pressable>
           </Pressable>
         );
@@ -170,87 +196,74 @@ export default function ParentHomeScreen() {
 
   return (
     <ParentGate>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        <View style={styles.header}>
-          <Text style={styles.title}>Parent area</Text>
-          <Text style={styles.subtitle}>Signed in as {auth.email ?? 'parent'}</Text>
-          <Pressable accessibilityRole="button" onPress={signOut} style={styles.signOut}>
-            <Text style={styles.signOutText}>Sign out</Text>
-          </Pressable>
-        </View>
+      <Screen>
+        <ScrollView contentContainerStyle={styles.content}>
+          <View style={styles.header}>
+            <Text variant="title">Parent area</Text>
+            <Text variant="caption" color="textMuted">
+              Signed in as {auth.email ?? 'parent'}
+            </Text>
+            <View style={styles.signOut}>
+              <Button label="Sign out" variant="secondary" onPress={signOut} />
+            </View>
+          </View>
 
-        <ChildList />
-        <AddChildForm />
-      </ScrollView>
+          <ChildList />
+          <AddChildForm />
+        </ScrollView>
+      </Screen>
     </ParentGate>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: { flex: 1 },
-  content: { padding: 24, gap: 24 },
-  header: { gap: 4 },
-  title: { fontSize: 24, fontWeight: '700' },
-  subtitle: { fontSize: 14, opacity: 0.7 },
-  signOut: {
-    alignSelf: 'flex-start',
-    marginTop: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: '#C7D1CB',
-  },
-  signOutText: { fontSize: 13, fontWeight: '600', color: '#3A4A42' },
-  childList: { gap: 8 },
+  content: { paddingVertical: spacing.lg, gap: spacing.lg },
+  header: { gap: spacing.xxs },
+  signOut: { alignSelf: 'flex-start', marginTop: spacing.xs },
+  childList: { gap: spacing.xs },
   childCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    padding: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E0E6E2',
-    backgroundColor: '#FAFCFA',
+    gap: spacing.sm,
+    padding: spacing.sm,
+    borderRadius: radii.md,
+    borderWidth: 2,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
-  childCardActive: { borderColor: '#3FA66B', backgroundColor: '#EFFAF2' },
-  childEmoji: { fontSize: 26, width: 40, textAlign: 'center' },
+  childCardActive: { borderColor: colors.primary, backgroundColor: colors.surfaceMuted },
   childInfo: { flex: 1 },
-  childName: { fontSize: 16, fontWeight: '600' },
-  childMeta: { fontSize: 12, opacity: 0.6 },
-  deleteButton: { padding: 6 },
-  deleteText: { color: '#B3261E', fontSize: 12, fontWeight: '600' },
-  empty: { fontSize: 14, opacity: 0.6, fontStyle: 'italic' },
-  form: { gap: 10 },
-  formTitle: { fontSize: 16, fontWeight: '700' },
-  fieldLabel: { fontSize: 13, fontWeight: '600', color: '#3A4A42' },
+  childName: { fontWeight: '600' },
+  deleteButton: { padding: spacing.xxs },
+  empty: { fontStyle: 'italic' },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.lg,
+    borderWidth: 2,
+    borderColor: colors.border,
+    padding: spacing.lg,
+    gap: spacing.sm,
+  },
   input: {
     borderWidth: 1,
-    borderColor: '#C7D1CB',
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    borderColor: colors.border,
+    borderRadius: radii.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
     fontSize: 16,
+    color: colors.text,
+    backgroundColor: colors.surfaceMuted,
   },
-  avatarRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  avatarPill: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 999,
+  pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  pill: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: radii.pill,
     borderWidth: 1,
-    borderColor: '#DDE3E0',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceMuted,
   },
-  avatarPillActive: { borderColor: '#3FA66B', backgroundColor: '#EFFAF2' },
-  avatarEmoji: { fontSize: 13, fontWeight: '600', color: '#3A4A42' },
-  error: { color: '#B3261E', fontSize: 13 },
-  capNote: { fontSize: 14, color: '#6A716C' },
-  button: {
-    backgroundColor: '#3FA66B',
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: 'center',
-  },
-  buttonDisabled: { opacity: 0.6 },
-  buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
+  pillActive: { borderColor: colors.primary, backgroundColor: colors.primary },
+  pillText: { fontSize: 13, fontWeight: '600', color: colors.text },
+  pillTextActive: { color: colors.textOnBrand },
 });

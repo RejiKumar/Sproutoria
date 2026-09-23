@@ -1,4 +1,9 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+
+import { Text } from '@/design-system/Text';
+import { colors } from '@/theme/colors';
+import { radii } from '@/theme/radii';
+import { spacing } from '@/theme/spacing';
 
 const OFFLINE_HINTS = [
   'network',
@@ -29,8 +34,10 @@ export function isOfflineError(error: unknown): boolean {
 export function LoadingState({ label = 'Loading…' }: { label?: string }) {
   return (
     <View style={styles.center}>
-      <ActivityIndicator color="#3FA66B" />
-      <Text style={styles.note}>{label}</Text>
+      <ActivityIndicator color={colors.primary} />
+      <Text variant="caption" color="textMuted">
+        {label}
+      </Text>
     </View>
   );
 }
@@ -48,11 +55,19 @@ export function EmptyState({
 }) {
   return (
     <View style={styles.center}>
-      <Text style={styles.title}>{title}</Text>
-      {message ? <Text style={styles.note}>{message}</Text> : null}
+      <Text variant="heading" style={styles.centered}>
+        {title}
+      </Text>
+      {message ? (
+        <Text variant="caption" color="textMuted" style={styles.centered}>
+          {message}
+        </Text>
+      ) : null}
       {actionLabel && onAction ? (
         <Pressable accessibilityRole="button" onPress={onAction} style={styles.button}>
-          <Text style={styles.buttonText}>{actionLabel}</Text>
+          <Text variant="label" color="textOnBrand">
+            {actionLabel}
+          </Text>
         </Pressable>
       ) : null}
     </View>
@@ -63,13 +78,17 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
   const offline = isOfflineError(error);
   return (
     <View style={styles.center}>
-      <Text style={styles.title}>{offline ? "You're offline" : 'Something went wrong'}</Text>
-      <Text style={styles.note}>
+      <Text variant="heading" style={styles.centered}>
+        {offline ? "You're offline" : 'Something went wrong'}
+      </Text>
+      <Text variant="caption" color="textMuted" style={styles.centered}>
         {offline ? 'Check your connection and try again.' : 'Please try again in a moment.'}
       </Text>
       {onRetry ? (
         <Pressable accessibilityRole="button" onPress={onRetry} style={styles.button}>
-          <Text style={styles.buttonText}>Retry</Text>
+          <Text variant="label" color="textOnBrand">
+            Retry
+          </Text>
         </Pressable>
       ) : null}
     </View>
@@ -81,28 +100,17 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 24,
-    gap: 12,
+    padding: spacing.md,
+    gap: spacing.sm,
   },
-  title: {
-    fontSize: 18,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  note: {
-    fontSize: 14,
-    opacity: 0.7,
+  centered: {
     textAlign: 'center',
   },
   button: {
-    marginTop: 4,
-    backgroundColor: '#3FA66B',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 999,
-  },
-  buttonText: {
-    color: '#FFFFFF',
-    fontWeight: '600',
+    marginTop: spacing.xxs,
+    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.xs,
+    borderRadius: radii.pill,
   },
 });

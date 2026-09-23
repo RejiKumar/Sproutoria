@@ -2,6 +2,9 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { env, envLabel, isFirebaseConfigured } from '@/config/env';
+import { colors } from '@/theme/colors';
+import { radii } from '@/theme/radii';
+import { spacing } from '@/theme/spacing';
 
 export function EnvBanner() {
   const insets = useSafeAreaInsets();
@@ -9,9 +12,9 @@ export function EnvBanner() {
   const firebaseReady = isFirebaseConfigured();
 
   return (
-    <View pointerEvents="none" style={[styles.banner, { bottom: insets.bottom + 8 }]}>
+    <View pointerEvents="none" style={[styles.banner, { bottom: insets.bottom + spacing.xs }]}>
       <Text style={styles.badge}>env: {environment}</Text>
-      <Text style={[styles.badge, firebaseReady ? styles.ok : styles.warn]}>
+      <Text style={[styles.badge, { color: firebaseReady ? colors.accentLeaf : colors.accentSun }]}>
         firebase: {firebaseReady ? 'configured' : 'unconfigured (inert)'}
       </Text>
     </View>
@@ -21,21 +24,21 @@ export function EnvBanner() {
 const styles = StyleSheet.create({
   banner: {
     position: 'absolute',
-    left: 8,
-    right: 8,
+    left: spacing.xs,
+    right: spacing.xs,
     flexDirection: 'row',
     justifyContent: 'center',
-    gap: 8,
+    gap: spacing.xs,
   },
   badge: {
     fontSize: 11,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 999,
+    paddingHorizontal: spacing.xs + 2,
+    paddingVertical: spacing.xxs,
+    borderRadius: radii.pill,
     overflow: 'hidden',
-    backgroundColor: 'rgba(32, 20, 10, 0.75)',
-    color: '#FFFFFF',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    color: colors.text,
   },
-  ok: { color: '#B8F5C9' },
-  warn: { color: '#FFD9A0' },
 });

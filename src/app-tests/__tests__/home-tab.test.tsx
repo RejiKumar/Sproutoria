@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
+import { PropsWithChildren } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import HomeTab from '../../../app/(tabs)/index';
 
@@ -16,6 +18,12 @@ jest.mock('@/parents', () => ({
   useActiveChild: () => mockUseActiveChild(),
 }));
 
+const insets = { top: 0, right: 0, bottom: 0, left: 0 };
+
+function SafeAreaWrapper({ children }: PropsWithChildren) {
+  return <SafeAreaInsetsContext.Provider value={insets}>{children}</SafeAreaInsetsContext.Provider>;
+}
+
 describe('HomeTab', () => {
   afterEach(() => {
     jest.clearAllMocks();
@@ -24,7 +32,7 @@ describe('HomeTab', () => {
   it('shows a loading state while child profiles are pending', async () => {
     mockUseChildProfiles.mockReturnValue({ isLoading: true, isError: false, refetch: jest.fn() });
     mockUseActiveChild.mockReturnValue({ profile: null });
-    await render(<HomeTab />);
+    await render(<HomeTab />, { wrapper: SafeAreaWrapper });
     expect(screen.getByText('Loading…')).toBeTruthy();
   });
 
@@ -35,7 +43,7 @@ describe('HomeTab', () => {
       refetch: jest.fn(),
     });
     mockUseActiveChild.mockReturnValue({ profile: null });
-    await render(<HomeTab />);
+    await render(<HomeTab />, { wrapper: SafeAreaWrapper });
     expect(screen.getByText('Something went wrong')).toBeTruthy();
     expect(screen.getByText('Retry')).toBeTruthy();
   });
@@ -49,7 +57,7 @@ describe('HomeTab', () => {
     mockUseActiveChild.mockReturnValue({
       profile: { childId: 'slot0', nickname: 'Mia', avatarId: 'sprout-flower' },
     });
-    await render(<HomeTab />);
+    await render(<HomeTab />, { wrapper: SafeAreaWrapper });
     expect(screen.getByText('Welcome, Mia!')).toBeTruthy();
   });
 
@@ -60,7 +68,7 @@ describe('HomeTab', () => {
       refetch: jest.fn(),
     });
     mockUseActiveChild.mockReturnValue({ profile: null });
-    await render(<HomeTab />);
+    await render(<HomeTab />, { wrapper: SafeAreaWrapper });
     expect(screen.getByText('Pick a child profile')).toBeTruthy();
     fireEvent.press(screen.getByText('Open parent area'));
     expect(mockPush).toHaveBeenCalledWith('/parent');

@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
+import { PropsWithChildren } from 'react';
 import { render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { ParentGate } from '@/components/parent-gate';
 
@@ -14,6 +16,12 @@ jest.mock('@/auth/hooks', () => ({
   useAuth: () => mockUseAuth(),
 }));
 
+const insets = { top: 0, right: 0, bottom: 0, left: 0 };
+
+function SafeAreaWrapper({ children }: PropsWithChildren) {
+  return <SafeAreaInsetsContext.Provider value={insets}>{children}</SafeAreaInsetsContext.Provider>;
+}
+
 describe('ParentGate', () => {
   afterEach(() => {
     jest.clearAllMocks();
@@ -25,6 +33,7 @@ describe('ParentGate', () => {
       <ParentGate>
         <Text>protected content</Text>
       </ParentGate>,
+      { wrapper: SafeAreaWrapper },
     );
     expect(screen.getByText('Loading…')).toBeTruthy();
     expect(screen.queryByText('protected content')).toBeNull();
@@ -36,6 +45,7 @@ describe('ParentGate', () => {
       <ParentGate>
         <Text>protected content</Text>
       </ParentGate>,
+      { wrapper: SafeAreaWrapper },
     );
     expect(screen.getByText('This area is for parents.')).toBeTruthy();
     expect(screen.getByText('Sign in')).toBeTruthy();
@@ -48,6 +58,7 @@ describe('ParentGate', () => {
       <ParentGate>
         <Text>protected content</Text>
       </ParentGate>,
+      { wrapper: SafeAreaWrapper },
     );
     expect(screen.getByText('protected content')).toBeTruthy();
   });
