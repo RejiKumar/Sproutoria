@@ -99,6 +99,7 @@ export function GameScreen({
         {session.gameName} · Question {session.currentIndex + 1} of {session.questions.length}
       </Text>
       <QuestionOptions
+        key={question.id}
         kind={question.kind}
         displayedOptions={displayOptions(question, displayIndex)}
         onSubmit={onSubmitAnswer}

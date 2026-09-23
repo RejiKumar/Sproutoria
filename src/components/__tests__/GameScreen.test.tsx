@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { PropsWithChildren } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { GameScreen } from '@/components/GameScreen';
@@ -114,5 +114,49 @@ describe('GameScreen', () => {
     expect(screen.getByText('Score: 100')).toBeTruthy();
     fireEvent.press(screen.getByText('Play again'));
     expect(done).toHaveBeenCalledTimes(1);
+  });
+
+  it('resets option state when the session advances to the next question', async () => {
+    const onSubmitAnswer = jest.fn();
+    const firstQuestion = {
+      id: 'qa',
+      gameId: 'game-1',
+      order: 1,
+      kind: 'pick-many',
+      prompt: 'Pick many A',
+      options: ['x', 'y'],
+    };
+    const secondQuestion = {
+      id: 'qb',
+      gameId: 'game-1',
+      order: 2,
+      kind: 'pick-many',
+      prompt: 'Pick many B',
+      options: ['p', 'q'],
+    };
+    const firstSession = {
+      ...activeSession,
+      questions: [firstQuestion],
+    } as unknown as PlaySession;
+    const { rerender } = await render(
+      <GameScreen session={firstSession} {...pendingProps} onSubmitAnswer={onSubmitAnswer} />,
+      { wrapper: SafeAreaWrapper },
+    );
+    const user = userEvent.setup();
+    await user.press(screen.getByText('x'));
+    await user.press(screen.getByText('Submit'));
+    expect(onSubmitAnswer).toHaveBeenCalledWith(['x']);
+
+    const secondSession = {
+      ...activeSession,
+      id: 'session-2',
+      currentIndex: 1,
+      questions: [firstQuestion, secondQuestion],
+    } as unknown as PlaySession;
+    await rerender(
+      <GameScreen session={secondSession} {...pendingProps} onSubmitAnswer={onSubmitAnswer} />,
+    );
+    expect(screen.getByText('Pick many B')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('Submit')).toBeDisabled());
   });
 });

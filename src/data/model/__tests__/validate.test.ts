@@ -209,6 +209,58 @@ describe('validateContentPack', () => {
     }
   });
 
+  it('rejects an item referencing an unknown reward', () => {
+    const pack = basePack();
+    pack.worlds = [{ id: 'world-1', name: 'Grove' }];
+    pack.items = [
+      {
+        id: 'item-1',
+        worldId: 'world-1',
+        kind: 'plant',
+        name: 'Seedling',
+        unlockRewardId: 'reward-missing',
+      },
+    ];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'items.item-1.unlockRewardId')).toBe(true);
+    }
+  });
+
+  it('accepts an item whose unlock reward exists', () => {
+    const pack = basePack();
+    pack.worlds = [{ id: 'world-1', name: 'Grove' }];
+    pack.rewards = [{ id: 'reward-1', kind: 'badge', name: 'Buddy' }];
+    pack.items = [
+      {
+        id: 'item-1',
+        worldId: 'world-1',
+        kind: 'plant',
+        name: 'Seedling',
+        zone: 'meadow',
+        emblem: 'S',
+        unlockRewardId: 'reward-1',
+      },
+    ];
+    expect(validateContentPack(pack).ok).toBe(true);
+  });
+
+  it('rejects an item zone or emblem that is present but empty', () => {
+    const pack = basePack();
+    pack.worlds = [{ id: 'world-1', name: 'Grove' }];
+    pack.items = [
+      { id: 'item-1', worldId: 'world-1', kind: 'plant', name: 'A', zone: '' },
+      { id: 'item-2', worldId: 'world-1', kind: 'plant', name: 'B', emblem: '' },
+    ];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'items.item-1.zone')).toBe(true);
+      expect(result.errors.some((e) => e.path === 'items.item-2.emblem')).toBe(true);
+    }
+  });
+
   it('rejects an asset without a path', () => {
     const pack = basePack();
     pack.assets = [{ id: 'asset-1', kind: 'image', path: '' }];

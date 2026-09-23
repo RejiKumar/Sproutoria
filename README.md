@@ -10,7 +10,34 @@ content model — worlds, skills, games, levels, questions, rewards, characters,
 achievements, and assets — that the game, world, and progression stages render from. Stage 06 adds a
 reusable, data-driven game engine that plays any authored game through one generic screen. Stage 07
 seeds the first five playable games — Monster Count, Pattern Builder, Memory Garden, Word Adventure,
-and Science Lab — as pure content data through that engine.
+and Science Lab — as pure content data through that engine. Stage 08 turns the World tab into a
+data-driven child world — zones with placeable items that unlock and visibly appear when the child
+earns gameplay rewards — kept in memory for this stage, with persistence arriving later.
+
+> **Branches and releases**: nothing in this project is automatic. People review, verify, and
+> approve every step (see [Branching & approval flow](#branching--approval-flow)).
+
+## Stage 08: world building
+
+- **A seeded child world** in `src/data/bundled/content-pack.json` (`0.2.0`,
+  `wondersprout-seed-v2`): WonderSprout Grove with three zones (meadow, garden, pond), ten placeable
+  items, and five of them locked behind rewards — earning the Counting Buddy, Pattern Maker, Garden
+  Keeper, Word Wizard, or Little Scientist badge visibly places that item in the child's world.
+- **Additive world model**: `WorldItemDefinition` now optionally carries `zone`, `emblem`, and
+  `unlockRewardId`; the validator checks item→reward references (and non-empty zone/emblem), so
+  every existing pack stays valid.
+- **Pure world logic** in `src/world/` (`zonesForWorld`, `itemsByZone`, `buildWorldState`,
+  `rewardsUsedByWorld`) derives per-zone tiles with locked/unlocked state and placed/total counts
+  from the pack plus a set of collected reward ids — no React or persistence.
+- **In-memory world store** (`src/state/worldStore.ts`): completing a play session records its
+  resolved rewards, and the World tab reads them back as placements. Nothing is persisted — a
+  restart resets the world (persistence is a later stage, linking to the child profile).
+- **WorldMap component** (`src/components/WorldMap.tsx`): world name, "M of N placed", one card per
+  zone with tile badges — locked items render as muted placeholders, earned items render with the
+  item's emblem/initial in its deterministic accent color. The World tab keeps its loading,
+  empty, error+retry behavior and still lists the game cards to play from.
+- **Question fix**: `QuestionOptions` is keyed by question id so selection never leaks from one
+  question to the next in a multi-question session.
 
 > **Branches and releases**: nothing in this project is automatic. People review, verify, and
 > approve every step (see [Branching & approval flow](#branching--approval-flow)).

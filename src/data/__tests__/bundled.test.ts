@@ -8,9 +8,9 @@ describe('BundledContentProvider', () => {
   it('reads the bundled pack synchronously (offline, no fetch)', () => {
     const pack = provider.getContentPack();
     expect(pack.meta.schemaVersion).toBe(1);
-    expect(pack.meta.version).toBe('0.1.0');
+    expect(pack.meta.version).toBe('0.2.0');
     expect(pack.meta.locale).toBe('en');
-    expect(pack.meta.packName).toBe('wondersprout-seed-v1');
+    expect(pack.meta.packName).toBe('wondersprout-seed-v2');
     expect(Array.isArray(pack.skills)).toBe(true);
     expect(pack.skills.length).toBeGreaterThan(0);
     expect(Array.isArray(pack.games)).toBe(true);
@@ -31,7 +31,24 @@ describe('BundledContentProvider', () => {
     expect(provider.schemaVersion).toBe(1);
   });
 
+  it('carries a world with zones and reward-linked items', () => {
+    const pack = provider.getContentPack();
+    expect(pack.worlds.length).toBe(1);
+    expect(pack.worlds[0].id).toBe('world-wondersprout');
+    const items = pack.items.filter((item) => item.worldId === pack.worlds[0].id);
+    expect(items.length).toBeGreaterThanOrEqual(8);
+    const zones = new Set(items.map((item) => item.zone ?? 'default'));
+    expect(zones.size).toBeGreaterThanOrEqual(3);
+    const linked = items.filter((item) => item.unlockRewardId !== undefined);
+    expect(linked.length).toBeGreaterThan(0);
+    const rewardIds = new Set(pack.rewards.map((reward) => reward.id));
+    for (const item of linked) {
+      expect(item.unlockRewardId).toBeDefined();
+      expect(rewardIds.has(item.unlockRewardId as string)).toBe(true);
+    }
+  });
+
   it('reports the snapshot version', () => {
-    expect(provider.version).toBe('0.1.0');
+    expect(provider.version).toBe('0.2.0');
   });
 });

@@ -183,10 +183,32 @@ export function validateContentPack(pack: unknown): ContentPackValidationResult 
 
   if (Array.isArray(pack.items)) {
     for (const item of pack.items as Partial<WorldItemDefinition>[]) {
+      const itemId = String(item.id);
       if (item.worldId !== undefined && !worldIds.has(item.worldId)) {
         errors.push({
-          path: `items.${String(item.id)}.worldId`,
-          message: `Item ${String(item.id)} references an unknown world.`,
+          path: `items.${itemId}.worldId`,
+          message: `Item ${itemId} references an unknown world.`,
+        });
+      }
+      if (item.unlockRewardId !== undefined && !rewardIds.has(item.unlockRewardId)) {
+        errors.push({
+          path: `items.${itemId}.unlockRewardId`,
+          message: `Item ${itemId} references an unknown reward ${item.unlockRewardId}.`,
+        });
+      }
+      if (item.zone !== undefined && (typeof item.zone !== 'string' || item.zone.length === 0)) {
+        errors.push({
+          path: `items.${itemId}.zone`,
+          message: `Item ${itemId} zone must be a non-empty string when present.`,
+        });
+      }
+      if (
+        item.emblem !== undefined &&
+        (typeof item.emblem !== 'string' || item.emblem.length === 0)
+      ) {
+        errors.push({
+          path: `items.${itemId}.emblem`,
+          message: `Item ${itemId} emblem must be a non-empty string when present.`,
         });
       }
     }

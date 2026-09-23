@@ -6,11 +6,13 @@ import { useContentPack } from '@/data';
 import { findGame, firstLevel, questionsForLevel } from '@/game';
 import { resolveRewards } from '@/game/rewards';
 import { usePlaySessionStore } from '@/state/playSessionStore';
+import { useWorldStore, collectResultRewards } from '@/state/worldStore';
 
 export default function PlayRoute() {
   const { gameId } = useLocalSearchParams<{ gameId: string }>();
   const contentPack = useContentPack();
   const { session, startSession, submitAnswer, done } = usePlaySessionStore();
+  const collectRewards = useWorldStore((state) => state.collectRewards);
   const requestedForRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -79,7 +81,10 @@ export default function PlayRoute() {
       pending={false}
       error={null}
       onRetry={() => contentPack.refetch()}
-      onSubmitAnswer={submitAnswer}
+      onSubmitAnswer={(answer) => {
+        const { result } = submitAnswer(answer);
+        collectResultRewards(result, collectRewards);
+      }}
       onDone={() => {
         requestedForRef.current = null;
         done();

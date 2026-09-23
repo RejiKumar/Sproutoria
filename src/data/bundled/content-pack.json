@@ -1,8 +1,8 @@
 {
   "meta": {
     "schemaVersion": 1,
-    "version": "0.1.0",
-    "packName": "wondersprout-seed-v1",
+    "version": "0.2.0",
+    "packName": "wondersprout-seed-v2",
     "locale": "en"
   },
   "skills": [
@@ -12,7 +12,7 @@
     { "id": "skill-science", "key": "science", "name": "Science & Discovery" },
     { "id": "skill-creativity", "key": "creativity", "name": "Creativity" }
   ],
-  "worlds": [],
+  "worlds": [{ "id": "world-wondersprout", "name": "WonderSprout Grove" }],
   "games": [
     {
       "id": "game-monster-count",
@@ -507,7 +507,83 @@
     { "id": "reward-science-coin", "kind": "collectible", "name": "Sparkling Drop" }
   ],
   "characters": [],
-  "items": [],
+  "items": [
+    {
+      "id": "item-ws-meadow-gateway",
+      "worldId": "world-wondersprout",
+      "kind": "gateway",
+      "name": "Welcome Gateway",
+      "zone": "meadow"
+    },
+    {
+      "id": "item-ws-meadow-lamp",
+      "worldId": "world-wondersprout",
+      "kind": "lamp",
+      "name": "Counting Lamp",
+      "zone": "meadow",
+      "unlockRewardId": "reward-counting-badge"
+    },
+    {
+      "id": "item-ws-meadow-hammock",
+      "worldId": "world-wondersprout",
+      "kind": "rest",
+      "name": "Sunny Hammock",
+      "zone": "meadow"
+    },
+    {
+      "id": "item-ws-garden-tree",
+      "worldId": "world-wondersprout",
+      "kind": "grove",
+      "name": "Pattern Tree",
+      "zone": "garden",
+      "unlockRewardId": "reward-pattern-badge"
+    },
+    {
+      "id": "item-ws-garden-bud",
+      "worldId": "world-wondersprout",
+      "kind": "plant",
+      "name": "Memory Bud",
+      "zone": "garden",
+      "unlockRewardId": "reward-garden-badge"
+    },
+    {
+      "id": "item-ws-garden-lantern",
+      "worldId": "world-wondersprout",
+      "kind": "light",
+      "name": "Garden Lantern",
+      "zone": "garden"
+    },
+    {
+      "id": "item-ws-garden-arch",
+      "worldId": "world-wondersprout",
+      "kind": "arch",
+      "name": "Word Arch",
+      "zone": "garden",
+      "unlockRewardId": "reward-word-badge"
+    },
+    {
+      "id": "item-ws-pond-fountain",
+      "worldId": "world-wondersprout",
+      "kind": "water",
+      "name": "Science Fountain",
+      "zone": "pond",
+      "unlockRewardId": "reward-science-badge"
+    },
+    {
+      "id": "item-ws-pond-lily",
+      "worldId": "world-wondersprout",
+      "kind": "plant",
+      "name": "Lily Pad",
+      "zone": "pond"
+    },
+    {
+      "id": "item-ws-pond-stargazer",
+      "worldId": "world-wondersprout",
+      "kind": "sculpture",
+      "name": "Stargazer Stone",
+      "zone": "pond"
+    }
+  ],
   "achievements": [],
   "assets": []
 }

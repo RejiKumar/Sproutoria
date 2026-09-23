@@ -82,6 +82,9 @@ export interface WorldItemDefinition {
   worldId: string;
   kind: string;
   name: string;
+  zone?: string;
+  emblem?: string;
+  unlockRewardId?: string;
   assetId?: string;
 }
 
