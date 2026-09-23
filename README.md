@@ -3,7 +3,27 @@
 A safe, ad-free, COPPA-friendly learning app for children. Children's play account lives in the
 family device; remote play accounts arrive in a later stage. Stage 01 bootstrapped the app project;
 Stage 02 adds parent authentication and a minimal, parent-owned child profile model that the game
-and dashboard stages build on.
+and dashboard stages build on; Stage 03 adds the app shell (Home/World/Play/Progress tabs plus a
+gated Parent route) with reusable loading, empty, error, and offline-aware states.
+
+> **Branches and releases**: nothing in this project is automatic. People review, verify, and
+> approve every step (see [Branching & approval flow](#branching--approval-flow)).
+
+## Stage 03: app shell & navigation
+
+- **Child-facing shell**: a bottom tab navigator with **Home**, **World**, **Play**, and **Progress**
+  tabs, plus a gated **Parent** route. The Home tab greets the active child (nickname) when one is
+  selected, and otherwise prompts the parent to set up/select a child profile.
+- **Screens are data-driven placeholders**: World reads the bundled content pack and renders
+  loading / empty / error+retry states; Play and Progress render scope-bound empty states. No
+  games, content model, progression, design system, or child-session scope (those are later
+  stages).
+- **Reusable states**: `src/components/state-views.tsx` provides `LoadingState`, `EmptyState`,
+  and `ErrorState` (with retry and an offline-aware variant) used by every data-reading surface.
+- **Routes**: `/` (Home tab), `/world`, `/play`, `/progress`, `/parent`, `/sign-in`. Successful
+  sign-in routes to `/parent` so a parent lands back in the parent area.
+- **No startup network**: the tab shell boots with the exact Stage 01/02 guarantee — zero Firebase
+  network calls at launch; auth and Firestore stay guarded and lazy.
 
 > **Branches and releases**: nothing in this project is automatic. People review, verify, and
 > approve every step (see [Branching & approval flow](#branching--approval-flow)).
@@ -147,8 +167,7 @@ eas.json: development | preview | production
 Environment resolution is fail-safe: any value other than `prod` resolves to `qa`, and
 `scripts/validate-env.mjs` exits non-zero on a label mismatch or any missing field. There is a
 single Firebase backend (`projectId` must be `wondersprout-759a5` for qa and prod builds alike):
-labels separate the build shells, not the Firebase project. The smoke screen (`app/smoke.tsx`)
-shows the resolved runtime label.
+labels separate the build shells, not the Firebase project.
 
 ## Branching & approval flow
 

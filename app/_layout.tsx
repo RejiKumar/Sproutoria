@@ -19,7 +19,11 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="parent" />
+        <Stack.Screen name="sign-in" />
+      </Stack>
       <EnvBanner />
       <StatusBar style="auto" />
     </QueryClientProvider>

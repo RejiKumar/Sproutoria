@@ -25,7 +25,7 @@ export default function SignInScreen() {
   async function onSubmit() {
     const ok = mode === 'signIn' ? await signIn(email, password) : await signUp(email, password);
     if (ok) {
-      router.replace('/');
+      router.replace('/parent');
     }
   }
 
@@ -35,7 +35,7 @@ export default function SignInScreen() {
     }
     const ok = await signInWithGoogle(flow);
     if (ok) {
-      router.replace('/');
+      router.replace('/parent');
     }
   }
 
