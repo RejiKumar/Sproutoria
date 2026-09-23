@@ -5,7 +5,29 @@ family device; remote play accounts arrive in a later stage. Stage 01 bootstrapp
 Stage 02 adds parent authentication and a minimal, parent-owned child profile model that the game
 and dashboard stages build on; Stage 03 adds the app shell (Home/World/Play/Progress tabs plus a
 gated Parent route) with reusable loading, empty, error, and offline-aware states; Stage 04 layers
-the design system (tokens + presentational components) over that shell.
+the design system (tokens + presentational components) over that shell. Stage 05 locks the typed
+content model — worlds, skills, games, levels, questions, rewards, characters, world items,
+achievements, and assets — that the game, world, and progression stages render from.
+
+> **Branches and releases**: nothing in this project is automatic. People review, verify, and
+> approve every step (see [Branching & approval flow](#branching--approval-flow)).
+
+## Stage 05: content model
+
+- **Typed data contract** in `src/data/model/`: a single `ContentPack` covering `meta`
+  (`schemaVersion`, `version`, `packName`, `locale`), `skills`, `worlds`, `games`, `levels`,
+  `questions`, `rewards`, `characters`, `items`, `achievements`, and `assets`, with stable enum
+  keys for skills, game kinds, question kinds, reward kinds, and asset kinds.
+- **Runtime validation** (`validateContentPack`) enforces the schema — supported schema version,
+  globally unique entity ids, and referential integrity (games→skills, levels→games,
+  levels→questions, questions→games/levels, items→worlds) — returning typed errors instead of
+  crashing, so malformed content can never reach gameplay code.
+- **Provider boundary**: `ContentProvider` exposes `schemaVersion` and `validate()`; the bundled
+  provider validates its snapshot at construction and serves it synchronously (offline, no
+  network — the Stage 01 startup guarantee is preserved).
+- **Bundled pack**: `content-pack.json` carries the five foundation skills as seed content with
+  `schemaVersion: 1`; deeper worlds/games/content ship in later stages through this same shape.
+- No game-engine, world-building, or progression logic here — later stages consume the contract.
 
 > **Branches and releases**: nothing in this project is automatic. People review, verify, and
 > approve every step (see [Branching & approval flow](#branching--approval-flow)).

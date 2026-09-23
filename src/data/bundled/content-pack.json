@@ -1,8 +1,24 @@
 {
   "meta": {
+    "schemaVersion": 1,
     "version": "0.0.0",
     "packName": "wondersprout-placeholder",
     "locale": "en"
   },
-  "challenges": []
+  "skills": [
+    { "id": "skill-numeracy", "key": "numeracy", "name": "Numeracy" },
+    { "id": "skill-reading", "key": "reading", "name": "Reading & Language" },
+    { "id": "skill-logic", "key": "logic", "name": "Logic & Problem Solving" },
+    { "id": "skill-science", "key": "science", "name": "Science & Discovery" },
+    { "id": "skill-creativity", "key": "creativity", "name": "Creativity" }
+  ],
+  "worlds": [],
+  "games": [],
+  "levels": [],
+  "questions": [],
+  "rewards": [],
+  "characters": [],
+  "items": [],
+  "achievements": [],
+  "assets": []
 }

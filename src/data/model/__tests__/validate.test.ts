@@ -1,0 +1,192 @@
+import { describe, expect, it } from '@jest/globals';
+
+import type { ContentPack } from '@/data/model/content';
+import { validateContentPack } from '@/data/model/validate';
+
+function basePack(): ContentPack {
+  return {
+    meta: { schemaVersion: 1, version: '0.0.0', packName: 'test', locale: 'en' },
+    skills: [],
+    worlds: [],
+    games: [],
+    levels: [],
+    questions: [],
+    rewards: [],
+    characters: [],
+    items: [],
+    achievements: [],
+    assets: [],
+  };
+}
+
+describe('validateContentPack', () => {
+  it('accepts an empty, well-formed pack', () => {
+    expect(validateContentPack(basePack())).toEqual({ ok: true, errors: [] });
+  });
+
+  it('rejects non-object input', () => {
+    const result = validateContentPack(null);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors[0].path).toBe('pack');
+    }
+  });
+
+  it('rejects an unsupported schema version', () => {
+    const pack = basePack();
+    pack.meta.schemaVersion = 99;
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'meta.schemaVersion')).toBe(true);
+    }
+  });
+
+  it('rejects a missing meta', () => {
+    const pack = basePack() as unknown as Record<string, unknown>;
+    delete pack.meta;
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'meta')).toBe(true);
+    }
+  });
+
+  it('rejects a missing version field', () => {
+    const pack = basePack();
+    delete (pack.meta as unknown as Record<string, unknown>).version;
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'meta.version')).toBe(true);
+    }
+  });
+
+  it('rejects a duplicate id within a collection', () => {
+    const pack = basePack();
+    pack.skills = [
+      { id: 'skill-1', key: 'numeracy', name: 'A' },
+      { id: 'skill-1', key: 'reading', name: 'B' },
+    ];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(
+        result.errors.some(
+          (e) => e.message.includes('Duplicate id') && e.path === 'skills.skill-1',
+        ),
+      ).toBe(true);
+    }
+  });
+
+  it('rejects a duplicate id across collections', () => {
+    const pack = basePack();
+    pack.skills = [{ id: 'shared-id', key: 'numeracy', name: 'A' }];
+    pack.games = [{ id: 'shared-id', kind: 'monster-count', name: 'G', skillIds: [] }];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+  });
+
+  it('rejects a game referencing an unknown skill', () => {
+    const pack = basePack();
+    pack.games = [{ id: 'game-1', kind: 'monster-count', name: 'G', skillIds: ['skill-missing'] }];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'games.game-1.skillIds')).toBe(true);
+    }
+  });
+
+  it('rejects a level referencing an unknown game', () => {
+    const pack = basePack();
+    pack.levels = [{ id: 'level-1', gameId: 'game-missing', order: 1, questionIds: [] }];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'levels.level-1.gameId')).toBe(true);
+    }
+  });
+
+  it('rejects a level referencing an unknown question', () => {
+    const pack = basePack();
+    pack.games = [{ id: 'game-1', kind: 'monster-count', name: 'G', skillIds: [] }];
+    pack.questions = [{ id: 'q-1', gameId: 'game-1', order: 1, kind: 'open', prompt: 'Go' }];
+    pack.levels = [
+      { id: 'level-1', gameId: 'game-1', order: 1, questionIds: ['q-1', 'q-missing'] },
+    ];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.message.includes('unknown question q-missing'))).toBe(
+        true,
+      );
+    }
+  });
+
+  it('rejects a question referencing an unknown game or level', () => {
+    const pack = basePack();
+    pack.questions = [
+      { id: 'q-1', gameId: 'game-1', order: 1, kind: 'open', prompt: 'Go' },
+      {
+        id: 'q-2',
+        gameId: 'game-1',
+        levelId: 'level-missing',
+        order: 2,
+        kind: 'open',
+        prompt: 'Go',
+      },
+    ];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'questions.q-1.gameId')).toBe(true);
+      expect(result.errors.some((e) => e.path === 'questions.q-2.levelId')).toBe(true);
+    }
+  });
+
+  it('rejects a pick-one question without options', () => {
+    const pack = basePack();
+    pack.questions = [{ id: 'q-1', gameId: 'game-1', order: 1, kind: 'pick-one', prompt: 'Pick' }];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'questions.q-1.options')).toBe(true);
+    }
+  });
+
+  it('accepts a pick-one question with options', () => {
+    const pack = basePack();
+    pack.games = [{ id: 'game-1', kind: 'monster-count', name: 'G', skillIds: [] }];
+    pack.questions = [
+      {
+        id: 'q-1',
+        gameId: 'game-1',
+        order: 1,
+        kind: 'pick-one',
+        prompt: 'Pick',
+        options: ['a', 'b'],
+      },
+    ];
+    expect(validateContentPack(pack).ok).toBe(true);
+  });
+
+  it('rejects an item referencing an unknown world', () => {
+    const pack = basePack();
+    pack.items = [{ id: 'item-1', worldId: 'world-missing', kind: 'plant', name: 'Seedling' }];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'items.item-1.worldId')).toBe(true);
+    }
+  });
+
+  it('rejects an asset without a path', () => {
+    const pack = basePack();
+    pack.assets = [{ id: 'asset-1', kind: 'image', path: '' }];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'assets.asset-1.path')).toBe(true);
+    }
+  });
+});

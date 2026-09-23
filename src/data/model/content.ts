@@ -1,0 +1,112 @@
+export const SUPPORTED_SCHEMA_VERSION = 1;
+
+export const SKILL_KEYS = ['numeracy', 'reading', 'logic', 'science', 'creativity'] as const;
+export type SkillKey = (typeof SKILL_KEYS)[number];
+
+export const GAME_KINDS = [
+  'monster-count',
+  'pattern-builder',
+  'memory-garden',
+  'word-adventure',
+  'science-lab',
+] as const;
+export type GameKind = (typeof GAME_KINDS)[number];
+
+export const QUESTION_KINDS = ['pick-one', 'pick-many', 'sequence', 'match', 'open'] as const;
+export type QuestionKind = (typeof QUESTION_KINDS)[number];
+
+export const REWARD_KINDS = ['collectible', 'badge', 'currency'] as const;
+export type RewardKind = (typeof REWARD_KINDS)[number];
+
+export const ASSET_KINDS = ['image', 'audio', 'riv'] as const;
+export type AssetKind = (typeof ASSET_KINDS)[number];
+
+export interface ContentPackMeta {
+  schemaVersion: number;
+  version: string;
+  packName: string;
+  locale: string;
+}
+
+export interface SkillDefinition {
+  id: string;
+  key: SkillKey;
+  name: string;
+}
+
+export interface GameDefinition {
+  id: string;
+  kind: GameKind;
+  name: string;
+  skillIds: string[];
+}
+
+export interface WorldDefinition {
+  id: string;
+  name: string;
+}
+
+export interface LevelDefinition {
+  id: string;
+  gameId: string;
+  order: number;
+  questionIds: string[];
+}
+
+export interface QuestionDefinition {
+  id: string;
+  gameId: string;
+  levelId?: string;
+  order: number;
+  kind: QuestionKind;
+  prompt: string;
+  options?: string[];
+}
+
+export interface RewardDefinition {
+  id: string;
+  kind: RewardKind;
+  name: string;
+}
+
+export interface CharacterDefinition {
+  id: string;
+  name: string;
+  emblem: string;
+  assetId?: string;
+}
+
+export interface WorldItemDefinition {
+  id: string;
+  worldId: string;
+  kind: string;
+  name: string;
+  assetId?: string;
+}
+
+export interface AchievementDefinition {
+  id: string;
+  key: string;
+  name: string;
+  description?: string;
+}
+
+export interface AssetDefinition {
+  id: string;
+  kind: AssetKind;
+  path: string;
+}
+
+export interface ContentPack {
+  meta: ContentPackMeta;
+  skills: SkillDefinition[];
+  worlds: WorldDefinition[];
+  games: GameDefinition[];
+  levels: LevelDefinition[];
+  questions: QuestionDefinition[];
+  rewards: RewardDefinition[];
+  characters: CharacterDefinition[];
+  items: WorldItemDefinition[];
+  achievements: AchievementDefinition[];
+  assets: AssetDefinition[];
+}

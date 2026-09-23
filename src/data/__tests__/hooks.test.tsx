@@ -20,6 +20,8 @@ describe('useContentPack', () => {
     const { wrapper } = createWrapper();
     const { result } = await renderHook(() => useContentPack(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data?.meta.schemaVersion).toBe(1);
+    expect(Array.isArray(result.current.data?.skills)).toBe(true);
     expect(result.current.data?.meta.version).toBe('0.0.0');
   });
 });

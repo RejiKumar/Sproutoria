@@ -1,0 +1,193 @@
+import {
+  SUPPORTED_SCHEMA_VERSION,
+  type AssetDefinition,
+  type ContentPackMeta,
+  type GameDefinition,
+  type LevelDefinition,
+  type QuestionDefinition,
+  type SkillDefinition,
+  type WorldDefinition,
+  type WorldItemDefinition,
+} from '@/data/model/content';
+
+export interface ContentPackError {
+  path: string;
+  message: string;
+}
+
+export type ContentPackValidationResult =
+  { ok: true; errors: [] } | { ok: false; errors: ContentPackError[] };
+
+type RecordWithUnknown = Record<string, unknown>;
+
+function isRecord(value: unknown): value is RecordWithUnknown {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isIdEntityList(value: unknown): boolean {
+  return (
+    Array.isArray(value) && value.every((entry) => isRecord(entry) && typeof entry.id === 'string')
+  );
+}
+
+function hasAll(members: string[], universe: Set<string>): boolean {
+  return members.every((member) => universe.has(member));
+}
+
+export function validateContentPack(pack: unknown): ContentPackValidationResult {
+  const errors: ContentPackError[] = [];
+
+  if (!isRecord(pack)) {
+    return { ok: false, errors: [{ path: 'pack', message: 'Content pack must be an object.' }] };
+  }
+
+  const meta = pack.meta;
+  if (!isRecord(meta)) {
+    errors.push({ path: 'meta', message: 'Content pack requires a meta object.' });
+  } else {
+    const metaRecord = meta as RecordWithUnknown;
+    if ((metaRecord as Partial<ContentPackMeta>).schemaVersion !== SUPPORTED_SCHEMA_VERSION) {
+      errors.push({
+        path: 'meta.schemaVersion',
+        message: `Unsupported schema version; expected ${SUPPORTED_SCHEMA_VERSION}.`,
+      });
+    }
+    if (typeof metaRecord.version !== 'string' || metaRecord.version.length === 0) {
+      errors.push({ path: 'meta.version', message: 'meta.version must be a non-empty string.' });
+    }
+    if (typeof metaRecord.packName !== 'string' || metaRecord.packName.length === 0) {
+      errors.push({ path: 'meta.packName', message: 'meta.packName must be a non-empty string.' });
+    }
+    if (typeof metaRecord.locale !== 'string' || metaRecord.locale.length === 0) {
+      errors.push({ path: 'meta.locale', message: 'meta.locale must be a non-empty string.' });
+    }
+  }
+
+  const ids = new Set<string>();
+  const sections: [string, unknown][] = [
+    ['skills', pack.skills],
+    ['worlds', pack.worlds],
+    ['games', pack.games],
+    ['levels', pack.levels],
+    ['questions', pack.questions],
+    ['rewards', pack.rewards],
+    ['characters', pack.characters],
+    ['items', pack.items],
+    ['achievements', pack.achievements],
+    ['assets', pack.assets],
+  ];
+
+  for (const [section, entries] of sections) {
+    if (!isIdEntityList(entries)) {
+      errors.push({
+        path: section,
+        message: `${section} must be an array of entities with string ids.`,
+      });
+      continue;
+    }
+    for (const entry of entries as RecordWithUnknown[]) {
+      const id = entry.id as string;
+      if (ids.has(id)) {
+        errors.push({ path: `${section}.${id}`, message: `Duplicate id in ${section}: ${id}.` });
+      }
+      ids.add(id);
+    }
+  }
+
+  const skillIds = new Set(
+    (pack.skills as Omit<SkillDefinition, 'key' | 'name'>[] | undefined)?.map((s) => s.id) ?? [],
+  );
+  const gameIds = new Set(
+    (pack.games as Partial<GameDefinition>[] | undefined)?.map((g) => g.id as string) ?? [],
+  );
+  const levelIds = new Set(
+    (pack.levels as Partial<LevelDefinition>[] | undefined)?.map((l) => l.id as string) ?? [],
+  );
+  const questionIds = new Set(
+    (pack.questions as Partial<QuestionDefinition>[] | undefined)?.map((q) => q.id as string) ?? [],
+  );
+  const worldIds = new Set(
+    (pack.worlds as Partial<WorldDefinition>[] | undefined)?.map((w) => w.id as string) ?? [],
+  );
+
+  if (Array.isArray(pack.games)) {
+    for (const game of pack.games as Partial<GameDefinition>[]) {
+      if (Array.isArray(game.skillIds) && !hasAll(game.skillIds, skillIds)) {
+        errors.push({
+          path: `games.${String(game.id)}.skillIds`,
+          message: `Game ${String(game.id)} references an unknown skill.`,
+        });
+      }
+    }
+  }
+
+  if (Array.isArray(pack.levels)) {
+    for (const level of pack.levels as Partial<LevelDefinition>[]) {
+      const levelId = String(level.id);
+      if (level.gameId !== undefined && !gameIds.has(level.gameId)) {
+        errors.push({
+          path: `levels.${levelId}.gameId`,
+          message: `Level ${levelId} references an unknown game.`,
+        });
+      }
+      if (Array.isArray(level.questionIds)) {
+        for (const questionId of level.questionIds) {
+          if (!questionIds.has(questionId)) {
+            errors.push({
+              path: `levels.${levelId}.questionIds`,
+              message: `Level ${levelId} references an unknown question ${questionId}.`,
+            });
+          }
+        }
+      }
+    }
+  }
+
+  if (Array.isArray(pack.questions)) {
+    for (const question of pack.questions as Partial<QuestionDefinition>[]) {
+      const questionId = String(question.id);
+      if (question.gameId !== undefined && !gameIds.has(question.gameId)) {
+        errors.push({
+          path: `questions.${questionId}.gameId`,
+          message: `Question ${questionId} references an unknown game.`,
+        });
+      }
+      if (question.levelId !== undefined && !levelIds.has(question.levelId)) {
+        errors.push({
+          path: `questions.${questionId}.levelId`,
+          message: `Question ${questionId} references an unknown level.`,
+        });
+      }
+      if (question.kind === 'pick-one' && !Array.isArray(question.options)) {
+        errors.push({
+          path: `questions.${questionId}.options`,
+          message: `Pick-one question ${questionId} requires at least two options.`,
+        });
+      }
+    }
+  }
+
+  if (Array.isArray(pack.items)) {
+    for (const item of pack.items as Partial<WorldItemDefinition>[]) {
+      if (item.worldId !== undefined && !worldIds.has(item.worldId)) {
+        errors.push({
+          path: `items.${String(item.id)}.worldId`,
+          message: `Item ${String(item.id)} references an unknown world.`,
+        });
+      }
+    }
+  }
+
+  if (Array.isArray(pack.assets)) {
+    for (const asset of pack.assets as Partial<AssetDefinition>[]) {
+      if (typeof asset.path !== 'string' || asset.path.length === 0) {
+        errors.push({
+          path: `assets.${String(asset.id)}.path`,
+          message: `Asset ${String(asset.id)} requires a path.`,
+        });
+      }
+    }
+  }
+
+  return errors.length > 0 ? { ok: false, errors } : { ok: true, errors: [] };
+}

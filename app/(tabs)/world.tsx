@@ -22,9 +22,10 @@ export default function WorldTab() {
     );
   }
 
-  const challengeCount = contentPack.data?.challenges.length ?? 0;
+  const skillCount = contentPack.data?.skills.length ?? 0;
+  const gameCount = contentPack.data?.games.length ?? 0;
 
-  if (challengeCount === 0) {
+  if (gameCount === 0) {
     return (
       <Screen style={styles.center}>
         <Text variant="heading" style={styles.centered}>
@@ -43,7 +44,7 @@ export default function WorldTab() {
         World
       </Text>
       <Text variant="caption" color="textMuted" style={styles.centered}>
-        {challengeCount} activities ready to explore.
+        {skillCount} skills · {gameCount} games ready to explore.
       </Text>
     </Screen>
   );
