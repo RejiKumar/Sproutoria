@@ -1,8 +1,8 @@
 {
   "meta": {
     "schemaVersion": 1,
-    "version": "0.0.0",
-    "packName": "wondersprout-placeholder",
+    "version": "0.1.0",
+    "packName": "wondersprout-seed-v1",
     "locale": "en"
   },
   "skills": [
@@ -13,10 +13,499 @@
     { "id": "skill-creativity", "key": "creativity", "name": "Creativity" }
   ],
   "worlds": [],
-  "games": [],
-  "levels": [],
-  "questions": [],
-  "rewards": [],
+  "games": [
+    {
+      "id": "game-monster-count",
+      "kind": "monster-count",
+      "name": "Monster Count",
+      "skillIds": ["skill-numeracy"]
+    },
+    {
+      "id": "game-pattern-builder",
+      "kind": "pattern-builder",
+      "name": "Pattern Builder",
+      "skillIds": ["skill-logic", "skill-creativity"]
+    },
+    {
+      "id": "game-memory-garden",
+      "kind": "memory-garden",
+      "name": "Memory Garden",
+      "skillIds": ["skill-logic"]
+    },
+    {
+      "id": "game-word-adventure",
+      "kind": "word-adventure",
+      "name": "Word Adventure",
+      "skillIds": ["skill-reading"]
+    },
+    {
+      "id": "game-science-lab",
+      "kind": "science-lab",
+      "name": "Science Lab",
+      "skillIds": ["skill-science"]
+    }
+  ],
+  "levels": [
+    {
+      "id": "level-monster-count-1",
+      "gameId": "game-monster-count",
+      "order": 1,
+      "questionIds": [
+        "q-monster-count-1-1",
+        "q-monster-count-1-2",
+        "q-monster-count-1-3",
+        "q-monster-count-1-4",
+        "q-monster-count-1-5"
+      ],
+      "rewardIds": ["reward-counting-star", "reward-counting-badge"]
+    },
+    {
+      "id": "level-monster-count-2",
+      "gameId": "game-monster-count",
+      "order": 2,
+      "questionIds": [
+        "q-monster-count-2-1",
+        "q-monster-count-2-2",
+        "q-monster-count-2-3",
+        "q-monster-count-2-4",
+        "q-monster-count-2-5"
+      ],
+      "rewardIds": ["reward-counting-coin"]
+    },
+    {
+      "id": "level-pattern-builder-1",
+      "gameId": "game-pattern-builder",
+      "order": 1,
+      "questionIds": [
+        "q-pattern-builder-1-1",
+        "q-pattern-builder-1-2",
+        "q-pattern-builder-1-3",
+        "q-pattern-builder-1-4"
+      ],
+      "rewardIds": ["reward-pattern-badge"]
+    },
+    {
+      "id": "level-pattern-builder-2",
+      "gameId": "game-pattern-builder",
+      "order": 2,
+      "questionIds": [
+        "q-pattern-builder-2-1",
+        "q-pattern-builder-2-2",
+        "q-pattern-builder-2-3",
+        "q-pattern-builder-2-4"
+      ],
+      "rewardIds": ["reward-pattern-coin"]
+    },
+    {
+      "id": "level-memory-garden-1",
+      "gameId": "game-memory-garden",
+      "order": 1,
+      "questionIds": [
+        "q-memory-garden-1-1",
+        "q-memory-garden-1-2",
+        "q-memory-garden-1-3",
+        "q-memory-garden-1-4"
+      ],
+      "rewardIds": ["reward-garden-badge"]
+    },
+    {
+      "id": "level-memory-garden-2",
+      "gameId": "game-memory-garden",
+      "order": 2,
+      "questionIds": [
+        "q-memory-garden-2-1",
+        "q-memory-garden-2-2",
+        "q-memory-garden-2-3",
+        "q-memory-garden-2-4"
+      ],
+      "rewardIds": ["reward-garden-coin"]
+    },
+    {
+      "id": "level-word-adventure-1",
+      "gameId": "game-word-adventure",
+      "order": 1,
+      "questionIds": ["q-word-adventure-1-1", "q-word-adventure-1-2", "q-word-adventure-1-3"],
+      "rewardIds": ["reward-word-badge"]
+    },
+    {
+      "id": "level-word-adventure-2",
+      "gameId": "game-word-adventure",
+      "order": 2,
+      "questionIds": ["q-word-adventure-2-1", "q-word-adventure-2-2", "q-word-adventure-2-3"],
+      "rewardIds": ["reward-word-coin"]
+    },
+    {
+      "id": "level-science-lab-1",
+      "gameId": "game-science-lab",
+      "order": 1,
+      "questionIds": ["q-science-lab-1-1", "q-science-lab-1-2", "q-science-lab-1-3"],
+      "rewardIds": ["reward-science-badge"]
+    },
+    {
+      "id": "level-science-lab-2",
+      "gameId": "game-science-lab",
+      "order": 2,
+      "questionIds": ["q-science-lab-2-1", "q-science-lab-2-2", "q-science-lab-2-3"],
+      "rewardIds": ["reward-science-coin"]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-monster-count-1-1",
+      "gameId": "game-monster-count",
+      "levelId": "level-monster-count-1",
+      "order": 1,
+      "kind": "pick-one",
+      "prompt": "Count the berries. How many berries are there?",
+      "options": ["three", "two", "four"]
+    },
+    {
+      "id": "q-monster-count-1-2",
+      "gameId": "game-monster-count",
+      "levelId": "level-monster-count-1",
+      "order": 2,
+      "kind": "pick-one",
+      "prompt": "Which number comes just after three?",
+      "options": ["four", "three", "five"]
+    },
+    {
+      "id": "q-monster-count-1-3",
+      "gameId": "game-monster-count",
+      "levelId": "level-monster-count-1",
+      "order": 3,
+      "kind": "pick-one",
+      "prompt": "How many eyes does a one-eyed monster have?",
+      "options": ["1", "2", "3"]
+    },
+    {
+      "id": "q-monster-count-1-4",
+      "gameId": "game-monster-count",
+      "levelId": "level-monster-count-1",
+      "order": 4,
+      "kind": "pick-one",
+      "prompt": "Count the stars: one, two, and one more. How many stars?",
+      "options": ["3", "2", "1"]
+    },
+    {
+      "id": "q-monster-count-1-5",
+      "gameId": "game-monster-count",
+      "levelId": "level-monster-count-1",
+      "order": 5,
+      "kind": "pick-one",
+      "prompt": "Which number is the smallest?",
+      "options": ["1", "3", "5"]
+    },
+    {
+      "id": "q-monster-count-2-1",
+      "gameId": "game-monster-count",
+      "levelId": "level-monster-count-2",
+      "order": 1,
+      "kind": "pick-one",
+      "prompt": "Count to five. What number comes after four?",
+      "options": ["5", "3", "6"]
+    },
+    {
+      "id": "q-monster-count-2-2",
+      "gameId": "game-monster-count",
+      "levelId": "level-monster-count-2",
+      "order": 2,
+      "kind": "pick-one",
+      "prompt": "A monster has 2 horns and grows 1 more. How many horns now?",
+      "options": ["3", "2", "4"]
+    },
+    {
+      "id": "q-monster-count-2-3",
+      "gameId": "game-monster-count",
+      "levelId": "level-monster-count-2",
+      "order": 3,
+      "kind": "pick-one",
+      "prompt": "You have 3 stars and find 2 more. How many stars in all?",
+      "options": ["5", "4", "6"]
+    },
+    {
+      "id": "q-monster-count-2-4",
+      "gameId": "game-monster-count",
+      "levelId": "level-monster-count-2",
+      "order": 4,
+      "kind": "pick-one",
+      "prompt": "Five monsters sit in a row and 1 walks away. How many stay?",
+      "options": ["4", "5", "6"]
+    },
+    {
+      "id": "q-monster-count-2-5",
+      "gameId": "game-monster-count",
+      "levelId": "level-monster-count-2",
+      "order": 5,
+      "kind": "pick-one",
+      "prompt": "Which number is the biggest?",
+      "options": ["5", "2", "4"]
+    },
+    {
+      "id": "q-pattern-builder-1-1",
+      "gameId": "game-pattern-builder",
+      "levelId": "level-pattern-builder-1",
+      "order": 1,
+      "kind": "sequence",
+      "prompt": "Put the shapes in the pattern: circle, square.",
+      "options": ["circle", "square"]
+    },
+    {
+      "id": "q-pattern-builder-1-2",
+      "gameId": "game-pattern-builder",
+      "levelId": "level-pattern-builder-1",
+      "order": 2,
+      "kind": "sequence",
+      "prompt": "Arrange the pattern: red, blue, red.",
+      "options": ["red", "blue", "red"]
+    },
+    {
+      "id": "q-pattern-builder-1-3",
+      "gameId": "game-pattern-builder",
+      "levelId": "level-pattern-builder-1",
+      "order": 3,
+      "kind": "sequence",
+      "prompt": "Finish the pattern order: star, moon, sun, moon.",
+      "options": ["star", "moon", "sun", "moon"]
+    },
+    {
+      "id": "q-pattern-builder-1-4",
+      "gameId": "game-pattern-builder",
+      "levelId": "level-pattern-builder-1",
+      "order": 4,
+      "kind": "pick-one",
+      "prompt": "The pattern goes circle, square, circle. What comes next?",
+      "options": ["square", "circle", "triangle"]
+    },
+    {
+      "id": "q-pattern-builder-2-1",
+      "gameId": "game-pattern-builder",
+      "levelId": "level-pattern-builder-2",
+      "order": 1,
+      "kind": "sequence",
+      "prompt": "Arrange the pattern: leaf, flower, leaf.",
+      "options": ["leaf", "flower", "leaf"]
+    },
+    {
+      "id": "q-pattern-builder-2-2",
+      "gameId": "game-pattern-builder",
+      "levelId": "level-pattern-builder-2",
+      "order": 2,
+      "kind": "sequence",
+      "prompt": "Set the order: one, two, three.",
+      "options": ["one", "two", "three"]
+    },
+    {
+      "id": "q-pattern-builder-2-3",
+      "gameId": "game-pattern-builder",
+      "levelId": "level-pattern-builder-2",
+      "order": 3,
+      "kind": "sequence",
+      "prompt": "Build the pattern: up, down, up, down.",
+      "options": ["up", "down", "up", "down"]
+    },
+    {
+      "id": "q-pattern-builder-2-4",
+      "gameId": "game-pattern-builder",
+      "levelId": "level-pattern-builder-2",
+      "order": 4,
+      "kind": "pick-one",
+      "prompt": "The pattern is A, B, A. What comes next?",
+      "options": ["B", "A", "C"]
+    },
+    {
+      "id": "q-memory-garden-1-1",
+      "gameId": "game-memory-garden",
+      "levelId": "level-memory-garden-1",
+      "order": 1,
+      "kind": "match",
+      "prompt": "Match each flower to its color.",
+      "options": ["rose=red", "tulip=pink", "sunflower=yellow"]
+    },
+    {
+      "id": "q-memory-garden-1-2",
+      "gameId": "game-memory-garden",
+      "levelId": "level-memory-garden-1",
+      "order": 2,
+      "kind": "match",
+      "prompt": "Match each animal to its sound.",
+      "options": ["dog=woof", "cat=meow", "duck=quack"]
+    },
+    {
+      "id": "q-memory-garden-1-3",
+      "gameId": "game-memory-garden",
+      "levelId": "level-memory-garden-1",
+      "order": 3,
+      "kind": "match",
+      "prompt": "Match each fruit to its shape.",
+      "options": ["apple=round", "banana=long", "orange=round"]
+    },
+    {
+      "id": "q-memory-garden-1-4",
+      "gameId": "game-memory-garden",
+      "levelId": "level-memory-garden-1",
+      "order": 4,
+      "kind": "pick-one",
+      "prompt": "A tulip in the garden is which color?",
+      "options": ["pink", "blue", "green"]
+    },
+    {
+      "id": "q-memory-garden-2-1",
+      "gameId": "game-memory-garden",
+      "levelId": "level-memory-garden-2",
+      "order": 1,
+      "kind": "match",
+      "prompt": "Match each season to its weather.",
+      "options": ["summer=sunny", "winter=cold", "spring=warm"]
+    },
+    {
+      "id": "q-memory-garden-2-2",
+      "gameId": "game-memory-garden",
+      "levelId": "level-memory-garden-2",
+      "order": 2,
+      "kind": "match",
+      "prompt": "Match each tool to its use.",
+      "options": ["shovel=dig", "rake=sweep", "watering-can=water"]
+    },
+    {
+      "id": "q-memory-garden-2-3",
+      "gameId": "game-memory-garden",
+      "levelId": "level-memory-garden-2",
+      "order": 3,
+      "kind": "match",
+      "prompt": "Match each plant to where it grows.",
+      "options": ["cactus=desert", "lotus=pond", "moss=forest"]
+    },
+    {
+      "id": "q-memory-garden-2-4",
+      "gameId": "game-memory-garden",
+      "levelId": "level-memory-garden-2",
+      "order": 4,
+      "kind": "pick-one",
+      "prompt": "Which season is sunny and hot?",
+      "options": ["summer", "winter", "spring"]
+    },
+    {
+      "id": "q-word-adventure-1-1",
+      "gameId": "game-word-adventure",
+      "levelId": "level-word-adventure-1",
+      "order": 1,
+      "kind": "pick-one",
+      "prompt": "Which word rhymes with cat?",
+      "options": ["hat", "dog", "sun"]
+    },
+    {
+      "id": "q-word-adventure-1-2",
+      "gameId": "game-word-adventure",
+      "levelId": "level-word-adventure-1",
+      "order": 2,
+      "kind": "pick-one",
+      "prompt": "Which word starts with the letter B?",
+      "options": ["ball", "apple", "cat"]
+    },
+    {
+      "id": "q-word-adventure-1-3",
+      "gameId": "game-word-adventure",
+      "levelId": "level-word-adventure-1",
+      "order": 3,
+      "kind": "open",
+      "prompt": "Type the word for an animal that says meow.",
+      "options": []
+    },
+    {
+      "id": "q-word-adventure-2-1",
+      "gameId": "game-word-adventure",
+      "levelId": "level-word-adventure-2",
+      "order": 1,
+      "kind": "pick-one",
+      "prompt": "Which word is the opposite of up?",
+      "options": ["down", "over", "under"]
+    },
+    {
+      "id": "q-word-adventure-2-2",
+      "gameId": "game-word-adventure",
+      "levelId": "level-word-adventure-2",
+      "order": 2,
+      "kind": "pick-one",
+      "prompt": "Which word names something you drink?",
+      "options": ["milk", "book", "shoe"]
+    },
+    {
+      "id": "q-word-adventure-2-3",
+      "gameId": "game-word-adventure",
+      "levelId": "level-word-adventure-2",
+      "order": 3,
+      "kind": "open",
+      "prompt": "Type the word for something that shines in the night sky.",
+      "options": []
+    },
+    {
+      "id": "q-science-lab-1-1",
+      "gameId": "game-science-lab",
+      "levelId": "level-science-lab-1",
+      "order": 1,
+      "kind": "pick-many",
+      "prompt": "Pick all the things that are living.",
+      "options": ["tree", "bird", "flower"]
+    },
+    {
+      "id": "q-science-lab-1-2",
+      "gameId": "game-science-lab",
+      "levelId": "level-science-lab-1",
+      "order": 2,
+      "kind": "pick-one",
+      "prompt": "Which do you need to grow a plant?",
+      "options": ["water", "rock", "dust"]
+    },
+    {
+      "id": "q-science-lab-1-3",
+      "gameId": "game-science-lab",
+      "levelId": "level-science-lab-1",
+      "order": 3,
+      "kind": "pick-one",
+      "prompt": "Which of these is a solid?",
+      "options": ["ice", "juice", "steam"]
+    },
+    {
+      "id": "q-science-lab-2-1",
+      "gameId": "game-science-lab",
+      "levelId": "level-science-lab-2",
+      "order": 1,
+      "kind": "pick-many",
+      "prompt": "Pick all the things that fly.",
+      "options": ["bird", "plane", "butterfly"]
+    },
+    {
+      "id": "q-science-lab-2-2",
+      "gameId": "game-science-lab",
+      "levelId": "level-science-lab-2",
+      "order": 2,
+      "kind": "pick-one",
+      "prompt": "Which happens when you mix red and blue?",
+      "options": ["purple", "green", "orange"]
+    },
+    {
+      "id": "q-science-lab-2-3",
+      "gameId": "game-science-lab",
+      "levelId": "level-science-lab-2",
+      "order": 3,
+      "kind": "pick-one",
+      "prompt": "Which animal lives in the ocean?",
+      "options": ["whale", "lion", "eagle"]
+    }
+  ],
+  "rewards": [
+    { "id": "reward-counting-star", "kind": "currency", "name": "Star Coins" },
+    { "id": "reward-counting-badge", "kind": "badge", "name": "Counting Buddy" },
+    { "id": "reward-counting-coin", "kind": "collectible", "name": "Shiny Number Coin" },
+    { "id": "reward-pattern-badge", "kind": "badge", "name": "Pattern Maker" },
+    { "id": "reward-pattern-coin", "kind": "collectible", "name": "Rainbow Pattern Coin" },
+    { "id": "reward-garden-badge", "kind": "badge", "name": "Garden Keeper" },
+    { "id": "reward-garden-coin", "kind": "collectible", "name": "Golden Bloom" },
+    { "id": "reward-word-badge", "kind": "badge", "name": "Word Wizard" },
+    { "id": "reward-word-coin", "kind": "collectible", "name": "Letter Gem" },
+    { "id": "reward-science-badge", "kind": "badge", "name": "Little Scientist" },
+    { "id": "reward-science-coin", "kind": "collectible", "name": "Sparkling Drop" }
+  ],
   "characters": [],
   "items": [],
   "achievements": [],

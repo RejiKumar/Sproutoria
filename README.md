@@ -8,7 +8,32 @@ gated Parent route) with reusable loading, empty, error, and offline-aware state
 the design system (tokens + presentational components) over that shell. Stage 05 locks the typed
 content model — worlds, skills, games, levels, questions, rewards, characters, world items,
 achievements, and assets — that the game, world, and progression stages render from. Stage 06 adds a
-reusable, data-driven game engine that plays any authored game through one generic screen.
+reusable, data-driven game engine that plays any authored game through one generic screen. Stage 07
+seeds the first five playable games — Monster Count, Pattern Builder, Memory Garden, Word Adventure,
+and Science Lab — as pure content data through that engine.
+
+> **Branches and releases**: nothing in this project is automatic. People review, verify, and
+> approve every step (see [Branching & approval flow](#branching--approval-flow)).
+
+## Stage 07: first games
+
+- **Five playable seed games** in `src/data/bundled/content-pack.json` (`0.1.0`,
+  `wondersprout-seed-v1`), one per game kind, each mapped to its roadmap skill: Monster Count
+  (numeracy), Pattern Builder (logic + creativity), Memory Garden (logic), Word Adventure (reading),
+  and Science Lab (science) — two levels each, 3–5 questions per level, and rewards spanning
+  collectible, badge, and currency kinds.
+- **Question kinds cover the whole rules surface**: pick-one (single choice), pick-many (select all
+  living/flying items), sequence (order a pattern), match (link pairs like `rose=red`), and open
+  (typed answers, manually flagged). Every game plays start→complete through the Stage 06 engine —
+  no per-game screens.
+- **Non-giveaway options**: a new pure `displayOptions` helper (`src/game/display.ts`) renders each
+  question's options in a deterministic, seed-stable order (questions with ≥3 options reshuffle
+  across plays) so the correct answer (`options[0]` in the content model) is never pinned to the
+  first slot — rule evaluation is untouched.
+- **Validation + play-through tests**: the bundled pack passes `validateContentPack`; a seed-games
+  suite plays every game fully-correct (complete, full score, 100% accuracy, declared rewards
+  resolved) and with one intentional miss (score/accuracy drop, session still completes).
+- World-building/game-selection UI, progression persistence, and richer content are later stages.
 
 > **Branches and releases**: nothing in this project is automatic. People review, verify, and
 > approve every step (see [Branching & approval flow](#branching--approval-flow)).

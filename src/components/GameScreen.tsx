@@ -6,6 +6,7 @@ import { Card } from '@/design-system/Card';
 import { Screen } from '@/design-system/Screen';
 import { Text } from '@/design-system/Text';
 import { EmptyState, ErrorState, LoadingState } from '@/components/state-views';
+import { displayOptions } from '@/game/display';
 import { getActiveQuestion } from '@/game/session';
 import type { PlaySession } from '@/game/types';
 import { colors } from '@/theme/colors';
@@ -29,6 +30,8 @@ export function GameScreen({
   onSubmitAnswer,
   onDone,
 }: GameScreenProps) {
+  const [visit, setVisit] = useState(0);
+
   if (pending) {
     return (
       <Screen>
@@ -59,7 +62,13 @@ export function GameScreen({
               </Text>
             ) : null}
             <View style={styles.spacer}>
-              <Button label="Play again" onPress={onDone} />
+              <Button
+                label="Play again"
+                onPress={() => {
+                  setVisit((current) => current + 1);
+                  onDone();
+                }}
+              />
             </View>
           </Card>
         ) : (
@@ -81,6 +90,8 @@ export function GameScreen({
     );
   }
 
+  const displayIndex = visit * 1000 + session.currentIndex;
+
   return (
     <Screen>
       <Text variant="heading">{question.prompt}</Text>
@@ -89,7 +100,7 @@ export function GameScreen({
       </Text>
       <QuestionOptions
         kind={question.kind}
-        options={question.options ?? []}
+        displayedOptions={displayOptions(question, displayIndex)}
         onSubmit={onSubmitAnswer}
       />
     </Screen>
@@ -98,11 +109,11 @@ export function GameScreen({
 
 function QuestionOptions({
   kind,
-  options,
+  displayedOptions,
   onSubmit,
 }: {
   kind: string;
-  options: string[];
+  displayedOptions: string[];
   onSubmit: (answer: unknown) => void;
 }) {
   const [picked, setPicked] = useState<string[]>([]);
@@ -130,7 +141,7 @@ function QuestionOptions({
   if (kind === 'pick-one') {
     return (
       <View style={styles.stack}>
-        {options.map((option) => (
+        {displayedOptions.map((option) => (
           <Pressable
             key={option}
             accessibilityRole="button"
@@ -152,7 +163,7 @@ function QuestionOptions({
 
   return (
     <View style={styles.stack}>
-      {options.map((option) => {
+      {displayedOptions.map((option) => {
         const selected = picked.includes(option);
         return (
           <Pressable
