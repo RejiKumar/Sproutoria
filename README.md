@@ -1,8 +1,25 @@
 # WonderSprout
 
 A safe, ad-free, COPPA-friendly learning app for children. Children's play account lives in the
-family device; remote play accounts arrive in a later stage. Stage 01 bootstraps the app project
-that everything else builds on.
+family device; remote play accounts arrive in a later stage. Stage 01 bootstrapped the app project;
+Stage 02 adds parent authentication and a minimal, parent-owned child profile model that the game
+and dashboard stages build on.
+
+> **Branches and releases**: nothing in this project is automatic. People review, verify, and
+> approve every step (see [Branching & approval flow](#branching--approval-flow)).
+
+## Stage 02: parent auth & child profiles
+
+- **Parent accounts**: sign-up/sign-in with email/password, plus optional Google sign-in. The
+  parent session persists on the device (Firebase Auth durable persistence over AsyncStorage).
+- **Parent gate**: protected parent areas render a loading indicator during session restore, a
+  sign-in prompt when signed out, and the protected content only when signed in.
+- **Child profiles**: a signed-in parent owns up to **three** child profiles, each storing only a
+  nickname, an avatar id, an age band, and the fixed child slot id (`slot0|slot1|slot2`) that
+  future progression data links to. No email/phone/address/location/contacts/public profile.
+- **No child accounts**: a child profile never creates a Firebase Auth account.
+- Everything auth/firestore is **guarded and lazy**: no network calls at ordinary startup; the
+  handles resolve to `null` until a signed-in action reads them.
 
 > **Branches and releases**: nothing in this project is automatic. People review, verify, and
 > approve every step (see [Branching & approval flow](#branching--approval-flow)).
@@ -44,6 +61,28 @@ copy .env.example .env        # PowerShell: Copy-Item .env.example .env
 `.env` carries the single production Firebase manifest. Local development always runs against the
 QA build shell (`EXPO_PUBLIC_APP_ENV=qa`) with the production Firebase backend — WonderSprout has
 ONE Firebase project (`wondersprout-759a5`); real values are never stored in git.
+
+### Enabling Google sign-in (one-time, console)
+
+1. Firebase console → **Authentication → Sign-in method** → enable **Email/Password** and
+   **Google**.
+2. Firebase console → **Project settings → Add app → Web** (a Web client is what the
+   `expo-auth-session` flow exchanges against) → note the generated **Web client ID**.
+3. Set `EXPO_PUBLIC_GOOGLE_CLIENT_ID=<web client id>` in `.env` (and as a CI secret for QA
+   release builds on the `qa` branch). Until this is set the Google button renders as
+   "unavailable (not configured)" and the app keeps working with email/password only.
+
+### Firestore security rules (deploy)
+
+The repository owns `firestore.rules` + `firebase.json` as the source of truth. To deploy:
+
+```bash
+npx firebase deploy --only firestore:rules --project wondersprout-759a5
+```
+
+Rules enforce owner-only parent/child access, fixed child slots (`slot0|slot1|slot2`, create-once),
+the three-child cap, and a write-time field allow-list. Deployment is a manual console/CLI action —
+there is **no automated rules deploy in CI**.
 
 ## Commands
 
@@ -130,15 +169,16 @@ feature/development → qa → automated tests (CI) → QA release APK
 
 Secrets are never committed. Values live only in the places listed below.
 
-| Secret                                                                                                                                          | Location                            | Used by                                                                            |
-| ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------- |
-| `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_STORAGE_BUCKET`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_APP_ID` | GitHub Actions secrets (repo)       | `release-qa-apk.yml` + `release-prod-aab.yml` env validation and EAS build env     |
-| `GOOGLE_SERVICES_JSON_BASE64` (base64 of the Android app's production `google-services.json`)                                                   | GitHub Actions secret (repo)        | `release-qa-apk.yml` restores `android/app/google-services.json` after `prebuild`  |
-| `QA_KEYSTORE_BASE64` (base64 of the QA release keystore), `QA_KEYSTORE_PASSWORD`, `QA_KEY_ALIAS`, `QA_KEY_PASSWORD`                             | GitHub Actions secrets (repo)       | `release-qa-apk.yml` signing (`scripts/patch-gradle-signing.mjs`)                  |
-| `FIREBASE_*` under `EXPO_PUBLIC_FIREBASE_*` names                                                                                               | EAS project secrets                 | production AAB build (inlined by Expo)                                             |
-| `EXPO_TOKEN`                                                                                                                                    | GitHub Actions secret (repo)        | `release-prod-aab.yml` EAS authentication                                          |
-| PROD Android signing keystore                                                                                                                   | EAS-managed credentials             | `eas build --profile production`; upload key remains reserved for Play App Signing |
-| Firebase config (single production project `wondersprout-759a5`)                                                                                | Firebase console → project settings | end-to-end API wiring in later stages                                              |
+| Secret                                                                                                                                          | Location                              | Used by                                                                            |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------- |
+| `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_STORAGE_BUCKET`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_APP_ID` | GitHub Actions secrets (repo)         | `release-qa-apk.yml` + `release-prod-aab.yml` env validation and EAS build env     |
+| `EXPO_PUBLIC_GOOGLE_CLIENT_ID` (Google Web OAuth client ID)                                                                                     | `.env` + GitHub Actions secret (repo) | Google sign-in flow (enables the button; absent ⇒ Google shown as unconfigured)    |
+| `GOOGLE_SERVICES_JSON_BASE64` (base64 of the Android app's production `google-services.json`)                                                   | GitHub Actions secret (repo)          | `release-qa-apk.yml` restores `android/app/google-services.json` after `prebuild`  |
+| `QA_KEYSTORE_BASE64` (base64 of the QA release keystore), `QA_KEYSTORE_PASSWORD`, `QA_KEY_ALIAS`, `QA_KEY_PASSWORD`                             | GitHub Actions secrets (repo)         | `release-qa-apk.yml` signing (`scripts/patch-gradle-signing.mjs`)                  |
+| `FIREBASE_*` under `EXPO_PUBLIC_FIREBASE_*` names                                                                                               | EAS project secrets                   | production AAB build (inlined by Expo)                                             |
+| `EXPO_TOKEN`                                                                                                                                    | GitHub Actions secret (repo)          | `release-prod-aab.yml` EAS authentication                                          |
+| PROD Android signing keystore                                                                                                                   | EAS-managed credentials               | `eas build --profile production`; upload key remains reserved for Play App Signing |
+| Firebase config (single production project `wondersprout-759a5`)                                                                                | Firebase console → project settings   | end-to-end API wiring in later stages                                              |
 
 Local generated artifacts (`keystores/`, `release-keystore.jks`, `service-account*.json`, `.env`,
 `.env.prod`, `google-services.json`) are all gitignored. There is exactly one Firebase backend; the
@@ -178,8 +218,10 @@ QA APK and the production AAB both use it.
 - No advertising-identifier code paths exist anywhere in the app.
 - Analytics are **disabled by default**; they only activate with an explicit
   `EXPO_PUBLIC_ANALYTICS_ENABLED=true` for non-child/test environments.
-- Ordinary startup makes **no Firebase network calls** — the app boots with Firebase inert
-  (guarded initializer returns `null`) and shows a non-crashing "unconfigured" indicator in the
-  root layout banner.
+- Ordinary startup makes **no Firebase network calls** — Firebase Auth and Firestore are
+  initialized lazily (guarded initializers return `null` until a signed-in action or a gate read
+  touches them), and the root layout boots without any network traffic.
+- Auth/session persistence uses device-local Firebase durable persistence (AsyncStorage); no
+  session data leaves the device beyond the standard Firebase Auth protocol.
 - Content reads go through the `src/data` boundary (bundled provider, offline-first); UI code
   never touches Firestore directly.

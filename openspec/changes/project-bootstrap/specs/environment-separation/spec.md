@@ -40,6 +40,11 @@ Every build SHALL carry Firebase configuration whose `projectId` equals the sing
 
 The QA build shell SHALL be a testing/release-validation artifact only: it SHALL never publish to Google Play, SHALL never be promoted automatically, and SHALL never merge to `prod`. Automatic promotion or merge SHALL NOT exist.
 
+#### Scenario: QA build does not publish
+
+- **WHEN** a QA release build is produced and a QA APK is installed
+- **THEN** the QA build never publishes to Google Play, never promotes, and never merges to `prod`
+
 ### Requirement: Local development selects QA shell
 
 Local development SHALL target the QA build shell by default; overriding the local label is explicit, documented, and deliberate.

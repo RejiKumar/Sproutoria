@@ -3,15 +3,19 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { useAuthStore } from '@/auth';
 import { EnvBanner } from '@/components/env-banner';
 import { queryClient } from '@/lib/queryClient';
 import { useRootStore } from '@/state/rootStore';
 
 export default function RootLayout() {
   const markBooted = useRootStore((s) => s.markBooted);
+  const initializeAuth = useAuthStore((s) => s.initialize);
   useEffect(() => {
     markBooted();
-  }, [markBooted]);
+    const unsubscribe = initializeAuth();
+    return unsubscribe;
+  }, [markBooted, initializeAuth]);
 
   return (
     <QueryClientProvider client={queryClient}>

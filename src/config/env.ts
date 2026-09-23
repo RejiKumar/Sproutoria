@@ -1,4 +1,5 @@
 export type AppEnvironment = 'qa' | 'prod';
+export type GoogleSignInConfig = { enabled: boolean; clientId: string };
 
 export const APP_ENV_LABELS: Record<AppEnvironment, string> = {
   qa: 'QA',
@@ -20,6 +21,10 @@ export const env = {
   isProd: appEnv === 'prod',
   isQa: appEnv === 'qa',
   analyticsEnabled: process.env.EXPO_PUBLIC_ANALYTICS_ENABLED === 'true',
+  googleSignIn: {
+    enabled: Boolean(process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID),
+    clientId: process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID ?? '',
+  },
   firebase: {
     apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY ?? '',
     authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN ?? '',

@@ -20,12 +20,31 @@ jest.mock('@/config/env', () => ({
   isFirebaseConfigured: () => mockConfigured,
 }));
 
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  default: {
+    getItem: jest.fn(async () => null),
+    setItem: jest.fn(async () => undefined),
+    removeItem: jest.fn(async () => undefined),
+  },
+}));
+
 jest.mock('firebase/app', () => ({
   initializeApp: jest.fn(() => ({ name: 'test-firebase-app' })),
 }));
 
+jest.mock('firebase/auth', () => ({
+  initializeAuth: jest.fn(() => ({ name: 'test-auth' })),
+  getReactNativePersistence: jest.fn(() => ({ __persistence: true })),
+}));
+
+jest.mock('firebase/firestore', () => ({
+  getFirestore: jest.fn(() => ({ name: 'test-firestore' })),
+}));
+
 type FirebaseModule = {
-  getFirebaseApp: () => unknown;
+  getFirebaseApp: () => { name: string } | null;
+  getAuthOrNull: () => unknown;
+  getFirestoreOrNull: () => unknown;
 };
 
 function loadFresh(): FirebaseModule {
@@ -37,7 +56,7 @@ function loadFresh(): FirebaseModule {
   return loaded;
 }
 
-describe('guarded firebase initializer', () => {
+describe('guarded single-backend firebase initializer', () => {
   afterEach(() => {
     mockAppEnv = 'qa';
     mockConfigured = false;
@@ -45,21 +64,23 @@ describe('guarded firebase initializer', () => {
 
   it('returns null and never throws when required config is missing', () => {
     mockConfigured = false;
-    const { getFirebaseApp } = loadFresh();
+    const { getFirebaseApp, getAuthOrNull, getFirestoreOrNull } = loadFresh();
     expect(getFirebaseApp()).toBeNull();
+    expect(getAuthOrNull()).toBeNull();
+    expect(getFirestoreOrNull()).toBeNull();
   });
 
-  it('returns an app handle when required config is present and the env is QA', () => {
+  it('resolves the single production backend for a QA label', () => {
     mockConfigured = true;
     mockAppEnv = 'qa';
     const { getFirebaseApp } = loadFresh();
     expect(getFirebaseApp()).not.toBeNull();
   });
 
-  it('stays inert for a configured prod environment in stage 01 (prod backend deferred)', () => {
+  it('resolves the single production backend for a PROD label too', () => {
     mockConfigured = true;
     mockAppEnv = 'prod';
     const { getFirebaseApp } = loadFresh();
-    expect(getFirebaseApp()).toBeNull();
+    expect(getFirebaseApp()).not.toBeNull();
   });
 });
