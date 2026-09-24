@@ -1,5 +1,6 @@
 import type { SqlDatabase } from '@/db/types';
 import { createChildrenRepository } from '@/db/repositories/childrenRepository';
+import { createContentPackRepository } from '@/db/repositories/contentPackRepository';
 import { createContentRepository } from '@/db/repositories/contentRepository';
 import { createProgressionRepository } from '@/db/repositories/progressionRepository';
 import { createSessionsRepository } from '@/db/repositories/sessionsRepository';
@@ -8,6 +9,7 @@ import { createSyncRepository } from '@/db/repositories/syncRepository';
 export interface Repositories {
   children: ReturnType<typeof createChildrenRepository>;
   content: ReturnType<typeof createContentRepository>;
+  contentPacks: ReturnType<typeof createContentPackRepository>;
   progression: ReturnType<typeof createProgressionRepository>;
   sessions: ReturnType<typeof createSessionsRepository>;
   sync: ReturnType<typeof createSyncRepository>;
@@ -17,6 +19,7 @@ export function createRepositories(db: SqlDatabase): Repositories {
   return {
     children: createChildrenRepository(db),
     content: createContentRepository(db),
+    contentPacks: createContentPackRepository(db),
     progression: createProgressionRepository(db),
     sessions: createSessionsRepository(db),
     sync: createSyncRepository(db),

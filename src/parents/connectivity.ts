@@ -28,3 +28,8 @@ export function reportConnectivitySuccess(): void {
 export function useOffline(): boolean {
   return useOfflineStore((state) => state.offline);
 }
+
+/** Non-hook accessor for tests and non-React callers. */
+export function isOffline(): boolean {
+  return useOfflineStore.getState().offline;
+}

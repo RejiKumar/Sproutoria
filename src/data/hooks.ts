@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { bundledContentProvider } from '@/data/providers/BundledContentProvider';
+import { contentPackQueryKey } from '@/data/queryKeys';
+import { useContentStore } from '@/content/store';
 
 export function useContentPack() {
   return useQuery({
-    queryKey: ['content-pack'],
-    queryFn: () => bundledContentProvider.getContentPack(),
+    queryKey: contentPackQueryKey,
+    queryFn: () => useContentStore.getState().pack,
     staleTime: Infinity,
     gcTime: Infinity,
   });

@@ -38,4 +38,19 @@ describe('runMigrations', () => {
     expect(listed).toHaveLength(1);
     expect(listed[0]?.nickname).toBe('Mia');
   });
+
+  it('creates the v2 content_packs table', async () => {
+    const db = await makeInMemoryDb();
+    await runMigrations(db);
+    const repos = createRepositories(db);
+    await repos.contentPacks.put({
+      channel: 'en',
+      version: '0.4.0',
+      checksum: 'sha-fnv1a:abc12300',
+      payloadJson: '{}',
+      publishedAt: 1,
+      installedAt: 2,
+    });
+    expect((await repos.contentPacks.get('en'))?.version).toBe('0.4.0');
+  });
 });

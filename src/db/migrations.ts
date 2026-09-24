@@ -4,7 +4,7 @@ import type { SqlDatabase } from '@/db/types';
  * The current schema version. Each applied migration advances `PRAGMA
  * user_version` by exactly one so re-running `runMigrations` is a no-op.
  */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 const MIGRATIONS: string[] = [
   // v1: local-first stone set — children, per-child progression blob, bounded
@@ -68,6 +68,18 @@ const MIGRATIONS: string[] = [
     updated_at INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS idx_outbox_pending ON outbox (status, created_at);
+  `,
+  // v2: installed remote content pack cache — one row per locale channel holding
+  // the validated payload of the aggregate Firestore content document.
+  `
+  CREATE TABLE IF NOT EXISTS content_packs (
+    channel TEXT PRIMARY KEY NOT NULL,
+    version TEXT NOT NULL,
+    checksum TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    published_at INTEGER NOT NULL,
+    installed_at INTEGER NOT NULL
+  );
   `,
 ];
 

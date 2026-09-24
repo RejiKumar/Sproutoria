@@ -187,6 +187,47 @@ describe('contentRepository', () => {
   });
 });
 
+describe('contentPackRepository', () => {
+  it('starts with no installed pack and upserts one per channel', async () => {
+    const repos = createRepositories(await makeInMemoryDb());
+    expect(await repos.contentPacks.get('en')).toBeNull();
+    await repos.contentPacks.put({
+      channel: 'en',
+      version: '0.4.0',
+      checksum: 'sha-fnv1a:abc12300',
+      payloadJson: '{"meta":{"version":"0.4.0"}}',
+      publishedAt: 10,
+      installedAt: 20,
+    });
+    const record = await repos.contentPacks.get('en');
+    expect(record?.version).toBe('0.4.0');
+    expect(record?.payloadJson).toBe('{"meta":{"version":"0.4.0"}}');
+    expect(record?.installedAt).toBe(20);
+  });
+
+  it('replaces an existing row on re-install and keeps channels isolated', async () => {
+    const repos = createRepositories(await makeInMemoryDb());
+    await repos.contentPacks.put({
+      channel: 'en',
+      version: '0.4.0',
+      checksum: 'sha-fnv1a:abc12300',
+      payloadJson: '{"version":"0.4.0"}',
+      publishedAt: 10,
+      installedAt: 20,
+    });
+    await repos.contentPacks.put({
+      channel: 'en',
+      version: '0.5.0',
+      checksum: 'sha-fnv1a:def45600',
+      payloadJson: '{"version":"0.5.0"}',
+      publishedAt: 30,
+      installedAt: 40,
+    });
+    expect((await repos.contentPacks.get('en'))?.version).toBe('0.5.0');
+    expect(await repos.contentPacks.get('es')).toBeNull();
+  });
+});
+
 describe('syncRepository', () => {
   const op = (
     overrides: Partial<Omit<SyncOp, 'payload'>> & { payload?: SyncOp['payload'] } = {},

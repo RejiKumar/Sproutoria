@@ -119,6 +119,51 @@ prefs)` — the known selected id wins, otherwise the pack's first world, otherw
 - **Tests**: local data layer, sync coordinator/conflicts, store, and hooks suites — `npm test` now
   runs 256 tests across 44 suites, all green.
 
+## Stage 14: content management (aggregate remote content)
+
+- **Content domain tooling** (`src/content/`): `versions.ts` (semver `parse`/`compare`/`bump`),
+  `hash.ts` (`stableStringify` + FNV-1a `contentChecksum` → `sha-fnv1a:<hex>`), and `publish.ts`
+  (`ContentDocument { pack, checksum, publishedAt }`, `buildContentDocument`,
+  `validateContentDocument`). App code imports via `@/content`; the Node CLI imports the same
+  modules by relative path.
+- **Content store** (`src/content/store.ts`): zustand store seeded from the bundled pack;
+  `installRemotePack` atomically swaps the served pack to a newer remote one; `useContentStatus`
+  exposes `bundledVersion`/`installedVersion`/`lastCheckedAt`/`source` (`bundled`|`remote`).
+- **Update refresh** (`src/content/gateway.ts` + `refresh.ts` + `service.ts`): one aggregate Firestore
+  read per signed-in launch (`content/pack-<channel>`, channel = bundled locale `en`);
+  `createContentRefresher` installs only a strictly-newer, structurally-valid, checksum-consistent
+  document, caches it in SQLite, invalidates the `['content-pack']` query, and feeds the in-app
+  connectivity indicator. Signed-out startup stays zero-network; `bootstrapContent` hydrates the
+  store from the SQLite cache on every boot (valid + newer than bundled only).
+- **SQLite cache**: `SCHEMA_VERSION` bumped to 2 with a `content_packs` table (channel PK, version,
+  checksum, payload JSON, publishedAt, installedAt) served through `contentPackRepository`
+  (`get`/`put` upsert).
+- **UI** (`src/components/content-status.tsx`): read-only `content-status` row in the parent area —
+  "Bundled content v0.3.0" or "Content updated to vX.Y.Z" — mounted at the foot of `app/parent.tsx`.
+- **Publish tooling** (`scripts/content/publish.ts` via `npm run content:publish`): `--pack <json>`,
+  `--bump patch|minor|major`, `--out <path>`, `--json` builds and validates the aggregate document
+  from a content pack and prints its version/checksum; exit 0 on success, 1 on any failure. Dev-only
+  `tsx` + `@types/node`. Example:
+  `npm run content:publish -- --pack src/data/bundled/content-pack.json --bump patch --out dist/content/pack-en.json`
+- **Firestore rules** (documented, not deployed): the `content` collection is world-readable so
+  signed-in devices can pull updates, and write is restricted to admin-claims so only the publish
+  tool (or a trusted admin console session) can write aggregate documents:
+
+  ```firestore.rules
+  service cloud.firestore {
+    match /databases/{database}/documents {
+      match /content/{document} {
+        allow read: if request.auth != null;
+        allow write: if request.auth != null && request.auth.token.admin == true;
+      }
+    }
+  }
+  ```
+
+- **Tests**: content suites (versions/hash/publish/store/gateway/refresh/service), extended db
+  repositories/migrations suites, store-backed `useContentPack` hook tests and the `ContentStatus`
+  component suite — `npm test` now runs 345 tests across 61 suites, all green.
+
 ## Stage 13: animation, celebration & character visuals
 
 - **Motion tokens** (`src/theme/motion.ts`): `ease` presets (`standard`/`emphasize`/`soft`),

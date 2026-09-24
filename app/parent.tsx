@@ -12,6 +12,7 @@ import { useShallow } from 'zustand/react/shallow';
 
 import { useAuth, useAuthActions } from '@/auth';
 import { avatarMeta } from '@/child';
+import { ContentStatus } from '@/components/content-status';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { ParentDashboard } from '@/components/ParentDashboard';
 import { ParentGate } from '@/components/parent-gate';
@@ -246,6 +247,7 @@ export default function ParentHomeScreen() {
           <ChildList />
           <AddChildForm />
           <DashboardSection />
+          <ContentStatus />
         </ScrollView>
       </Screen>
     </ParentGate>
