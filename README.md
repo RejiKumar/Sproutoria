@@ -170,6 +170,35 @@ prefs)` — the known selected id wins, otherwise the pack's first world, otherw
   play-tab badge test, and validation cases for the premium flag — `npm test` now runs 398 tests
   across 70 suites, all green.
 
+## Stage 17: notifications (parent reminders, inert by default)
+
+- **Notification service seam** (`src/notifications/service.ts`): a `NotificationService` interface
+  (`requestPermission`, `schedule`, `cancelAll`) with a default `NoopNotificationService` —
+  `available: false`, everything resolves to `unavailable`, zero native module, zero network.
+  `createNotificationService()` stays inert even when `EXPO_PUBLIC_NOTIFICATIONS_ENABLED=true`;
+  real local scheduling / FCM push is deferred to a credentialed native release.
+  `.env.example` documents the flag. Tests inject a fake service via
+  `setNotificationServiceForTesting()`.
+- **Parent-level, persistent, opt-in preferences** (`src/notifications/store.ts` +
+  `preferences.ts`): a zustand store persisted to AsyncStorage (`wondersprout/notifications/v1`),
+  parent-scoped — never per child. Defaults are off (Sunday 18:00). Validation rejects non-boolean
+  `enabled`, out-of-range days, and malformed `HH:mm`; read-time normalization folds corrupt
+  persisted values back to defaults.
+- **Conservative policy engine** (`src/notifications/policy.ts`): pure `nextScheduleAt(prefs, now)`
+  returns the next strict future occurrence of the weekly day/time (rolling over the week boundary,
+  at most one scheduled summary per week) or `null` when disabled/malformed;
+  `summaryNotification(prefs, counts)` builds stable, neutral copy ("Weekly progress summary");
+  `routeForKind('weekly-parent-summary')` → `/parent`.
+- **Parent reminders card** (`src/components/parent-reminders.tsx`, mounted in `app/parent.tsx`
+  behind the parent gate): shows "Notifications aren't available in this build yet." in QA; with an
+  available service it renders the opt-in toggle and day/time controls that persist to the store.
+  No child-facing surface references notifications.
+- **Tests**: preferences (defaults, validation rejects, corrupt-fold), policy (cadence matrix incl.
+  week rollover and disabled, stable copy, deep-link route), service (noop inert, create + testing
+  seams), store (toggle persistence, rehydration normalization), parent-reminders component
+  (unavailable note, available controls, persistence) — `npm test` now runs 423 tests across 75
+  suites, all green.
+
 ## Stage 14: content management (aggregate remote content)
 
 - **Content domain tooling** (`src/content/`): `versions.ts` (semver `parse`/`compare`/`bump`),
