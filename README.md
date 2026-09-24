@@ -295,6 +295,30 @@ prefs)` — the known selected id wins, otherwise the pack's first world, otherw
   math + value fallback, GameScreen integration (feedback/reward announce calls and haptic request
   per kind; silent when nothing earned) — `npm test` now runs 505 tests across 91 suites, all green.
 
+## Stage 21: production release (audited, gate-hardened)
+
+The QA-APK and PROD-EAS workflows were scaffolded in project-bootstrap; Stage 21 audits them against
+the roadmap and closes the gaps addressable without a live GitHub/EAS/Play run:
+
+- **Secret audit gates every pipeline**: `npm run security:check` (Stage 19) now runs in `ci.yml`
+  (every `qa` push/PR) and in both release workflows before env validation/build, so a committed
+  keystore, service-account JSON, or EAS token fails the pipeline that would build from it.
+  `format:check` also runs in the PROD job for parity with QA/CI.
+- **Verified release invariants (see `openspec/changes/release-production-v1/acceptance-evidence.md`)**:
+  `release-qa-apk.yml` is `workflow_dispatch`-only with a `qa` branch gate, fail-closed
+  `validate:env -- qa`, pre-build gates, signed `assembleRelease`, APK artifact upload, and no
+  automatic Play submission. `release-prod-aab.yml` is `workflow_dispatch`-only with a `prod`
+  branch gate, fail-closed `validate:env -- prod`, `eas build --profile production`, and the EAS
+  build id reported to the run summary via `scripts/report-eas-build.mjs`. Environment isolation is
+  fail-closed (anything not explicitly `prod` resolves to `qa`).
+- **Promotion stays manual and recorded**: QA install/verify → PO approval → manual `qa → prod`
+  merge → manual PROD dispatch → human review before Play submission. No workflow step merges or
+  publishes.
+- **Deferred post-merge activities** (cannot run here — no GitHub Actions/EAS/Play access): the
+  first real APK/AAB build, on-device/emulator install validation, EAS build monitoring, and Play
+  Console track setup/submission/rollback. These are runbook steps beginning at
+  "Release runbooks".
+
 ## Stage 14: content management (aggregate remote content)
 
 - **Content domain tooling** (`src/content/`): `versions.ts` (semver `parse`/`compare`/`bump`),

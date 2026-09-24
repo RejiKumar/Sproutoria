@@ -43,6 +43,8 @@ jobs:
         run: npm run test
       - name: Format check
         run: npm run format:check
+      - name: Security audit
+        run: npm run security:check
 
       - name: Read version and build number
         run: |
