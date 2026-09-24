@@ -89,11 +89,16 @@ export const useProgressionStore = create<ProgressionStore>()((set) => ({
   setHydrated: (hydrated) => set({ isHydrated: hydrated }),
 }));
 
+const EMPTY_CHILD_PROGRESSION: ProgressionState = emptyProgression();
+
 export function selectChildProgress(
   state: ProgressionStore,
   childId: string | null,
 ): ProgressionState {
-  return childId ? (state.progressByChild[childId] ?? emptyProgression()) : emptyProgression();
+  if (!childId) {
+    return EMPTY_CHILD_PROGRESSION;
+  }
+  return state.progressByChild[childId] ?? EMPTY_CHILD_PROGRESSION;
 }
 
 export function hasCollectedReward(

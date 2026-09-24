@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useShallow } from 'zustand/react/shallow';
 
+import { explainRecommendation, recommendLevel } from '@/adaptive';
 import { EmptyState, LoadingState } from '@/components/state-views';
 import { useContentPack } from '@/data';
 import { Card } from '@/design-system/Card';
@@ -58,12 +59,18 @@ export default function PlayTab() {
       {contentPack.data.games.map((game) => {
         const unlocked = unlockedLevelCount(contentPack.data, progress, game.id);
         const total = totalLevelCount(contentPack.data, game.id);
+        const recommendation = recommendLevel(contentPack.data, progress, game.id);
         return (
           <Card key={game.id} id={game.id} onPress={() => router.push(`/play/${game.id}`)}>
             <Text variant="label">{game.name}</Text>
             <Text variant="caption" color="textMuted">
               Levels {unlocked} of {total}
             </Text>
+            {recommendation ? (
+              <Text variant="caption" color="textMuted" testID="recommendation-note">
+                {explainRecommendation(recommendation)}
+              </Text>
+            ) : null}
           </Card>
         );
       })}

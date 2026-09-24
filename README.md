@@ -119,6 +119,31 @@ prefs)` — the known selected id wins, otherwise the pack's first world, otherw
 - **Tests**: local data layer, sync coordinator/conflicts, store, and hooks suites — `npm test` now
   runs 256 tests across 44 suites, all green.
 
+## Stage 15: adaptive learning (deterministic difficulty)
+
+- **Decision engine** (`src/adaptive/`): a pure, deterministic `recommendLevel(pack, state, gameId)`
+  picks the level a session starts at from the active child's local progression — `first` on a fresh
+  start, the lowest unlocked not-yet-mastered level (`next` if unplayed, `practice` if replayed),
+  a review of the most recent level when its best accuracy is below the review floor, and the top
+  unlocked level (`practice`) once everything is mastered. It never recommends a locked level and
+  never skips content; no randomness, no network, no state added.
+- **Mastery model** (`src/adaptive/rules.ts`): named thresholds `MASTERY_PLAYS` (3), `MASTERY_ACCURACY`
+  (0.9, the 3-star band), `REVIEW_ACCURACY` (0.5); `levelMastery` reports plays/bestAccuracy/mastered
+  so the rule is auditable and unit-tested.
+- **Explainable copy** (`src/adaptive/explain.ts`): each recommendation carries a stable machine
+  reason (`first`/`next`/`practice`/`review`) mapped to one neutral line ("Start at level 1.",
+  "Warm up on level 2."); the Play tab renders it on every game card
+  (`recommendation-note`).
+- **Route wiring** (`app/play/[gameId].tsx`): sessions now start at the recommended level (falling
+  back to the first level), subscribing to the active child's progression the same way the Play tab
+  does.
+- **Stability fix** (`src/state/progressionStore.ts`): `selectChildProgress` returns a stable cached
+  empty progression so `useShallow`/`useSyncExternalStore` never sees a fresh object identity per
+  render (matches the `useSyncExternalStore` snapshot-caching contract).
+- **Tests**: adaptive suites (rules/recommend/explain) covering the full decision matrix, the Play-tab
+  note test, and the existing route suites — `npm test` now runs 368 tests across 65 suites, all
+  green.
+
 ## Stage 14: content management (aggregate remote content)
 
 - **Content domain tooling** (`src/content/`): `versions.ts` (semver `parse`/`compare`/`bump`),
