@@ -1,18 +1,23 @@
 import { StyleSheet, View } from 'react-native';
+import { useShallow } from 'zustand/react/shallow';
 
 import { useContentPack } from '@/data';
 import { ErrorState, LoadingState } from '@/components/state-views';
 import { Card } from '@/design-system/Card';
 import { Screen } from '@/design-system/Screen';
 import { Text } from '@/design-system/Text';
+import { useActiveChild } from '@/parents';
 import { achievementsEarned, unlockedLevelCount, totalLevelCount } from '@/progression';
-import { useProgressionStore } from '@/state/progressionStore';
+import { selectChildProgress, useProgressionStore } from '@/state/progressionStore';
 import { spacing } from '@/theme/spacing';
 
 export default function ProgressTab() {
   const contentPack = useContentPack();
+  const { activeChildId } = useActiveChild();
+  const progress = useProgressionStore(
+    useShallow((state) => selectChildProgress(state, activeChildId)),
+  );
   const isHydrated = useProgressionStore((state) => state.isHydrated);
-  const progress = useProgressionStore((state) => state.progress);
 
   if (contentPack.isPending || !isHydrated) {
     return (

@@ -5,6 +5,7 @@ import { GameScreen } from '@/components/GameScreen';
 import { useContentPack } from '@/data';
 import { findGame, firstLevel, questionsForLevel } from '@/game';
 import { resolveRewards } from '@/game/rewards';
+import { useActiveChild } from '@/parents';
 import { usePlaySessionStore } from '@/state/playSessionStore';
 import { useProgressionStore } from '@/state/progressionStore';
 
@@ -12,6 +13,7 @@ export default function PlayRoute() {
   const { gameId } = useLocalSearchParams<{ gameId: string }>();
   const contentPack = useContentPack();
   const { session, startSession, submitAnswer, done } = usePlaySessionStore();
+  const { activeChildId } = useActiveChild();
   const recordResult = useProgressionStore((state) => state.recordResult);
   const requestedForRef = useRef<string | null>(null);
 
@@ -84,7 +86,7 @@ export default function PlayRoute() {
       onSubmitAnswer={(answer) => {
         const { result } = submitAnswer(answer);
         if (result && contentPack.data) {
-          recordResult(result, contentPack.data);
+          recordResult(result, contentPack.data, activeChildId);
         }
       }}
       onDone={() => {

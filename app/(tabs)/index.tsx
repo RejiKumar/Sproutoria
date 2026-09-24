@@ -1,15 +1,23 @@
 import { useRouter } from 'expo-router';
+import { useShallow } from 'zustand/react/shallow';
 
-import { useChildProfiles, useActiveChild } from '@/parents';
+import { ChildProfileCard } from '@/components/ChildProfileCard';
 import { EmptyState, ErrorState, LoadingState } from '@/components/state-views';
+import { useContentPack } from '@/data';
 import { Screen } from '@/design-system/Screen';
-import { Text } from '@/design-system/Text';
-import { spacing } from '@/theme/spacing';
+import { selectedWorldFor } from '@/child';
+import { selectPreferences, usePreferencesStore } from '@/state/preferencesStore';
+import { useChildProfiles, useActiveChild } from '@/parents';
 
 export default function HomeTab() {
   const router = useRouter();
+  const contentPack = useContentPack();
   const childProfiles = useChildProfiles();
-  const { profile } = useActiveChild();
+  const { activeChildId, profile } = useActiveChild();
+  const preferences = usePreferencesStore(
+    useShallow((state) => selectPreferences(state, activeChildId)),
+  );
+  const selectedWorld = contentPack.data ? selectedWorldFor(contentPack.data, preferences) : null;
 
   if (childProfiles.isLoading) {
     return (
@@ -42,14 +50,13 @@ export default function HomeTab() {
 
   return (
     <Screen>
-      <Text variant="title">Welcome, {profile.nickname}!</Text>
-      <Text variant="caption" color="textMuted" style={styles.note}>
-        Pick the Play tab to start. More is coming soon.
-      </Text>
+      <ChildProfileCard
+        nickname={profile.nickname}
+        avatarId={profile.avatarId}
+        ageBand={profile.ageBand}
+        worldName={selectedWorld?.name ?? null}
+        onStart={() => router.push('/play')}
+      />
     </Screen>
   );
 }
-
-const styles = {
-  note: { marginTop: spacing.xs },
-} as const;

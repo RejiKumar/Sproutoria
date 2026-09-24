@@ -1,20 +1,30 @@
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
+import { useShallow } from 'zustand/react/shallow';
 
+import { selectedWorldFor } from '@/child';
 import { useContentPack } from '@/data';
 import { ErrorState, LoadingState } from '@/components/state-views';
 import { WorldMap } from '@/components/WorldMap';
 import { Card } from '@/design-system/Card';
 import { Screen } from '@/design-system/Screen';
 import { Text } from '@/design-system/Text';
-import { useProgressionStore } from '@/state/progressionStore';
+import { useActiveChild } from '@/parents';
+import { selectChildProgress, useProgressionStore } from '@/state/progressionStore';
+import { selectPreferences, usePreferencesStore } from '@/state/preferencesStore';
 import { spacing } from '@/theme/spacing';
 import { buildWorldState } from '@/world';
 
 export default function WorldTab() {
   const router = useRouter();
   const contentPack = useContentPack();
-  const collectedRewardIds = useProgressionStore((state) => state.progress.collectedRewardIds);
+  const { activeChildId } = useActiveChild();
+  const preferences = usePreferencesStore(
+    useShallow((state) => selectPreferences(state, activeChildId)),
+  );
+  const progress = useProgressionStore(
+    useShallow((state) => selectChildProgress(state, activeChildId)),
+  );
 
   if (contentPack.isPending) {
     return (
@@ -32,9 +42,10 @@ export default function WorldTab() {
     );
   }
 
-  const world = contentPack.data?.worlds[0];
-  const skillCount = contentPack.data?.skills.length ?? 0;
-  const gameCount = contentPack.data?.games.length ?? 0;
+  const pack = contentPack.data;
+  const world = pack ? selectedWorldFor(pack, preferences) : null;
+  const skillCount = pack?.skills.length ?? 0;
+  const gameCount = pack?.games.length ?? 0;
 
   if (!world) {
     return (
@@ -49,7 +60,7 @@ export default function WorldTab() {
     );
   }
 
-  const worldState = buildWorldState(contentPack.data, world.id, collectedRewardIds);
+  const worldState = buildWorldState(pack!, world.id, progress.collectedRewardIds);
 
   return (
     <Screen style={styles.center}>
@@ -59,7 +70,7 @@ export default function WorldTab() {
       <WorldMap worldName={world.name} state={worldState} />
       <View style={styles.games}>
         <Text variant="label">Games</Text>
-        {contentPack.data?.games.map((game) => (
+        {pack?.games.map((game) => (
           <Card key={game.id} id={game.id} onPress={() => router.push(`/play/${game.id}`)}>
             <Text variant="label">{game.name}</Text>
           </Card>

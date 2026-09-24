@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useShallow } from 'zustand/react/shallow';
 
 import { EmptyState, LoadingState } from '@/components/state-views';
 import { useContentPack } from '@/data';
@@ -6,12 +7,16 @@ import { Card } from '@/design-system/Card';
 import { Screen } from '@/design-system/Screen';
 import { Text } from '@/design-system/Text';
 import { totalLevelCount, unlockedLevelCount } from '@/progression';
-import { useProgressionStore } from '@/state/progressionStore';
+import { useActiveChild } from '@/parents';
+import { selectChildProgress, useProgressionStore } from '@/state/progressionStore';
 
 export default function PlayTab() {
   const router = useRouter();
   const contentPack = useContentPack();
-  const progress = useProgressionStore((state) => state.progress);
+  const { activeChildId } = useActiveChild();
+  const progress = useProgressionStore(
+    useShallow((state) => selectChildProgress(state, activeChildId)),
+  );
 
   if (contentPack.isPending) {
     return (

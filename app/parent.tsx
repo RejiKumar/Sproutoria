@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 
 import { useAuth, useAuthActions } from '@/auth';
+import { avatarMeta } from '@/child';
 import { ParentGate } from '@/components/parent-gate';
 import { AvatarBadge } from '@/design-system/AvatarBadge';
 import { Button } from '@/design-system/Button';
@@ -160,11 +161,7 @@ function ChildList() {
             onPress={() => setActiveChild(active ? null : child.childId)}
             style={[styles.childCard, active && styles.childCardActive]}
           >
-            <AvatarBadge
-              emoji={child.avatarId.replace('sprout-', '')}
-              id={child.childId}
-              size={40}
-            />
+            <AvatarBadge emoji={avatarMeta(child.avatarId).initial} id={child.childId} size={40} />
             <View style={styles.childInfo}>
               <Text variant="body" style={styles.childName}>
                 {child.nickname}

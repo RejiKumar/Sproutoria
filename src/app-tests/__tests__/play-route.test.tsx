@@ -16,6 +16,10 @@ jest.mock('@/data', () => ({
   useContentPack: () => mockUseContentPack(),
 }));
 
+jest.mock('@/parents', () => ({
+  useActiveChild: () => ({ activeChildId: 'slot0', profile: null }),
+}));
+
 jest.mock('@/state/playSessionStore', () => ({
   usePlaySessionStore: (selector?: (state: Record<string, unknown>) => unknown) =>
     mockStore(selector ?? ((state: Record<string, unknown>) => state)),

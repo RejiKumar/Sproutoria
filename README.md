@@ -15,10 +15,38 @@ data-driven child world — zones with placeable items that unlock and visibly a
 earns gameplay rewards — kept in memory for this stage. Stage 09 makes progression real: stars, XP,
 per-game/level bests, collected rewards, achievements, and per-skill practice persist on-device in a
 Zustand store backed by AsyncStorage, unlock rules become deterministic, and the Progress tab
-surfaces it all — while gameplay stays completely on-device with no network calls.
+surfaces it all — while gameplay stays completely on-device with no network calls. Stage 10 scopes everything
+to the active child: Home presents a child-facing profile card (avatar, nickname, age band), the
+persisted progression store now records per child (legacy anonymous payloads are discarded),
+child preferences — currently the selected world — persist on-device per child, and the World tab
+renders the active child's selected world and collected rewards.
 
 > **Branches and releases**: nothing in this project is automatic. People review, verify, and
 > approve every step (see [Branching & approval flow](#branching--approval-flow)).
+
+## Stage 10: child profile & per-child session
+
+- **Child domain** in `src/child/`: `avatarMeta` maps the curated avatar ids to a stable label and
+  initial (unknown ids fall back to a neutral "Buddy"/"B"), and `preferences.ts` holds
+  `ChildPreferences` with `normalizePreferences` (safe defaults) plus `selectedWorldFor(pack,
+  prefs)` — the known selected id wins, otherwise the pack's first world, otherwise null.
+- **Per-child progression store** (`src/state/progressionStore.ts`, same key
+  `wondersprout/progression/v1`): state is now `progressByChild` — `recordOutcome`/`recordResult`
+  write only under the given child id (no id = no-op), `selectChildProgress` (null/missing → empty),
+  `hasCollectedReward`. The merge guard accepts only `{ progressByChild }`; a legacy `{ progress }`
+  shared payload is discarded, never assigned to a child.
+- **Per-child preferences store** (`src/state/preferencesStore.ts`, key
+  `wondersprout/preferences/v1`): `setSelectedWorld(childId, worldId|null)` persists the selected
+  world on-device, keyed per child, with no Firestore or network access; malformed stored payloads
+  normalize to defaults.
+- **Home profile card** (`src/components/ChildProfileCard.tsx`): the active child's avatar badge
+  (initial in an id-seeded color), nickname, age band, their world (or "A world is on its way"), and
+  a Start CTA that opens the Play tab. Home keeps its loading/error/empty states — no active child
+  still shows the setup prompt with a link to the parent area.
+- **World / Progress / Play tabs** now all read the active child via `selectChildProgress` /
+  `selectPreferences` (wrapped in `useShallow` for stable snapshots); the World tab renders the
+  selected world and the child's collected rewards through the Stage 08 `buildWorldState` contract;
+  `app/play/[gameId].tsx` records each session under the active child id.
 
 ## Stage 09: progression & rewards
 

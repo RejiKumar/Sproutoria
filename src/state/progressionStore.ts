@@ -7,10 +7,11 @@ import type { SessionResult } from '@/game/types';
 import { applySessionOutcome, emptyProgression, outcomeFromResult } from '@/progression';
 import type { ProgressionState, SessionOutcome } from '@/progression/types';
 
-const STORAGE_KEY = 'wondersprout/progression/v1';
+export const STORAGE_KEY = 'wondersprout/progression/v1';
 
-function ensureHydratedProgress(state: ProgressionState): ProgressionState {
-  if (state && typeof state === 'object' && state.version === 1) {
+function ensureHydratedProgress(value: unknown): ProgressionState {
+  if (value && typeof value === 'object' && (value as ProgressionState).version === 1) {
+    const state = value as Partial<ProgressionState>;
     return {
       ...emptyProgression(),
       ...state,
@@ -25,11 +26,31 @@ function ensureHydratedProgress(state: ProgressionState): ProgressionState {
   return emptyProgression();
 }
 
+function ensureHydratedByChild(value: unknown): Record<string, ProgressionState> {
+  if (!value || typeof value !== 'object') {
+    return {};
+  }
+  const map = (value as { progressByChild?: unknown }).progressByChild;
+  if (!map || typeof map !== 'object' || Array.isArray(map)) {
+    return {};
+  }
+  const progressByChild: Record<string, ProgressionState> = {};
+  for (const [childId, progress] of Object.entries(map)) {
+    progressByChild[childId] = ensureHydratedProgress(progress);
+  }
+  return progressByChild;
+}
+
 export interface ProgressionStore {
   isHydrated: boolean;
-  progress: ProgressionState;
-  recordOutcome: (outcome: SessionOutcome, pack: ContentPack) => void;
-  recordResult: (result: SessionResult, pack: ContentPack, completedAt?: number) => void;
+  progressByChild: Record<string, ProgressionState>;
+  recordOutcome: (outcome: SessionOutcome, pack: ContentPack, childId: string | null) => void;
+  recordResult: (
+    result: SessionResult,
+    pack: ContentPack,
+    childId: string | null,
+    completedAt?: number,
+  ) => void;
   setHydrated: (hydrated: boolean) => void;
 }
 
@@ -37,27 +58,48 @@ export const useProgressionStore = create<ProgressionStore>()(
   persist(
     (set, get) => ({
       isHydrated: false,
-      progress: emptyProgression(),
-      recordOutcome: (outcome, pack) => {
-        set({ progress: applySessionOutcome(get().progress, outcome, pack) });
+      progressByChild: {},
+      recordOutcome: (outcome, pack, childId) => {
+        if (!childId) {
+          return;
+        }
+        set((state) => ({
+          progressByChild: {
+            ...state.progressByChild,
+            [childId]: applySessionOutcome(
+              state.progressByChild[childId] ?? emptyProgression(),
+              outcome,
+              pack,
+            ),
+          },
+        }));
       },
-      recordResult: (result, pack, completedAt) => {
+      recordResult: (result, pack, childId, completedAt) => {
+        if (!childId) {
+          return;
+        }
         const outcome = outcomeFromResult(result, completedAt);
-        set({ progress: applySessionOutcome(get().progress, outcome, pack) });
+        set((state) => ({
+          progressByChild: {
+            ...state.progressByChild,
+            [childId]: applySessionOutcome(
+              state.progressByChild[childId] ?? emptyProgression(),
+              outcome,
+              pack,
+            ),
+          },
+        }));
       },
       setHydrated: (hydrated) => set({ isHydrated: hydrated }),
     }),
     {
       name: STORAGE_KEY,
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: (state) => ({ progress: state.progress }),
-      merge: (persisted, current) => {
-        const candidate = (persisted as { progress?: ProgressionState } | undefined)?.progress;
-        return {
-          ...current,
-          progress: ensureHydratedProgress(candidate ?? emptyProgression()),
-        };
-      },
+      partialize: (state) => ({ progressByChild: state.progressByChild }),
+      merge: (persisted, current) => ({
+        ...current,
+        progressByChild: ensureHydratedByChild(persisted),
+      }),
       onRehydrateStorage: () => (state) => {
         state?.setHydrated(true);
       },
@@ -65,6 +107,17 @@ export const useProgressionStore = create<ProgressionStore>()(
   ),
 );
 
-export function hasCollectedReward(progress: ProgressionState, rewardId: string): boolean {
-  return progress.collectedRewardIds.includes(rewardId);
+export function selectChildProgress(
+  state: ProgressionStore,
+  childId: string | null,
+): ProgressionState {
+  return childId ? (state.progressByChild[childId] ?? emptyProgression()) : emptyProgression();
+}
+
+export function hasCollectedReward(
+  state: ProgressionStore,
+  childId: string | null,
+  rewardId: string,
+): boolean {
+  return selectChildProgress(state, childId).collectedRewardIds.includes(rewardId);
 }
