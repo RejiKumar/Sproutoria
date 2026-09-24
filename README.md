@@ -12,10 +12,38 @@ reusable, data-driven game engine that plays any authored game through one gener
 seeds the first five playable games — Monster Count, Pattern Builder, Memory Garden, Word Adventure,
 and Science Lab — as pure content data through that engine. Stage 08 turns the World tab into a
 data-driven child world — zones with placeable items that unlock and visibly appear when the child
-earns gameplay rewards — kept in memory for this stage, with persistence arriving later.
+earns gameplay rewards — kept in memory for this stage. Stage 09 makes progression real: stars, XP,
+per-game/level bests, collected rewards, achievements, and per-skill practice persist on-device in a
+Zustand store backed by AsyncStorage, unlock rules become deterministic, and the Progress tab
+surfaces it all — while gameplay stays completely on-device with no network calls.
 
 > **Branches and releases**: nothing in this project is automatic. People review, verify, and
 > approve every step (see [Branching & approval flow](#branching--approval-flow)).
+
+## Stage 09: progression & rewards
+
+- **Progression domain** in `src/progression/`: typed `ProgressionState` (per-game/level bests and
+  plays, total XP/stars, collected reward ids, earned achievement keys, per-skill practice counts)
+  with pure deterministic rules — `starsForAccuracy` (≥0.9 → 3 stars, ≥0.5 → 2, else 1),
+  `xpForOutcome` (`score + correct*5 + rewardedIds.length*15`), a pure reducer
+  (`applySessionOutcome`) that records a completed session without mutating bests, and deterministic
+  unlock/achievement derivation (`levelIsUnlocked` unlocks a level only when the previous one is
+  completed; `achievementsEarned` maps the four fixed keys `first-play`, `first-reward`,
+  `star-perfect`, `explorer` — unknown keys never satisfy).
+- **Persisted store** (`src/state/progressionStore.ts`): Zustand `persist` on AsyncStorage
+  (key `wondersprout/progression/v1`), persisting only progression state, with a merge guard that
+  defaults unknown/older payloads to a fresh progression and an `isHydrated` flag so the UI can show
+  loading until progress loads. Progression survives app restarts — no Firebase, no network.
+- **Completion wiring + world**: the play route records each session result through
+  `recordResult`, and the World tab now reads `collectedRewardIds` from the persisted store instead
+  of the Stage 08 in-memory `worldStore`, which was removed.
+- **First four achievements** authored in `content-pack.json` (`0.3.0`, `wondersprout-seed-v3`):
+  Bright Start (first game), Treasure Finder (first reward), Star Perfectionist (perfect 3-star
+  game), and Explorer (play every game) — recomputed whenever a session is recorded.
+- **Progress tab**: loading until hydration completes, total XP/stars, per-game best stars +
+  play counts + unlocked levels, achievements earned vs locked, per-skill practice, and an empty
+  message before the first play; the Play tab shows each game's unlocked-levels count so unlock
+  rules are observable.
 
 ## Stage 08: world building
 

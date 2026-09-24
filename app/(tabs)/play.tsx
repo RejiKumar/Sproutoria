@@ -5,10 +5,13 @@ import { useContentPack } from '@/data';
 import { Card } from '@/design-system/Card';
 import { Screen } from '@/design-system/Screen';
 import { Text } from '@/design-system/Text';
+import { totalLevelCount, unlockedLevelCount } from '@/progression';
+import { useProgressionStore } from '@/state/progressionStore';
 
 export default function PlayTab() {
   const router = useRouter();
   const contentPack = useContentPack();
+  const progress = useProgressionStore((state) => state.progress);
 
   if (contentPack.isPending) {
     return (
@@ -47,11 +50,18 @@ export default function PlayTab() {
   return (
     <Screen>
       <Text variant="heading">Play</Text>
-      {contentPack.data.games.map((game) => (
-        <Card key={game.id} id={game.id} onPress={() => router.push(`/play/${game.id}`)}>
-          <Text variant="label">{game.name}</Text>
-        </Card>
-      ))}
+      {contentPack.data.games.map((game) => {
+        const unlocked = unlockedLevelCount(contentPack.data, progress, game.id);
+        const total = totalLevelCount(contentPack.data, game.id);
+        return (
+          <Card key={game.id} id={game.id} onPress={() => router.push(`/play/${game.id}`)}>
+            <Text variant="label">{game.name}</Text>
+            <Text variant="caption" color="textMuted">
+              Levels {unlocked} of {total}
+            </Text>
+          </Card>
+        );
+      })}
     </Screen>
   );
 }

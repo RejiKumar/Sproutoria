@@ -1,8 +1,8 @@
 {
   "meta": {
     "schemaVersion": 1,
-    "version": "0.2.0",
-    "packName": "wondersprout-seed-v2",
+    "version": "0.3.0",
+    "packName": "wondersprout-seed-v3",
     "locale": "en"
   },
   "skills": [
@@ -584,6 +584,31 @@
       "zone": "pond"
     }
   ],
-  "achievements": [],
+  "achievements": [
+    {
+      "id": "achievement-first-play",
+      "key": "first-play",
+      "name": "Bright Start",
+      "description": "Complete your very first game."
+    },
+    {
+      "id": "achievement-first-reward",
+      "key": "first-reward",
+      "name": "Treasure Finder",
+      "description": "Collect your first reward."
+    },
+    {
+      "id": "achievement-star-perfect",
+      "key": "star-perfect",
+      "name": "Star Perfectionist",
+      "description": "Earn three stars on any level."
+    },
+    {
+      "id": "achievement-explorer",
+      "key": "explorer",
+      "name": "Explorer",
+      "description": "Play every game on the map."
+    }
+  ],
   "assets": []
 }

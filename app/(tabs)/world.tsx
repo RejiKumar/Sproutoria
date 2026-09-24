@@ -7,14 +7,14 @@ import { WorldMap } from '@/components/WorldMap';
 import { Card } from '@/design-system/Card';
 import { Screen } from '@/design-system/Screen';
 import { Text } from '@/design-system/Text';
-import { useWorldStore } from '@/state/worldStore';
+import { useProgressionStore } from '@/state/progressionStore';
 import { spacing } from '@/theme/spacing';
 import { buildWorldState } from '@/world';
 
 export default function WorldTab() {
   const router = useRouter();
   const contentPack = useContentPack();
-  const collectedRewardIds = useWorldStore((state) => state.collectedRewardIds);
+  const collectedRewardIds = useProgressionStore((state) => state.progress.collectedRewardIds);
 
   if (contentPack.isPending) {
     return (
