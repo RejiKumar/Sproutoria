@@ -95,7 +95,7 @@ describe('SyncCoordinator', () => {
         throw offlineError;
       }),
     });
-    const coordinator = createSyncCoordinator(repos, gateway);
+    const coordinator = createSyncCoordinator(repos, gateway, { backoffDelay: () => 0 });
     await enqueueChildCreate(repos, 'uid-1', PROFILE);
 
     let dropped = 0;
@@ -107,6 +107,35 @@ describe('SyncCoordinator', () => {
     expect(dropped).toBe(1);
     expect(await repos.sync.countPending()).toBe(0);
     expect((gateway.upsertChild as jest.Mock).mock.calls).toHaveLength(5);
+  });
+
+  it('spaces retried drains per the backoff schedule', async () => {
+    const gateway = makeGateway({
+      upsertChild: jest.fn(async () => {
+        throw offlineError;
+      }),
+    });
+    let clock = 1000;
+    const coordinator = createSyncCoordinator(repos, gateway, {
+      backoffDelay: () => 500,
+      now: () => clock,
+    });
+    await enqueueChildCreate(repos, 'uid-1', PROFILE);
+    const attempts = () => (gateway.upsertChild as jest.Mock).mock.calls.length;
+
+    const first = await coordinator.syncNow();
+    expect(first.retried).toBe(1);
+    expect(attempts()).toBe(1);
+
+    const second = await coordinator.syncNow();
+    expect(second.retried).toBe(1);
+    expect(attempts()).toBe(1);
+
+    clock += 500;
+    const third = await coordinator.syncNow();
+    expect(third.retried).toBe(1);
+    expect(attempts()).toBe(2);
+    expect(await repos.sync.countPending()).toBe(1);
   });
 
   it('pullNow upserts children from the cloud and reports connectivity success', async () => {

@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "validate:env": "node ./scripts/validate-env.mjs",
+    "security:check": "node ./scripts/security-audit.mjs",
     "version:bump": "node ./scripts/bump-version.mjs",
     "content:publish": "tsx ./scripts/content/publish.ts"
   },

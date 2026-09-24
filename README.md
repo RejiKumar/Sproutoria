@@ -236,6 +236,40 @@ prefs)` — the known selected id wins, otherwise the pack's first world, otherw
   components (privacy-center toggle + confirm-erase flows; content-safety passed/findings states) —
   `npm test` now runs 463 tests across 84 suites, all green.
 
+## Stage 19: performance & security (mechanically enforced)
+
+- **Measurable performance budgets** (`src/performance/budgets.ts`): typed invariants — interaction
+  response < 5s, frame cadence ≈ 16.7ms (60fps), cold start < 5s low-end reference, ≤ 100 Firestore
+  ops per sync run — with a pure `evaluatePerformanceBudgets(metrics)` that returns deterministic
+  violations. This table is the acceptance contract for the low/mid-range Android profiling pass
+  (a device run: `npx expo run:android` on a low-end handset, comparing in-app cold-start/first-idle
+  marks plus device-side FPS/memory traces against these budgets — a release-stage activity the
+  table governs).
+- **Inert metrics seam** (`src/performance/metrics.ts`): `markStartup`, `recordFrame`,
+  `markInteractionsIdle`, and `getPerformanceMetrics` are in-memory-only and no-ops unless
+  `EXPO_PUBLIC_PERF_METRICS_ENABLED=true` (documented in `.env.example`, default false); the clock
+  and engine are injectable. `app/_layout.tsx` calls `markStartup()` at mount and defers the
+  first-idle mark — zero cost and zero effect while disabled.
+- **Idle deferral** (`src/performance/defer.ts`): `deferUntilIdle(task, { timeoutMs })` runs
+  non-essential work on `InteractionManager.runAfterInteractions` with a timeout fallback and at most
+  one pending task; used to record the first-idle metric so it never blocks interactions.
+- **Deterministic retry backoff** (`src/sync/backoff.ts` + `coordinator.ts`): pure
+  `backoffDelay(attempt, { baseMs, capMs })` — exponential, capped at 8s (defaults), jitter-free — is
+  applied by the SyncCoordinator as a retry gate (a drained-but-failed op is not attempted again until
+  its backoff window passes). Bounds Firebase request amplification under flaky connectivity at zero
+  cost; success-path behavior is unchanged and the ceiling policy still drops after
+  `MAX_OUTBOX_ATTEMPTS`.
+- **Automated secret audit** (`scripts/security-audit.mjs` + `npm run security:check`): fails CI when
+  the tracked (and untracked-but-not-ignored) tree contains private-key blocks, service-account JSON,
+  keystores, EAS/Expo/Apple tokens, GitHub/Slack/AWS tokens, or populated Firebase/Google placeholders.
+  GitHub Actions `${{ secrets.X }}` references and `.env.example` are allowed. Verified: a sentinel
+  secret file is flagged with its path; a clean tree exits 0.
+- **Tests**: budgets (clean pass, every violation named), metrics (inert default, env key, fake-clock
+  recordings, capped windows, once-only marks), defer (runs on idle, timeout fallback, single-flight),
+  backoff (monotone, capped, deterministic, degenerate), coordinator (retry spacing via a retrograde
+  clock, existing ceiling/conflict behavior preserved) — `npm test` now runs 484 tests across 88
+  suites, all green.
+
 ## Stage 14: content management (aggregate remote content)
 
 - **Content domain tooling** (`src/content/`): `versions.ts` (semver `parse`/`compare`/`bump`),

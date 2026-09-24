@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import type { Repositories } from '@/db';
 import type { OutboxRow } from '@/db/repositories/syncRepository';
 import { reportConnectivityFailure, reportConnectivitySuccess } from '@/parents/connectivity';
+import { backoffDelay } from '@/sync/backoff';
 import type { CloudWriteGateway } from '@/sync/cloudGateway';
 import { resolveConflict } from '@/sync/conflicts';
 import { MAX_OUTBOX_ATTEMPTS, type SyncOpPayload, type SyncRunResult } from '@/sync/ops';
@@ -52,14 +53,41 @@ async function pause(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0));
 }
 
+export interface SyncCoordinatorOptions {
+  backoffDelay?: (attempt: number) => number;
+  now?: () => number;
+}
+
 export function createSyncCoordinator(
   repos: Repositories,
   gateway: CloudWriteGateway,
+  options: SyncCoordinatorOptions = {},
 ): SyncCoordinator {
   let running = false;
   let queued = false;
+  const retryGate = new Map<string, number>();
+  const retryDelay = options.backoffDelay ?? ((attempt: number) => backoffDelay(attempt, {}));
+  const now = options.now ?? (() => Date.now());
+
+  function pruneRetryGate(): void {
+    const current = now();
+    for (const [opId, after] of retryGate) {
+      if (after <= current) {
+        retryGate.delete(opId);
+      }
+    }
+  }
 
   async function drain(op: OutboxRow, at: number): Promise<'synced' | 'retry' | 'dropped'> {
+    // A previous run left this op inside its backoff window: skip it without a
+    // network attempt or attempt-count bump (spaces retries deterministically).
+    const gatedAfter = retryGate.get(op.opId);
+    if (gatedAfter !== undefined) {
+      if (gatedAfter > now()) {
+        return 'retry';
+      }
+      retryGate.delete(op.opId);
+    }
     // Ceiling reached on a previous run: give up before making another network
     // attempt so the outbox stays bounded (drop is a no-op for idempotent ops).
     if (op.attempts >= MAX_OUTBOX_ATTEMPTS) {
@@ -104,6 +132,7 @@ export function createSyncCoordinator(
         return 'dropped';
       }
       await repos.sync.bumpAttempts(op.opId, op.attempts + 1, at);
+      retryGate.set(op.opId, now() + retryDelay(op.attempts + 1));
       reportConnectivityFailure(error);
       return 'retry';
     }
@@ -121,6 +150,7 @@ export function createSyncCoordinator(
     let dropped = 0;
     try {
       const at = Date.now();
+      pruneRetryGate();
       const ops = await repos.sync.listPending();
       for (const op of ops) {
         // Yield between drains so a large backlog never blocks gameplay.

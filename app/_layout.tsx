@@ -7,6 +7,7 @@ import { useAuthStore } from '@/auth';
 import { useLocalFirstBootstrap } from '@/db/bootstrap';
 import { EnvBanner } from '@/components/env-banner';
 import { ReduceMotionProvider } from '@/motion/reduce-motion';
+import { deferUntilIdle, markInteractionsIdle, markStartup } from '@/performance';
 import { queryClient } from '@/lib/queryClient';
 import { useRootStore } from '@/state/rootStore';
 
@@ -15,6 +16,8 @@ export default function RootLayout() {
   const initializeAuth = useAuthStore((s) => s.initialize);
   useLocalFirstBootstrap();
   useEffect(() => {
+    markStartup();
+    deferUntilIdle(() => markInteractionsIdle());
     markBooted();
     const unsubscribe = initializeAuth();
     return unsubscribe;
