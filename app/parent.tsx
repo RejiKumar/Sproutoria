@@ -16,6 +16,7 @@ import { ContentStatus } from '@/components/content-status';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { ParentDashboard } from '@/components/ParentDashboard';
 import { ParentGate } from '@/components/parent-gate';
+import { ParentShop } from '@/components/parent-shop';
 import { useContentPack } from '@/data';
 import { AvatarBadge } from '@/design-system/AvatarBadge';
 import { Button } from '@/design-system/Button';
@@ -248,6 +249,7 @@ export default function ParentHomeScreen() {
           <AddChildForm />
           <DashboardSection />
           <ContentStatus />
+          <ParentShop />
         </ScrollView>
       </Screen>
     </ParentGate>

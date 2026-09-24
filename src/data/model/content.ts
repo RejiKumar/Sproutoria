@@ -39,6 +39,7 @@ export interface GameDefinition {
   kind: GameKind;
   name: string;
   skillIds: string[];
+  premium?: boolean;
 }
 
 export interface WorldDefinition {
@@ -75,6 +76,7 @@ export interface CharacterDefinition {
   name: string;
   emblem: string;
   assetId?: string;
+  premium?: boolean;
 }
 
 export interface WorldItemDefinition {

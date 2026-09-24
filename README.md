@@ -144,6 +144,32 @@ prefs)` — the known selected id wins, otherwise the pack's first world, otherw
   note test, and the existing route suites — `npm test` now runs 368 tests across 65 suites, all
   green.
 
+## Stage 16: parental monetization (premium gating, inert by default)
+
+- **Content model** (`src/data/model/content.ts`): optional `premium?: boolean` on games and
+  characters; `validate.ts` accepts the flag when boolean and rejects non-boolean values (schema
+  stays v1 — no migration).
+- **Billing seam** (`src/billing/`): a `BillingProvider` interface (`loadEntitlements`,
+  `getCatalog`, `purchase`, `restore`) with a default `DisabledBillingProvider` — `available: false`,
+  empty catalog, `unavailable` results, zero network/SDK. `createBillingProvider()` stays a disabled
+  no-op even when `EXPO_PUBLIC_BILLING_ENABLED=true`; real Play Billing is deferred to a credentialed
+  release. `.env.example` documents the flag.
+- **Entitlement store** (`src/billing/store.ts` + `entitlements.ts`): parent-level `owned` set seeded
+  from `loadEntitlements` at mount (one-shot, guarded), `resolveAccess(itemId, owned)` →
+  `owned`/`locked` as a pure function, restore/purchase actions. Nothing is ever stored per child
+  profile.
+- **Parent shop** (`src/components/parent-shop.tsx`, mounted in `app/parent.tsx` behind the parent
+  gate): premium catalog with per-item owned/locked state, "Purchases aren't available in this build
+  yet." when disabled, "Restore purchases" only when available, and a confirm-to-buy step for every
+  purchase. The only purchase surfaces in the app live here.
+- **Child-facing gating**: `app/play/[gameId].tsx` shows a `premium-lock` screen for unowned premium
+  games and does not start a session while locked (it resumes once ownership hydrates);
+  `app/(tabs)/play.tsx` badges unowned premium cards "For parents" (`premium-badge`).
+- **Tests**: billing suites (catalog/entitlements/provider/store), parent-shop component suite
+  (unavailable, empty, owned, locked, confirm flow, restore availability), play-route lock test,
+  play-tab badge test, and validation cases for the premium flag — `npm test` now runs 398 tests
+  across 70 suites, all green.
+
 ## Stage 14: content management (aggregate remote content)
 
 - **Content domain tooling** (`src/content/`): `versions.ts` (semver `parse`/`compare`/`bump`),

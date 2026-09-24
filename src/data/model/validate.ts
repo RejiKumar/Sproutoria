@@ -1,6 +1,7 @@
 import {
   SUPPORTED_SCHEMA_VERSION,
   type AssetDefinition,
+  type CharacterDefinition,
   type ContentPackMeta,
   type GameDefinition,
   type LevelDefinition,
@@ -120,6 +121,23 @@ export function validateContentPack(pack: unknown): ContentPackValidationResult 
         errors.push({
           path: `games.${String(game.id)}.skillIds`,
           message: `Game ${String(game.id)} references an unknown skill.`,
+        });
+      }
+      if (game.premium !== undefined && typeof game.premium !== 'boolean') {
+        errors.push({
+          path: `games.${String(game.id)}.premium`,
+          message: `Game ${String(game.id)} premium flag must be a boolean when present.`,
+        });
+      }
+    }
+  }
+
+  if (Array.isArray(pack.characters)) {
+    for (const character of pack.characters as Partial<CharacterDefinition>[]) {
+      if (character.premium !== undefined && typeof character.premium !== 'boolean') {
+        errors.push({
+          path: `characters.${String(character.id)}.premium`,
+          message: `Character ${String(character.id)} premium flag must be a boolean when present.`,
         });
       }
     }

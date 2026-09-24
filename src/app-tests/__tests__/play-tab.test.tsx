@@ -1,9 +1,10 @@
-import { afterEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { PropsWithChildren } from 'react';
 import { render, screen } from '@testing-library/react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import PlayTab from '../../../app/(tabs)/play';
+import { useBillingStore } from '@/billing/store';
 
 const mockUseContentPack = jest.fn();
 const mockUseActiveChild = jest.fn();
@@ -41,6 +42,10 @@ const pack = {
 };
 
 describe('PlayTab', () => {
+  beforeEach(() => {
+    useBillingStore.setState({ owned: [], catalog: [], status: 'loading' });
+  });
+
   afterEach(() => {
     jest.clearAllMocks();
   });
@@ -71,5 +76,24 @@ describe('PlayTab', () => {
     });
     await render(<PlayTab />, { wrapper: SafeAreaWrapper });
     expect(screen.getByText('Games arrive in a later stage')).toBeTruthy();
+  });
+
+  it('badges a premium game that is not owned', async () => {
+    mockUseContentPack.mockReturnValue({
+      isPending: false,
+      isError: false,
+      error: null,
+      data: {
+        ...pack,
+        games: [
+          { id: 'game-1', kind: 'monster-count', name: 'Counting', skillIds: [], premium: true },
+        ],
+      },
+      refetch: jest.fn(),
+    });
+    mockUseActiveChild.mockReturnValue({ activeChildId: 'slot0', profile: null });
+    await render(<PlayTab />, { wrapper: SafeAreaWrapper });
+    expect(screen.getByTestId('premium-badge')).toBeTruthy();
+    expect(screen.getByText('For parents')).toBeTruthy();
   });
 });

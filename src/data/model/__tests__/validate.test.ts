@@ -24,6 +24,45 @@ describe('validateContentPack', () => {
     expect(validateContentPack(basePack())).toEqual({ ok: true, errors: [] });
   });
 
+  it('accepts boolean premium flags on games and characters', () => {
+    const pack = basePack();
+    pack.games = [
+      { id: 'game-1', kind: 'monster-count', name: 'Counting', skillIds: [], premium: true },
+    ];
+    pack.characters = [{ id: 'char-1', name: 'Sproot', emblem: '🌱', premium: false }];
+    expect(validateContentPack(pack)).toEqual({ ok: true, errors: [] });
+  });
+
+  it('rejects a non-boolean premium flag on a game', () => {
+    const pack = basePack();
+    pack.games = [
+      {
+        id: 'game-1',
+        kind: 'monster-count',
+        name: 'Counting',
+        skillIds: [],
+        premium: 'yes' as unknown as boolean,
+      },
+    ];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'games.game-1.premium')).toBe(true);
+    }
+  });
+
+  it('rejects a non-boolean premium flag on a character', () => {
+    const pack = basePack();
+    pack.characters = [
+      { id: 'char-1', name: 'Sproot', emblem: '🌱', premium: 1 as unknown as boolean },
+    ];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'characters.char-1.premium')).toBe(true);
+    }
+  });
+
   it('rejects non-object input', () => {
     const result = validateContentPack(null);
     expect(result.ok).toBe(false);

@@ -1,15 +1,19 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
 import { recommendLevel } from '@/adaptive';
+import { isPremiumGame, resolveAccess, useBillingStore } from '@/billing';
 import { GameScreen } from '@/components/GameScreen';
+import { Text } from '@/design-system/Text';
 import { useContentPack } from '@/data';
 import { findGame, firstLevel, questionsForLevel } from '@/game';
 import { resolveRewards } from '@/game/rewards';
 import { useActiveChild } from '@/parents';
 import { usePlaySessionStore } from '@/state/playSessionStore';
 import { selectChildProgress, useProgressionStore } from '@/state/progressionStore';
+import { spacing } from '@/theme/spacing';
 
 export default function PlayRoute() {
   const { gameId } = useLocalSearchParams<{ gameId: string }>();
@@ -20,10 +24,20 @@ export default function PlayRoute() {
     useShallow((state) => selectChildProgress(state, activeChildId)),
   );
   const recordResult = useProgressionStore((state) => state.recordResult);
+  const owned = useBillingStore((state) => state.owned);
+  const initializeBilling = useBillingStore((state) => state.initialize);
   const requestedForRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!gameId || !contentPack.data) {
+    void initializeBilling([]);
+  }, [initializeBilling]);
+
+  const data = contentPack.data;
+  const premiumLocked =
+    !!gameId && !!data && isPremiumGame(data, gameId) && resolveAccess(gameId, owned) === 'locked';
+
+  useEffect(() => {
+    if (!gameId || !contentPack.data || premiumLocked) {
       return;
     }
     if (requestedForRef.current === gameId && session?.gameId === gameId) {
@@ -40,7 +54,7 @@ export default function PlayRoute() {
     const questions = questionsForLevel(contentPack.data, level);
     const rewards = resolveRewards(level, contentPack.data);
     startSession({ game, level, questions, rewards });
-  }, [gameId, contentPack.data, progress, session, startSession]);
+  }, [gameId, contentPack.data, premiumLocked, progress, session, startSession]);
 
   if (contentPack.isPending) {
     return (
@@ -84,6 +98,17 @@ export default function PlayRoute() {
 
   const current = session?.gameId === gameId ? session : null;
 
+  if (premiumLocked) {
+    return (
+      <View style={styles.lock} testID="premium-lock">
+        <Text variant="heading">{game?.name ?? 'This game'}</Text>
+        <Text variant="caption" color="textMuted" style={styles.lockText}>
+          This is a premium extra for parents. Ask a parent to unlock it.
+        </Text>
+      </View>
+    );
+  }
+
   return (
     <GameScreen
       session={current}
@@ -108,3 +133,14 @@ export default function PlayRoute() {
 function noop() {
   return undefined;
 }
+
+const styles = StyleSheet.create({
+  lock: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    padding: spacing.lg,
+  },
+  lockText: { textAlign: 'center' },
+});

@@ -1,9 +1,10 @@
-import { afterEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { PropsWithChildren } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import PlayRoute from '../../../app/play/[gameId]';
+import { useBillingStore } from '@/billing/store';
 
 const mockUseContentPack = jest.fn();
 const mockStore = jest.fn<(selector: (state: Record<string, unknown>) => unknown) => unknown>();
@@ -59,6 +60,10 @@ function stubStore(session: unknown) {
 }
 
 describe('PlayRoute', () => {
+  beforeEach(() => {
+    useBillingStore.setState({ owned: [], catalog: [], status: 'loading' });
+  });
+
   afterEach(() => {
     jest.clearAllMocks();
   });
@@ -127,5 +132,35 @@ describe('PlayRoute', () => {
     await render(<PlayRoute />, { wrapper: SafeAreaWrapper });
     expect(startSession).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Pick')).toBeTruthy();
+  });
+
+  it('locks a premium game the account does not own and starts no session', async () => {
+    mockUseContentPack.mockReturnValue({
+      isPending: false,
+      isError: false,
+      error: null,
+      data: {
+        ...pack,
+        games: [
+          { id: 'game-1', kind: 'monster-count', name: 'Counting', skillIds: [], premium: true },
+        ],
+      },
+      refetch: jest.fn(),
+    });
+    const startSession = jest.fn();
+    mockStore.mockImplementation((selector: (state: Record<string, unknown>) => unknown) =>
+      selector({
+        session: null,
+        startSession,
+        submitAnswer: jest.fn(),
+        done: jest.fn(),
+      }),
+    );
+    await render(<PlayRoute />, { wrapper: SafeAreaWrapper });
+    expect(await screen.findByTestId('premium-lock')).toBeTruthy();
+    expect(
+      screen.getByText('This is a premium extra for parents. Ask a parent to unlock it.'),
+    ).toBeTruthy();
+    expect(startSession).not.toHaveBeenCalled();
   });
 });
