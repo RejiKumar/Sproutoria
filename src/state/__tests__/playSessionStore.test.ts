@@ -57,4 +57,21 @@ describe('usePlaySessionStore', () => {
     usePlaySessionStore.getState().done();
     expect(usePlaySessionStore.getState().session).toBeNull();
   });
+
+  it('records answer feedback with the answered question id', () => {
+    usePlaySessionStore.getState().startSession({ game, level, questions, rewards: [reward] });
+    expect(usePlaySessionStore.getState().lastResult).toBeNull();
+    usePlaySessionStore.getState().submitAnswer('a');
+    expect(usePlaySessionStore.getState().lastResult).toEqual({ correct: true, questionId: 'q1' });
+  });
+
+  it('clears answer feedback on start and on done', () => {
+    usePlaySessionStore.getState().startSession({ game, level, questions, rewards: [reward] });
+    usePlaySessionStore.getState().submitAnswer('a');
+    expect(usePlaySessionStore.getState().lastResult).not.toBeNull();
+    usePlaySessionStore.getState().done();
+    expect(usePlaySessionStore.getState().lastResult).toBeNull();
+    usePlaySessionStore.getState().startSession({ game, level, questions, rewards: [reward] });
+    expect(usePlaySessionStore.getState().lastResult).toBeNull();
+  });
 });

@@ -506,7 +506,14 @@
     { "id": "reward-science-badge", "kind": "badge", "name": "Little Scientist" },
     { "id": "reward-science-coin", "kind": "collectible", "name": "Sparkling Drop" }
   ],
-  "characters": [],
+  "characters": [
+    { "id": "sprout-flower", "name": "Flower", "emblem": "🌸" },
+    { "id": "sprout-ladybug", "name": "Ladybug", "emblem": "🐞" },
+    { "id": "sprout-sun", "name": "Sun", "emblem": "☀️" },
+    { "id": "sprout-caterpillar", "name": "Caterpillar", "emblem": "🐛" },
+    { "id": "sprout-leaf", "name": "Leaf", "emblem": "🍃" },
+    { "id": "sprout-raindrop", "name": "Raindrop", "emblem": "💧" }
+  ],
   "items": [
     {
       "id": "item-ws-meadow-gateway",

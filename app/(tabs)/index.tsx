@@ -55,6 +55,7 @@ export default function HomeTab() {
         avatarId={profile.avatarId}
         ageBand={profile.ageBand}
         worldName={selectedWorld?.name ?? null}
+        pack={contentPack.data ?? null}
         onStart={() => router.push('/play')}
       />
     </Screen>

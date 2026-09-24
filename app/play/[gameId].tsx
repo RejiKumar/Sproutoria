@@ -12,7 +12,7 @@ import { useProgressionStore } from '@/state/progressionStore';
 export default function PlayRoute() {
   const { gameId } = useLocalSearchParams<{ gameId: string }>();
   const contentPack = useContentPack();
-  const { session, startSession, submitAnswer, done } = usePlaySessionStore();
+  const { session, startSession, submitAnswer, done, lastResult } = usePlaySessionStore();
   const { activeChildId } = useActiveChild();
   const recordResult = useProgressionStore((state) => state.recordResult);
   const requestedForRef = useRef<string | null>(null);
@@ -82,6 +82,7 @@ export default function PlayRoute() {
       session={current}
       pending={false}
       error={null}
+      feedback={lastResult}
       onRetry={() => contentPack.refetch()}
       onSubmitAnswer={(answer) => {
         const { result } = submitAnswer(answer);

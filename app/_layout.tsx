@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { useAuthStore } from '@/auth';
 import { useLocalFirstBootstrap } from '@/db/bootstrap';
 import { EnvBanner } from '@/components/env-banner';
+import { ReduceMotionProvider } from '@/motion/reduce-motion';
 import { queryClient } from '@/lib/queryClient';
 import { useRootStore } from '@/state/rootStore';
 
@@ -20,15 +21,17 @@ export default function RootLayout() {
   }, [markBooted, initializeAuth]);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="play/[gameId]" />
-        <Stack.Screen name="parent" />
-        <Stack.Screen name="sign-in" />
-      </Stack>
-      <EnvBanner />
-      <StatusBar style="light" />
-    </QueryClientProvider>
+    <ReduceMotionProvider>
+      <QueryClientProvider client={queryClient}>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="play/[gameId]" />
+          <Stack.Screen name="parent" />
+          <Stack.Screen name="sign-in" />
+        </Stack>
+        <EnvBanner />
+        <StatusBar style="light" />
+      </QueryClientProvider>
+    </ReduceMotionProvider>
   );
 }

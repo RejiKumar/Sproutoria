@@ -47,3 +47,24 @@ jest.mock('@react-native-firebase/firestore', () => ({
   deleteDoc: jest.fn(async () => undefined),
   query: jest.fn((ref) => ref),
 }));
+
+jest.mock('@shopify/react-native-skia', () => {
+  const Shallow = ({ children }) => children;
+  const NullRenderer = () => null;
+  return {
+    Canvas: Shallow,
+    Group: Shallow,
+    Circle: NullRenderer,
+    Paint: NullRenderer,
+  };
+});
+
+jest.mock('@rive-app/react-native', () => {
+  const NullRenderer = () => null;
+  return {
+    useRiveFile: jest.fn(() => ({ riveFile: { mocked: true }, isLoading: false, error: null })),
+    RiveView: jest.fn((props) => NullRenderer(props)),
+    Fit: { Contain: 'contain', Cover: 'cover' },
+    Alignment: { Center: 'center' },
+  };
+});

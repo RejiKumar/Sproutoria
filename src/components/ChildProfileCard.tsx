@@ -1,10 +1,12 @@
 import { StyleSheet, View } from 'react-native';
 
+import { characterForAvatar, CharacterSprite } from '@/character';
 import { avatarMeta } from '@/child';
 import { AvatarBadge } from '@/design-system/AvatarBadge';
 import { Button } from '@/design-system/Button';
 import { Card } from '@/design-system/Card';
 import { Text } from '@/design-system/Text';
+import type { ContentPack } from '@/data/model/content';
 import { spacing } from '@/theme/spacing';
 
 export interface ChildProfileCardProps {
@@ -12,6 +14,7 @@ export interface ChildProfileCardProps {
   avatarId: string;
   ageBand: string;
   worldName: string | null;
+  pack?: ContentPack | null;
   onStart?: () => void;
 }
 
@@ -20,13 +23,19 @@ export function ChildProfileCard({
   avatarId,
   ageBand,
   worldName,
+  pack,
   onStart,
 }: ChildProfileCardProps) {
   const meta = avatarMeta(avatarId);
+  const character = pack ? characterForAvatar(avatarId, pack.characters) : null;
   return (
     <Card>
       <View style={styles.row}>
-        <AvatarBadge emoji={meta.initial} id={avatarId} size={64} />
+        {character && pack ? (
+          <CharacterSprite character={character} pack={pack} size={64} />
+        ) : (
+          <AvatarBadge emoji={meta.initial} id={avatarId} size={64} />
+        )}
         <View style={styles.info}>
           <Text variant="title">Hi, {nickname}!</Text>
           <Text variant="label" color="textMuted">

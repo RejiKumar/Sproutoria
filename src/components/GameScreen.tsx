@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { CelebrationOverlay } from '@/celebration/CelebrationOverlay';
 import { Button } from '@/design-system/Button';
 import { Card } from '@/design-system/Card';
 import { Screen } from '@/design-system/Screen';
@@ -9,6 +10,10 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/state-views';
 import { displayOptions } from '@/game/display';
 import { getActiveQuestion } from '@/game/session';
 import type { PlaySession } from '@/game/types';
+import type { AnswerFeedback } from '@/state/playSessionStore';
+import { Pulse, Reveal, Shake } from '@/motion';
+import { buildCelebrationPlan } from '@/motion/celebrate';
+import { useReduceMotion } from '@/motion/reduce-motion';
 import { colors } from '@/theme/colors';
 import { radii } from '@/theme/radii';
 import { spacing } from '@/theme/spacing';
@@ -17,6 +22,7 @@ export interface GameScreenProps {
   session: PlaySession | null;
   pending: boolean;
   error: unknown;
+  feedback?: AnswerFeedback | null;
   onRetry: () => void;
   onSubmitAnswer: (answer: unknown) => void;
   onDone: () => void;
@@ -26,11 +32,14 @@ export function GameScreen({
   session,
   pending,
   error,
+  feedback,
   onRetry,
   onSubmitAnswer,
   onDone,
 }: GameScreenProps) {
   const [visit, setVisit] = useState(0);
+  const [celebratedSessionId, setCelebratedSessionId] = useState<string | null>(null);
+  const reduceMotion = useReduceMotion();
 
   if (pending) {
     return (
@@ -49,6 +58,18 @@ export function GameScreen({
   }
 
   if (!session || session.state === 'complete') {
+    const plan = session
+      ? buildCelebrationPlan({
+          gameName: session.gameName,
+          score: session.score,
+          accuracy: session.accuracy,
+          rewarded: session.rewarded,
+          reduceMotion,
+        })
+      : null;
+    const showCelebration =
+      session !== null && plan !== null && plan.burst && celebratedSessionId !== session.id;
+
     return (
       <Screen>
         {session ? (
@@ -77,6 +98,9 @@ export function GameScreen({
             message="This game could not be found in the content pack."
           />
         )}
+        {showCelebration && plan ? (
+          <CelebrationOverlay plan={plan} onDismiss={() => setCelebratedSessionId(session.id)} />
+        ) : null}
       </Screen>
     );
   }
@@ -94,27 +118,55 @@ export function GameScreen({
 
   return (
     <Screen>
-      <Text variant="heading">{question.prompt}</Text>
-      <Text variant="caption" color="textMuted">
-        {session.gameName} · Question {session.currentIndex + 1} of {session.questions.length}
-      </Text>
+      <Reveal retriggerId={question.id}>
+        <Text variant="heading">{question.prompt}</Text>
+        <Text variant="caption" color="textMuted">
+          {session.gameName} · Question {session.currentIndex + 1} of {session.questions.length}
+        </Text>
+      </Reveal>
       <QuestionOptions
         key={question.id}
         kind={question.kind}
         displayedOptions={displayOptions(question, displayIndex)}
+        feedback={feedback}
         onSubmit={onSubmitAnswer}
       />
     </Screen>
   );
 }
 
+function FeedbackBanner({ correct, questionId }: { correct: boolean; questionId: string }) {
+  const label = correct ? 'Nice one!' : 'Not quite — keep going!';
+  const color = correct ? colors.accentLeaf : colors.danger;
+
+  if (correct) {
+    return (
+      <Pulse active retriggerId={questionId} style={[styles.feedback, { borderColor: color }]}>
+        <Text variant="label" color={correct ? 'accentLeaf' : 'danger'} testID="feedback-label">
+          {label}
+        </Text>
+      </Pulse>
+    );
+  }
+
+  return (
+    <Shake active retriggerId={questionId} style={[styles.feedback, { borderColor: color }]}>
+      <Text variant="label" color={correct ? 'accentLeaf' : 'danger'} testID="feedback-label">
+        {label}
+      </Text>
+    </Shake>
+  );
+}
+
 function QuestionOptions({
   kind,
   displayedOptions,
+  feedback,
   onSubmit,
 }: {
   kind: string;
   displayedOptions: string[];
+  feedback?: AnswerFeedback | null;
   onSubmit: (answer: unknown) => void;
 }) {
   const [picked, setPicked] = useState<string[]>([]);
@@ -142,6 +194,9 @@ function QuestionOptions({
   if (kind === 'pick-one') {
     return (
       <View style={styles.stack}>
+        {feedback ? (
+          <FeedbackBanner correct={feedback.correct} questionId={feedback.questionId} />
+        ) : null}
         {displayedOptions.map((option) => (
           <Pressable
             key={option}
@@ -164,6 +219,9 @@ function QuestionOptions({
 
   return (
     <View style={styles.stack}>
+      {feedback ? (
+        <FeedbackBanner correct={feedback.correct} questionId={feedback.questionId} />
+      ) : null}
       {displayedOptions.map((option) => {
         const selected = picked.includes(option);
         return (
@@ -206,6 +264,13 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
     padding: spacing.md,
     color: colors.text,
+  },
+  feedback: {
+    borderWidth: 1,
+    borderRadius: radii.md,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    alignSelf: 'flex-start',
   },
   spacer: {
     marginTop: spacing.md,

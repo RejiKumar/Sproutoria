@@ -119,6 +119,43 @@ prefs)` — the known selected id wins, otherwise the pack's first world, otherw
 - **Tests**: local data layer, sync coordinator/conflicts, store, and hooks suites — `npm test` now
   runs 256 tests across 44 suites, all green.
 
+## Stage 13: animation, celebration & character visuals
+
+- **Motion tokens** (`src/theme/motion.ts`): `ease` presets (`standard`/`emphasize`/`soft`),
+  `reveal`, `celebrate`, `burst`, and `feedback.correct/incorrect` timing shapes on top of the existing
+  `press`/`transition`.
+- **Reduce Motion support** (`src/motion/reduce-motion.tsx`): `ReduceMotionProvider` (mounted in
+  `app/_layout.tsx`) reads `AccessibilityInfo.isReduceMotionEnabled` at boot and on change; every
+  primitive renders a plain static `View` when it is on. `ReduceMotionContext` allows tests to force
+  the setting.
+- **Reusable primitives** (`src/motion/primitives.tsx`): `Reveal` (entrance), `Pop`, `Pulse`, `Shake`
+  — driven by `active` + `retriggerId`, tokenized `withTiming`/`withSpring`, and never bespoke to a
+  screen.
+- **Session-completion celebration** (`src/motion/celebrate.ts` + `src/celebration/`):
+  `buildCelebrationPlan` derives stars/score/accuracy/reward names from the completed session;
+  `CelebrationOverlay` shows once per completion (tracked via `celebratedSessionId` in `GameScreen`),
+  with a Reanimated-view `ConfettiBurst` and a decorative Skia `SkiaSparkle`. Reduce Motion swaps the
+  burst for the static summary. No celebration without rewards.
+- **Answer feedback** (`src/state/playSessionStore.ts` + `GameScreen`): `lastResult` (`{correct,
+questionId}`) is set on submit and cleared on start/done; a `FeedbackBanner` pulses on correct
+  ("Nice one!") or shakes on incorrect ("Not quite — keep going!") between questions, never replays per
+  question.
+- **Character visuals** (`src/character/`): `resolveCharacterAsset`/`riveAssets` (static Metro-safe
+  `require` registry), `clampCharacterState` (`idle`/`celebrate`), and a never-throwing
+  `CharacterSprite` (error-boundary + `onError` fallback) that renders the Rive viewer when an asset
+  resolves and otherwise shows the emblem `AvatarBadge`. `content-pack.json` now bundles six sprout
+  characters (flower, ladybug, sun, caterpillar, leaf, raindrop) with emblems and `assetId: null`;
+  `characterForAvatar` + `ChildProfileCard` map the child's avatar to a sprite (badge fallback
+  otherwise).
+- **World unlock pop** (`src/components/WorldMap.tsx`): a per-mount snapshot of unlocked tile ids makes
+  newly unlocked items pop once via `Pop`, with no store changes and no pop for tiles unlocked before
+  the view session.
+- **SDK**: Rive/Skia/Reanimated deps added earlier; `expo`, `expo-auth-session`, `expo-linking`, and
+  `expo-router` patch-aligned via `npx expo install` (`expo-doctor` 21/21). Rive is only reachable
+  through the static registry — zero `.riv` files ship until an owning stage adds them.
+- **Tests**: motion/celebration/character suites plus updated GameScreen, ChildProfileCard, WorldMap,
+  and playSessionStore tests — `npm test` now runs 300 tests across 52 suites, all green.
+
 ## Stage 09: progression & rewards
 
 - **Progression domain** in `src/progression/`: typed `ProgressionState` (per-game/level bests and

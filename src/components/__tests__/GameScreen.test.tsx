@@ -4,6 +4,7 @@ import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { GameScreen } from '@/components/GameScreen';
+import { ReduceMotionContext } from '@/motion/reduce-motion';
 import type { PlaySession } from '@/game/types';
 
 const insets = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -158,5 +159,146 @@ describe('GameScreen', () => {
     );
     expect(screen.getByText('Pick many B')).toBeTruthy();
     await waitFor(() => expect(screen.getByText('Submit')).toBeDisabled());
+  });
+});
+
+const completedSession = (extra: Record<string, unknown> = {}) =>
+  ({
+    ...activeSession,
+    state: 'complete',
+    attempts: [
+      {
+        question: activeSession.questions[0],
+        submittedAt: 1,
+        submittedAnswer: 'apple',
+        evaluation: { correct: true },
+        overtime: false,
+      },
+    ],
+    currentIndex: 1,
+    score: 100,
+    accuracy: 1,
+    rewarded: [],
+    ...extra,
+  }) as unknown as PlaySession;
+
+function ReduceOnly({ children }: PropsWithChildren) {
+  return <ReduceMotionContext.Provider value={true}>{children}</ReduceMotionContext.Provider>;
+}
+
+describe('GameScreen answer feedback', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('shows the correct-answer feedback banner', async () => {
+    await render(
+      <GameScreen
+        session={activeSession}
+        {...pendingProps}
+        feedback={{ correct: true, questionId: 'q1' }}
+      />,
+      { wrapper: SafeAreaWrapper },
+    );
+    expect(screen.getByText('Nice one!')).toBeTruthy();
+  });
+
+  it('shows the incorrect-answer feedback banner', async () => {
+    await render(
+      <GameScreen
+        session={activeSession}
+        {...pendingProps}
+        feedback={{ correct: false, questionId: 'q1' }}
+      />,
+      { wrapper: SafeAreaWrapper },
+    );
+    expect(screen.getByText('Not quite — keep going!')).toBeTruthy();
+  });
+
+  it('shows no feedback before an answer is graded', async () => {
+    await render(<GameScreen session={activeSession} {...pendingProps} />, {
+      wrapper: SafeAreaWrapper,
+    });
+    expect(screen.queryByText('Nice one!')).toBeNull();
+    expect(screen.queryByText('Not quite — keep going!')).toBeNull();
+  });
+
+  it('keeps the feedback static under reduce motion', async () => {
+    await render(
+      <ReduceOnly>
+        <GameScreen
+          session={activeSession}
+          {...pendingProps}
+          feedback={{ correct: true, questionId: 'q1' }}
+        />
+      </ReduceOnly>,
+      { wrapper: SafeAreaWrapper },
+    );
+    expect(screen.getByText('Nice one!')).toBeTruthy();
+  });
+});
+
+describe('GameScreen celebration', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('shows the celebration overlay when rewards were earned', async () => {
+    const session = completedSession({
+      rewarded: [{ id: 'reward-1', kind: 'badge', name: 'Sticker' }],
+    });
+    await render(<GameScreen session={session} {...pendingProps} />, { wrapper: SafeAreaWrapper });
+    expect(screen.getByText('Hooray, Counting!')).toBeTruthy();
+    expect(screen.getByTestId('celebration-rewards')).toBeTruthy();
+    expect(screen.getByTestId('confetti-burst')).toBeTruthy();
+  });
+
+  it('dismisses to the resting completion card and does not reopen for the same session', async () => {
+    const session = completedSession({
+      rewarded: [{ id: 'reward-1', kind: 'badge', name: 'Sticker' }],
+    });
+    const { rerender } = await render(<GameScreen session={session} {...pendingProps} />, {
+      wrapper: SafeAreaWrapper,
+    });
+    const user = userEvent.setup();
+    await user.press(screen.getByText('Nice!'));
+    expect(screen.queryByTestId('celebration-overlay')).toBeNull();
+    expect(screen.getByText('You finished Counting!')).toBeTruthy();
+
+    await rerender(<GameScreen session={session} {...pendingProps} />);
+    expect(screen.queryByTestId('celebration-overlay')).toBeNull();
+  });
+
+  it('retriggers the celebration for a different completed session', async () => {
+    const first = completedSession({ rewarded: [{ id: 'r1', kind: 'badge', name: 'Sticker' }] });
+    const { rerender } = await render(<GameScreen session={first} {...pendingProps} />, {
+      wrapper: SafeAreaWrapper,
+    });
+    const user = userEvent.setup();
+    await user.press(screen.getByText('Nice!'));
+    const second = completedSession({
+      id: 'session-2',
+      rewarded: [{ id: 'r2', kind: 'badge', name: 'Buddy' }],
+    });
+    await rerender(<GameScreen session={second} {...pendingProps} />);
+    expect(screen.getByText('Hooray, Counting!')).toBeTruthy();
+    expect(screen.getByText('You earned: Buddy')).toBeTruthy();
+  });
+
+  it('keeps a static completion summary under reduce motion', async () => {
+    const session = completedSession({
+      rewarded: [{ id: 'reward-1', kind: 'badge', name: 'Sticker' }],
+    });
+    await render(
+      <ReduceOnly>
+        <GameScreen session={session} {...pendingProps} />
+      </ReduceOnly>,
+      { wrapper: SafeAreaWrapper },
+    );
+    expect(screen.queryByTestId('celebration-overlay')).toBeNull();
+    expect(screen.queryByTestId('confetti-burst')).toBeNull();
+    expect(screen.getByText('You finished Counting!')).toBeTruthy();
+    expect(screen.getByText('Score: 100')).toBeTruthy();
+    expect(screen.getByText('Accuracy: 100%')).toBeTruthy();
   });
 });
