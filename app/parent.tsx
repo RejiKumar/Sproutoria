@@ -89,6 +89,7 @@ function AddChildForm() {
         style={styles.input}
         placeholder="Nickname"
         placeholderTextColor={colors.textMuted}
+        accessibilityLabel="Nickname"
         maxLength={24}
         value={nickname}
         onChangeText={setNickname}

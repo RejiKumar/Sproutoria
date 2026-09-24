@@ -1,9 +1,11 @@
-import { afterEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { PropsWithChildren } from 'react';
 import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
+import { setAnnouncerForTesting } from '@/a11y/announce';
 import { GameScreen } from '@/components/GameScreen';
+import { setHapticsServiceForTesting } from '@/haptics/service';
 import { ReduceMotionContext } from '@/motion/reduce-motion';
 import type { PlaySession } from '@/game/types';
 
@@ -300,5 +302,94 @@ describe('GameScreen celebration', () => {
     expect(screen.getByText('You finished Counting!')).toBeTruthy();
     expect(screen.getByText('Score: 100')).toBeTruthy();
     expect(screen.getByText('Accuracy: 100%')).toBeTruthy();
+  });
+});
+
+describe('GameScreen announces to assistive tech and haptics', () => {
+  const announcer = { announce: jest.fn() };
+  const haptics = {
+    available: true,
+    notification: jest.fn(async () => undefined),
+    impact: jest.fn(async () => undefined),
+    selection: jest.fn(async () => undefined),
+  };
+
+  beforeEach(() => {
+    setAnnouncerForTesting(announcer);
+    setHapticsServiceForTesting(haptics);
+  });
+
+  afterEach(() => {
+    setAnnouncerForTesting(null);
+    setHapticsServiceForTesting(null);
+    jest.clearAllMocks();
+  });
+
+  it('announces and taps success haptics when an answer is correct', async () => {
+    await render(
+      <GameScreen
+        session={activeSession}
+        {...pendingProps}
+        feedback={{ correct: true, questionId: 'q1' }}
+      />,
+      { wrapper: SafeAreaWrapper },
+    );
+    await waitFor(() => {
+      expect(announcer.announce).toHaveBeenCalledWith('Nice one. Well done.', 'success');
+    });
+    expect(haptics.notification).toHaveBeenCalledWith('success');
+  });
+
+  it('announces and taps error haptics when an answer is incorrect', async () => {
+    await render(
+      <GameScreen
+        session={activeSession}
+        {...pendingProps}
+        feedback={{ correct: false, questionId: 'q1' }}
+      />,
+      { wrapper: SafeAreaWrapper },
+    );
+    await waitFor(() => {
+      expect(announcer.announce).toHaveBeenCalledWith('Not quite. Keep going.', 'error');
+    });
+    expect(haptics.notification).toHaveBeenCalledWith('error');
+  });
+
+  it('announces earned rewards and a success haptic when a session completes', async () => {
+    const session = completedSession({
+      rewarded: [{ id: 'reward-1', kind: 'badge', name: 'Sticker' }],
+    });
+    await render(<GameScreen session={session} {...pendingProps} />, { wrapper: SafeAreaWrapper });
+    await waitFor(() => {
+      expect(announcer.announce).toHaveBeenCalledWith('You earned Sticker.', 'success');
+    });
+    expect(haptics.notification).toHaveBeenCalledWith('success');
+  });
+
+  it('does not announce rewards for a completed session with none earned', async () => {
+    const session = completedSession({ rewarded: [] });
+    await render(<GameScreen session={session} {...pendingProps} />, { wrapper: SafeAreaWrapper });
+    expect(announcer.announce).not.toHaveBeenCalled();
+    expect(haptics.notification).not.toHaveBeenCalled();
+  });
+
+  it('labels the open-ended answer input', async () => {
+    const openSession = {
+      ...activeSession,
+      questions: [
+        {
+          id: 'q1',
+          gameId: 'game-1',
+          order: 1,
+          kind: 'open',
+          prompt: 'Spell apple',
+          options: [],
+        },
+      ],
+    } as unknown as PlaySession;
+    await render(<GameScreen session={openSession} {...pendingProps} />, {
+      wrapper: SafeAreaWrapper,
+    });
+    expect(screen.getByLabelText('Type your answer')).toBeTruthy();
   });
 });

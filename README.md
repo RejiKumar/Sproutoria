@@ -270,6 +270,31 @@ prefs)` — the known selected id wins, otherwise the pack's first world, otherw
   clock, existing ceiling/conflict behavior preserved) — `npm test` now runs 484 tests across 88
   suites, all green.
 
+## Stage 20: polish & accessibility (announced, not just animated)
+
+- **Screen-reader announcements** (`src/a11y/announce.ts`): `announce(message, kind)` routes to an
+  injectable announcer (default `AccessibilityInfo.announceForAccessibility`,
+  `setAnnouncerForTesting` for tests). `GameScreen` announces correct ("Nice one. Well done.") and
+  incorrect ("Not quite. Keep going.") answers on the same `questionId`-keyed transitions the motion
+  layer uses, and announces earned rewards at completion; pure `feedbackAnnouncement` /
+  `rewardAnnouncement` copy builders are unit-tested. Announcements only fire on genuine feedback, so
+  reduce-motion and assistive tech never conflict.
+- **Inert haptics seam** (`src/haptics/service.ts`): `HapticsService` (notification/impact/selection)
+  with a `NoopHapticsService` active unless `EXPO_PUBLIC_HAPTICS_ENABLED=true` (documented, default
+  false; `expo-haptics` is deliberately NOT added — the native module joins the credentialed release
+  and the enabled branch documents the swap point). Correct answers request a success notification,
+  incorrect an error, completion a success; every call resolves safely while inert.
+- **Responsive breakpoints** (`src/theme/responsive.ts`): pure `breakpointFor(width)` (compact <400,
+  tablet <768, wide ≥768), `responsiveValue(breakpoint, { default, at })`, and the
+  `useBreakpoints()` hook. The design-system `Screen` widens horizontal padding from `spacing.lg` to
+  `spacing.xl` on tablet/wide breakpoints while keeping content capped and centered.
+- **A11y label enrichment**: explicit `accessibilityLabel`s added to the game open-answer input, the
+  parent "Nickname" input, and the `OfflineBanner` Retry button; the open-answer input is verified
+  queryable by label in tests.
+- **Tests**: announce seam routing + copy, haptics inert-default + injected routing, breakpoint
+  math + value fallback, GameScreen integration (feedback/reward announce calls and haptic request
+  per kind; silent when nothing earned) — `npm test` now runs 505 tests across 91 suites, all green.
+
 ## Stage 14: content management (aggregate remote content)
 
 - **Content domain tooling** (`src/content/`): `versions.ts` (semver `parse`/`compare`/`bump`),

@@ -25,7 +25,12 @@ export function OfflineBanner({ visible = false, onRetry }: OfflineBannerProps) 
         You are offline — changes sync when you reconnect.
       </Text>
       {onRetry ? (
-        <Pressable accessibilityRole="button" onPress={onRetry} style={styles.retry}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Retry"
+          onPress={onRetry}
+          style={styles.retry}
+        >
           <Text variant="label" color="primary">
             Retry
           </Text>

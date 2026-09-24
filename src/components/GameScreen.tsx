@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { announce, feedbackAnnouncement, rewardAnnouncement } from '@/a11y';
+import { getHapticsService } from '@/haptics';
 import { CelebrationOverlay } from '@/celebration/CelebrationOverlay';
 import { Button } from '@/design-system/Button';
 import { Card } from '@/design-system/Card';
@@ -40,6 +42,16 @@ export function GameScreen({
   const [visit, setVisit] = useState(0);
   const [celebratedSessionId, setCelebratedSessionId] = useState<string | null>(null);
   const reduceMotion = useReduceMotion();
+
+  useEffect(() => {
+    if (session && session.state === 'complete' && session.rewarded.length > 0) {
+      const message = rewardAnnouncement(session.rewarded.map((reward) => reward.name));
+      if (message) {
+        announce(message, 'success');
+      }
+      void getHapticsService().notification('success');
+    }
+  }, [session]);
 
   if (pending) {
     return (
@@ -139,6 +151,11 @@ function FeedbackBanner({ correct, questionId }: { correct: boolean; questionId:
   const label = correct ? 'Nice one!' : 'Not quite — keep going!';
   const color = correct ? colors.accentLeaf : colors.danger;
 
+  useEffect(() => {
+    announce(feedbackAnnouncement(correct), correct ? 'success' : 'error');
+    void getHapticsService().notification(correct ? 'success' : 'error');
+  }, [correct, questionId]);
+
   if (correct) {
     return (
       <Pulse active retriggerId={questionId} style={[styles.feedback, { borderColor: color }]}>
@@ -179,6 +196,7 @@ function QuestionOptions({
           value={textAnswer}
           onChangeText={setTextAnswer}
           placeholder="Type your answer"
+          accessibilityLabel="Type your answer"
           style={styles.input}
           testID="game-open-input"
         />
