@@ -9,6 +9,7 @@ package-lock.json
 *.jks
 *.keystore
 service-account*.json
+firestore.rules
 WonderSprout-OpenSpec-Roadmap-v1
 WonderSprout-OpenSpec-Roadmap-v2
 openspec

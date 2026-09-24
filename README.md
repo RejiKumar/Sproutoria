@@ -199,6 +199,43 @@ prefs)` — the known selected id wins, otherwise the pack's first world, otherw
   (unavailable note, available controls, persistence) — `npm test` now runs 423 tests across 75
   suites, all green.
 
+## Stage 18: analytics, privacy & safety (inert by default)
+
+- **Privacy-first analytics seam** (`src/analytics/`): an `AnalyticsService` interface (`setEnabled`,
+  `logEvent`) with a default `NoopAnalyticsService` — `available: false`, zero SDK, zero network.
+  `createAnalyticsService()` stays a no-op even when `EXPO_PUBLIC_ANALYTICS_ENABLED=true`
+  (documented in `.env.example`); real native analytics is deferred to a credentialed release.
+  `trackEvent(name, params)` logs **only** when three gates hold (build flag + available service +
+  the parent's persisted opt-in), and the event/param allowlist (`src/analytics/events.ts`) makes
+  child PII inexpressible: only `env`/`result`/`count`/`version` params survive `sanitizeEvent`,
+  and unknown event names are dropped. Tests inject a fake service via
+  `setAnalyticsServiceForTesting()`.
+- **Parent privacy center** (`src/privacy/` + `src/components/privacy-center.tsx`, mounted in
+  `app/parent.tsx` behind the parent gate): a store persisted to AsyncStorage
+  (`wondersprout/privacy/v1`) holds `analyticsOptIn` (default off, parent-scoped, merge-normalized on
+  read); the card shows where data lives, a persisting analytics toggle, and a confirm-then-erase
+  "Erase local data" flow. The default `AppDataEraser` clears AsyncStorage and, when available,
+  `expo-sqlite`'s `deleteDatabaseAsync`; the injectable `EraseService` seam reports
+  `erased | unavailable | failed` honestly after explicit confirmation (`setEraserForTesting()`).
+- **Inert App Check seam** (`src/safety/appCheck.ts`): an `AppCheckProvider` interface (`available`,
+  `getToken`) with a `NoopAppCheck` that reports `available: false` and resolves `getToken` to
+  `unavailable`; `createAppCheckProvider()` stays inert even when `EXPO_PUBLIC_APP_CHECK_ENABLED=true`
+  (documented in `.env.example`). Real Play Integrity validation is deferred to the credentialed
+  release; inject via `setAppCheckProviderForTesting()`.
+- **Child-safe content review** (`src/safety/contentSafety.ts`): pure
+  `reviewContentForChildSafety(pack)` scans every child-facing string (skill/world/game/character/
+  item/reward names, question prompts and options) for a fixed banned-term list, external URLs, and
+  monetization/promo words, returning deterministic ordered findings with `ok`; the parent-area
+  `ContentSafetySummary` card surfaces "Passed" or the matching field paths.
+- **Least-privilege Firestore rules source** (`firestore.rules`): only authenticated `parents/{uid}`
+  paths (`request.auth.uid == uid`) are allowed; every other path is denied. Deployment and
+  end-to-end rule tests join the release stage.
+- **Tests**: analytics (allowlist + PII sanitization, three-gate tracking, noop inert), privacy
+  (store defaults + rehydration, erase cancellation + result paths), safety (App Check inert seam,
+  content review — clean pass, banned terms, URLs, promo words, near-miss benign words),
+  components (privacy-center toggle + confirm-erase flows; content-safety passed/findings states) —
+  `npm test` now runs 463 tests across 84 suites, all green.
+
 ## Stage 14: content management (aggregate remote content)
 
 - **Content domain tooling** (`src/content/`): `versions.ts` (semver `parse`/`compare`/`bump`),

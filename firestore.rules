@@ -1,54 +1,23 @@
 rules_version = '2';
+
+// WonderSprout — least-privilege Firestore rules (Stage 18).
+//
+// Scope: a signed-in parent may only access data beneath their own
+// `parents/{uid}` document tree. Every other path is denied by default.
+// Child profiles, progression, and sessions sync under the parent's uid
+// (see src/sync/cloudGateway.ts); no collection is world-readable.
+//
+// Deployment and end-to-end rule tests join the credentialed release stage;
+// this file is the source of truth for the security boundary.
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isSignedIn() {
-      return request.auth != null;
+    match /parents/{uid}/{document=**} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == uid;
     }
 
-    function isOwner(parentId) {
-      return isSignedIn() && request.auth.uid == parentId;
-    }
-
-    function allowedChildFields() {
-      return request.resource.data.keys().hasOnly(
-        ['childId', 'nickname', 'avatarId', 'ageBand', 'createdAt', 'updatedAt']
-      )
-      && request.resource.data.childId is string
-      && request.resource.data.childId.size() >= 4
-      && request.resource.data.childId.size() <= 5
-      && request.resource.data.nickname is string
-      && request.resource.data.nickname.size() > 0
-      && request.resource.data.nickname.size() <= 24
-      && request.resource.data.avatarId is string
-      && request.resource.data.avatarId.size() > 0
-      && request.resource.data.avatarId.size() <= 32
-      && request.resource.data.ageBand is string
-      && request.resource.data.ageBand.size() > 0
-      && request.resource.data.ageBand.size() <= 16
-      && request.resource.data.createdAt is number
-      && request.resource.data.updatedAt is number;
-    }
-
-    function validChildSlot(slotId) {
-      return slotId in ['slot0', 'slot1', 'slot2'];
-    }
-
-    match /parents/{parentId} {
-      allow read: if isOwner(parentId);
-      allow create, update: if isOwner(parentId);
-      allow delete: if isOwner(parentId);
-
-      match /children/{slotId} {
-        allow read: if isOwner(parentId);
-        allow create: if isOwner(parentId)
-          && validChildSlot(slotId)
-          && !exists(/databases/$(database)/documents/parents/$(parentId)/children/$(slotId))
-          && allowedChildFields();
-        allow update: if isOwner(parentId)
-          && validChildSlot(slotId)
-          && allowedChildFields();
-        allow delete: if isOwner(parentId);
-      }
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
