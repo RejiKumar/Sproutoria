@@ -1,0 +1,90 @@
+import type { SqlDatabase } from '@/db/types';
+
+/**
+ * The current schema version. Each applied migration advances `PRAGMA
+ * user_version` by exactly one so re-running `runMigrations` is a no-op.
+ */
+export const SCHEMA_VERSION = 1;
+
+const MIGRATIONS: string[] = [
+  // v1: local-first stone set — children, per-child progression blob, bounded
+  // sessions, bundled content metadata, sync metadata, and the persisted outbox.
+  `
+  CREATE TABLE IF NOT EXISTS children (
+    parent_uid TEXT NOT NULL,
+    child_id TEXT NOT NULL,
+    nickname TEXT NOT NULL,
+    avatar_id TEXT NOT NULL,
+    age_band TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (parent_uid, child_id)
+  );
+  CREATE INDEX IF NOT EXISTS idx_children_parent ON children (parent_uid, child_id);
+
+  CREATE TABLE IF NOT EXISTS progression (
+    parent_uid TEXT NOT NULL,
+    child_id TEXT NOT NULL,
+    state_json TEXT NOT NULL,
+    revision INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (parent_uid, child_id)
+  );
+
+  CREATE TABLE IF NOT EXISTS sessions (
+    parent_uid TEXT NOT NULL,
+    child_id TEXT NOT NULL,
+    session_id TEXT NOT NULL,
+    game_id TEXT NOT NULL,
+    game_name TEXT NOT NULL,
+    stars INTEGER NOT NULL,
+    xp INTEGER NOT NULL,
+    completed_at INTEGER NOT NULL,
+    PRIMARY KEY (parent_uid, child_id, session_id)
+  );
+  CREATE INDEX IF NOT EXISTS idx_sessions_child ON sessions (child_id, completed_at DESC);
+
+  CREATE TABLE IF NOT EXISTS content_meta (
+    content_key TEXT PRIMARY KEY NOT NULL,
+    version TEXT NOT NULL,
+    checksum TEXT NOT NULL DEFAULT '',
+    updated_at INTEGER NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS sync_meta (
+    key TEXT PRIMARY KEY NOT NULL,
+    value_json TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS outbox (
+    op_id TEXT PRIMARY KEY NOT NULL,
+    parent_uid TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    entity_id TEXT NOT NULL,
+    payload_json TEXT NOT NULL,
+    status TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_outbox_pending ON outbox (status, created_at);
+  `,
+];
+
+/**
+ * Applies any pending migrations in order and records the resulting version.
+ * Errors leave the version untouched so a failed migration is retried next time.
+ */
+export async function runMigrations(db: SqlDatabase): Promise<void> {
+  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  const current = Math.max(0, Number(row?.user_version ?? 0));
+  for (let version = current; version < MIGRATIONS.length; version += 1) {
+    const script = MIGRATIONS[version];
+    if (script) {
+      await db.execAsync(script);
+    }
+  }
+  if (current < MIGRATIONS.length) {
+    await db.runAsync(`PRAGMA user_version = ${MIGRATIONS.length}`);
+  }
+}

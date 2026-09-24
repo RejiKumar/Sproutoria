@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { useAuthStore } from '@/auth';
+import { useLocalFirstBootstrap } from '@/db/bootstrap';
 import { EnvBanner } from '@/components/env-banner';
 import { queryClient } from '@/lib/queryClient';
 import { useRootStore } from '@/state/rootStore';
@@ -11,6 +12,7 @@ import { useRootStore } from '@/state/rootStore';
 export default function RootLayout() {
   const markBooted = useRootStore((s) => s.markBooted);
   const initializeAuth = useAuthStore((s) => s.initialize);
+  useLocalFirstBootstrap();
   useEffect(() => {
     markBooted();
     const unsubscribe = initializeAuth();

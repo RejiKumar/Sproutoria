@@ -1,51 +1,47 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { initializeApp, type FirebaseApp } from 'firebase/app';
-import { type Auth, getReactNativePersistence, initializeAuth } from 'firebase/auth';
-import { getFirestore, type Firestore } from 'firebase/firestore';
+import { getApp, type FirebaseApp } from '@react-native-firebase/app';
+import { getAuth, type Auth } from '@react-native-firebase/auth';
+import { getFirestore, type Firestore } from '@react-native-firebase/firestore';
 
-import { env, isFirebaseConfigured } from '@/config/env';
-
-let app: FirebaseApp | null = null;
-let auth: Auth | null = null;
-let db: Firestore | null = null;
+import { isFirebaseConfigured } from '@/config/env';
 
 /**
  * WonderSprout uses exactly ONE Firebase backend — the production project —
- * for both QA and PROD builds (see environment-separation spec). The app
- * initializes Firebase only when the shared manifest is present; otherwise
- * every product handle stays null and the app runs without any network use.
+ * for both QA and PROD builds (see environment-separation spec). Since Stage 12
+ * the backend runs on the native @react-native-firebase modules, which read
+ * their configuration from the bundled native file (android/app/google-services.json)
+ * instead of JS env vars. The env manifest check is kept as a fail-safe so every
+ * product handle stays null and the app runs without any network use when Firebase
+ * is not configured.
  */
 export function getFirebaseApp(): FirebaseApp | null {
-  if (app !== null) {
-    return app;
-  }
   if (!isFirebaseConfigured()) {
     return null;
   }
-  app = initializeApp(env.firebase);
-  return app;
+  try {
+    return getApp();
+  } catch {
+    return null;
+  }
 }
 
 export function getAuthOrNull(): Auth | null {
-  const current = getFirebaseApp();
-  if (current === null) {
+  if (!getFirebaseApp()) {
     return null;
   }
-  if (auth === null) {
-    auth = initializeAuth(current, {
-      persistence: getReactNativePersistence(AsyncStorage),
-    });
+  try {
+    return getAuth();
+  } catch {
+    return null;
   }
-  return auth;
 }
 
 export function getFirestoreOrNull(): Firestore | null {
-  const current = getFirebaseApp();
-  if (current === null) {
+  if (!getFirebaseApp()) {
     return null;
   }
-  if (db === null) {
-    db = getFirestore(current);
+  try {
+    return getFirestore();
+  } catch {
+    return null;
   }
-  return db;
 }

@@ -1,7 +1,13 @@
 import type { ChildProfile, NewChildProfileInput } from '@/parents/types/profile';
 
 export type ParentErrorKind =
-  'unconfigured' | 'signed-out' | 'not-found' | 'limit-reached' | 'validation' | 'unknown';
+  | 'unconfigured'
+  | 'signed-out'
+  | 'not-found'
+  | 'limit-reached'
+  | 'validation'
+  | 'conflict'
+  | 'unknown';
 
 export interface ParentError {
   kind: ParentErrorKind;

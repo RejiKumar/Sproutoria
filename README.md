@@ -22,7 +22,11 @@ child preferences — currently the selected world — persist on-device per chi
 renders the active child's selected world and collected rewards. Stage 11 adds a read-only parent
 dashboard: a bounded per-child session log feeds activity, skills practiced, games completed,
 seven-day trends, deterministic recommendations, and world progress — all derived on-device inside
-the gated parent area, with no new services, analytics SDKs, or Firestore changes.
+the gated parent area, with no new services, analytics SDKs, or Firestore changes. Stage 12 makes
+the app local-first: SQLite is the durable on-device database for children, progression, and sessions;
+writes land on-device immediately, cloud writes flow through a persisted outbox drained by a
+single-flight sync coordinator with idempotent Firestore writes and a bounded conflict policy, and
+offline/retry state comes from real sync outcomes — ordinary gameplay never waits on the network.
 
 > **Branches and releases**: nothing in this project is automatic. People review, verify, and
 > approve every step (see [Branching & approval flow](#branching--approval-flow)).
@@ -78,6 +82,42 @@ prefs)` — the known selected id wins, otherwise the pack's first world, otherw
   counts, skills accuracy), component (per-child summary, all empty states), and a `parent-route`
   app test that renders the dashboard behind the gate from the live store with no mutation —
   `npm test` now runs 236 tests across 41 suites, all green.
+
+## Stage 12: offline & sync (SQLite-first)
+
+- **SQLite is the durable local database** (`src/db/`): `expo-sqlite` (promise API) behind a small
+  `SqlDatabase` seam; one migration (`SCHEMA_VERSION = 1`, PRAGMA `user_version`) creates parent-scoped
+  `children` / `progression` / `sessions` (PKs include `parent_uid`, so the fixed slot ids are unique
+  per parent) plus `content_meta`, `sync_meta`, and the outbox. AsyncStorage is no longer the domain
+  database (preferences stay there). Integration tests drive the exact query surface through an
+  in-memory SQL engine (`src/db/__tests__/inMemoryDb.ts`).
+- **Repository facade** (`src/db/repositories/`): children, progression (revisioned JSON blob),
+  sessions (deterministic-id upsert), content meta, and sync outbox (coalescing enqueue per
+  kind+entity, pending/done, attempts, drop, `sync_meta`). UI and sync never emit SQL.
+- **Cloud gateway + coordinator** (`src/sync/`): `CloudWriteGateway` (RNFirebase `collection`/`doc`/
+  `getDocs`/`setDoc`/`deleteDoc`) writes stable doc ids (`parents/{uid}/children/{childId}`,
+  `.../meta/progression`, `parents/{uid}/sessions/{sessionId}`) for idempotent retries. The
+  `SyncCoordinator` drains the outbox single-flight, yields between drains, re-runs once when a
+  request races, drops ceiling-exhausted ops (`MAX_OUTBOX_ATTEMPTS = 5`) and server-refused
+  `child.upsert`s (cloud is authoritative for slots, recording `sync_meta.lastConflict`), and derives
+  offline/status from real outcomes. Ops are deterministic: idempotent retry for progression/session,
+  drop for refused slots, no per-question/tap cloud calls.
+- **Transient progression store** (`src/state/progressionStore.ts`): no more AsyncStorage persistence;
+  bootstrap hydrates it from SQLite, and `recordOutcome`/`recordResult` update the UI instantly then
+  persist (progression + session upsert, outbox enqueue, `requestAppSync`) without awaiting anything.
+- **Local-first parent hooks** (`src/parents/hooks.ts`): reads come from SQLite (with a background
+  pull on sign-in), creates/deletes mutate SQLite, enqueue `child.upsert`/`child.delete`, and request
+  a non-blocking sync — same `CreateChildResult`/`DeleteChildResult` contracts, so the route is
+  unchanged. The old `FirestoreParentProvider` is deleted; its cloud duties live in `cloudGateway.ts`.
+- **Bootstrap + indicator**: `useLocalFirstBootstrap` (root layout) opens/migrates SQLite, hydrates
+  progression, and pulls children only when signed in (signed-out startup still makes zero network
+  calls). The offline banner is now sync-result-driven; Retry invalidates the profile query and starts
+  a sync.
+- **SDK/config**: the non-native `firebase` JS SDK was removed (RNFirebase only); `expo-sqlite` config
+  plugin added. Upload of `google-services.json` stays a CI/manual post-prebuild step, so prebuild
+  flows are unchanged.
+- **Tests**: local data layer, sync coordinator/conflicts, store, and hooks suites — `npm test` now
+  runs 256 tests across 44 suites, all green.
 
 ## Stage 09: progression & rewards
 

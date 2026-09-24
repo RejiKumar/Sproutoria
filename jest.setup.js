@@ -4,4 +4,46 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 
+jest.mock('expo-sqlite', () => ({
+  openDatabaseAsync: jest.fn(async () => {
+    throw new Error(
+      'expo-sqlite is not available in unit tests; inject a fake SqlDatabase via makeInMemoryDb instead',
+    );
+  }),
+}));
+
 require('react-native-reanimated').setUpTests();
+
+jest.mock('@react-native-firebase/app', () => {
+  const defaultApp = { name: '[DEFAULT]' };
+  return {
+    getApp: jest.fn(() => defaultApp),
+    getApps: jest.fn(() => [defaultApp]),
+    initializeApp: jest.fn(async () => defaultApp),
+    deleteApp: jest.fn(async () => undefined),
+  };
+});
+
+jest.mock('@react-native-firebase/auth', () => ({
+  getAuth: jest.fn(() => ({ currentUser: null })),
+  initializeAuth: jest.fn(() => ({ currentUser: null })),
+  onAuthStateChanged: jest.fn(() => () => undefined),
+  createUserWithEmailAndPassword: jest.fn(async () => ({ user: {} })),
+  signInWithEmailAndPassword: jest.fn(async () => ({ user: {} })),
+  signInWithCredential: jest.fn(async () => ({ user: {} })),
+  signOut: jest.fn(async () => undefined),
+  GoogleAuthProvider: { credential: jest.fn(() => ({ providerId: 'google.com' })) },
+}));
+
+jest.mock('@react-native-firebase/firestore', () => ({
+  getFirestore: jest.fn(() => ({ name: 'test-firestore' })),
+  collection: jest.fn((db, ...segments) => ({ __isCollection: true, segments, db })),
+  doc: jest.fn((refOrDb, ...segments) => ({ __isDoc: true, refOrDb, segments })),
+  getDoc: jest.fn(async () => ({ exists: () => false })),
+  getDocFromCache: jest.fn(async () => ({ exists: () => false })),
+  getDocs: jest.fn(async () => ({ docs: [] })),
+  getDocsFromCache: jest.fn(async () => ({ docs: [] })),
+  setDoc: jest.fn(async () => undefined),
+  deleteDoc: jest.fn(async () => undefined),
+  query: jest.fn((ref) => ref),
+}));

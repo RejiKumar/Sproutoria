@@ -1,0 +1,29 @@
+import type { SqlDatabase } from '@/db/types';
+import { createChildrenRepository } from '@/db/repositories/childrenRepository';
+import { createContentRepository } from '@/db/repositories/contentRepository';
+import { createProgressionRepository } from '@/db/repositories/progressionRepository';
+import { createSessionsRepository } from '@/db/repositories/sessionsRepository';
+import { createSyncRepository } from '@/db/repositories/syncRepository';
+
+export interface Repositories {
+  children: ReturnType<typeof createChildrenRepository>;
+  content: ReturnType<typeof createContentRepository>;
+  progression: ReturnType<typeof createProgressionRepository>;
+  sessions: ReturnType<typeof createSessionsRepository>;
+  sync: ReturnType<typeof createSyncRepository>;
+}
+
+export function createRepositories(db: SqlDatabase): Repositories {
+  return {
+    children: createChildrenRepository(db),
+    content: createContentRepository(db),
+    progression: createProgressionRepository(db),
+    sessions: createSessionsRepository(db),
+    sync: createSyncRepository(db),
+  };
+}
+
+export type { SqlDatabase } from '@/db/types';
+export { getSqlDatabase, resetSqlDatabaseForTests } from '@/db/database';
+export { runMigrations, SCHEMA_VERSION } from '@/db/migrations';
+export type { ChildProfile } from '@/parents/types/profile';

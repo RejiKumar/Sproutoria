@@ -5,8 +5,8 @@ export type {
   GetChildResult,
   ParentError,
 } from '@/parents/providers/ParentProvider';
-export { firestoreParentProvider } from '@/parents/providers/FirestoreParentProvider';
 export {
+  childProfilesQueryKey,
   useChildProfiles,
   useCreateChild,
   useDeleteChild,
@@ -14,6 +14,8 @@ export {
   useParentUid,
 } from '@/parents/hooks';
 export { useParentStore, selectActiveChildId } from '@/parents/store';
+export { useOffline } from '@/parents/connectivity';
+export { mapFirestoreError, isOfflineError } from '@/parents/errors';
 export {
   validateChildProfile,
   canAddChild,

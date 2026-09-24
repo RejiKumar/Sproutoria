@@ -9,7 +9,7 @@ const mockOnAuthStateChanged = jest.fn(() => jest.fn());
 const mockCreateUser = jest.fn(async () => ({ user: {} }));
 const mockSignInEmail = jest.fn(async () => ({ user: {} }));
 
-jest.mock('firebase/auth', () => ({
+jest.mock('@react-native-firebase/auth', () => ({
   GoogleAuthProvider: { credential: mockCredential },
   signInWithCredential: mockSignInWithCredential,
   signOut: mockSignOut,

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PropsWithChildren } from 'react';
 import { render, screen } from '@testing-library/react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
@@ -24,6 +25,9 @@ jest.mock('@/parents', () => ({
   AGE_BANDS: ['early', 'late'],
   AVATAR_IDS: ['sprout-flower'],
   canAddChild: (count: number) => count < 3,
+  childProfilesQueryKey: (uid: string | null) => ['child-profiles', uid ?? 'anonymous'],
+  useParentUid: () => 'uid-test',
+  useOffline: () => false,
   useActiveChild: () => ({ activeChildId: null, setActiveChild: jest.fn() }),
   useChildProfiles: () => ({ data: mockProfiles.infants, isLoading: false }),
   useCreateChild: () => ({ mutateAsync: jest.fn(), isPending: false }),
@@ -50,7 +54,14 @@ const insets = { top: 0, right: 0, bottom: 0, left: 0 };
 const pack = buildPack();
 
 function SafeAreaWrapper({ children }: PropsWithChildren) {
-  return <SafeAreaInsetsContext.Provider value={insets}>{children}</SafeAreaInsetsContext.Provider>;
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return (
+    <QueryClientProvider client={queryClient}>
+      <SafeAreaInsetsContext.Provider value={insets}>{children}</SafeAreaInsetsContext.Provider>
+    </QueryClientProvider>
+  );
 }
 
 describe('ParentRoute', () => {

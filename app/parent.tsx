@@ -7,10 +7,12 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
 import { useShallow } from 'zustand/react/shallow';
 
 import { useAuth, useAuthActions } from '@/auth';
 import { avatarMeta } from '@/child';
+import { OfflineBanner } from '@/components/OfflineBanner';
 import { ParentDashboard } from '@/components/ParentDashboard';
 import { ParentGate } from '@/components/parent-gate';
 import { useContentPack } from '@/data';
@@ -19,14 +21,18 @@ import { Button } from '@/design-system/Button';
 import { Screen } from '@/design-system/Screen';
 import { Text } from '@/design-system/Text';
 import { useProgressionStore } from '@/state/progressionStore';
+import { requestAppSync } from '@/sync/runtime';
 import {
   AGE_BANDS,
   AVATAR_IDS,
   canAddChild,
+  childProfilesQueryKey,
   useActiveChild,
   useChildProfiles,
   useCreateChild,
   useDeleteChild,
+  useOffline,
+  useParentUid,
   validateChildProfile,
 } from '@/parents';
 import { colors } from '@/theme/colors';
@@ -211,6 +217,9 @@ function DashboardSection() {
 export default function ParentHomeScreen() {
   const auth = useAuth();
   const { signOut } = useAuthActions();
+  const uid = useParentUid();
+  const queryClient = useQueryClient();
+  const offline = useOffline();
 
   return (
     <ParentGate>
@@ -225,6 +234,14 @@ export default function ParentHomeScreen() {
               <Button label="Sign out" variant="secondary" onPress={signOut} />
             </View>
           </View>
+
+          <OfflineBanner
+            visible={offline}
+            onRetry={() => {
+              void queryClient.invalidateQueries({ queryKey: childProfilesQueryKey(uid) });
+              requestAppSync();
+            }}
+          />
 
           <ChildList />
           <AddChildForm />

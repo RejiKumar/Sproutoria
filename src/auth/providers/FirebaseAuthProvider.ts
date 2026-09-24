@@ -7,7 +7,7 @@ import {
   signOut,
   type Auth,
   type User,
-} from 'firebase/auth';
+} from '@react-native-firebase/auth';
 
 import { getAuthOrNull } from '@/config/firebase';
 import type { AuthProvider } from '@/auth/providers/AuthProvider';
