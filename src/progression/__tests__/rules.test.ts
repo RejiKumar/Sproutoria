@@ -4,6 +4,7 @@ import type { SessionResult } from '@/game/types';
 import { achievementsEarned } from '@/progression/achievements';
 import {
   applySessionOutcome,
+  MAX_SESSION_LOG,
   outcomeFromResult,
   starsForAccuracy,
   xpForOutcome,
@@ -111,6 +112,35 @@ describe('applySessionOutcome', () => {
       pack,
     );
     expect(achievementsEarned(pack, state).map((entry) => entry.key)).toContain('explorer');
+  });
+});
+
+describe('applySessionOutcome sessions log', () => {
+  const pack = buildPack();
+
+  it('appends one minimal session per completed play', () => {
+    const state = applySessionOutcome(
+      emptyProgression(),
+      outcome({ score: 300, accuracy: 1, correct: 3, rewardedIds: ['reward-a'], completedAt: 5 }),
+      pack,
+    );
+    expect(state.sessions).toEqual([
+      { gameId: 'game-count', gameName: 'Counting', stars: 3, xp: 330, completedAt: 5 },
+    ]);
+  });
+
+  it('keeps only the most recent MAX_SESSION_LOG sessions', () => {
+    let state = emptyProgression();
+    for (let i = 0; i < MAX_SESSION_LOG + 5; i += 1) {
+      state = applySessionOutcome(
+        state,
+        outcome({ score: 0, accuracy: 0, correct: 0, total: 0, rewardedIds: [], completedAt: i }),
+        pack,
+      );
+    }
+    expect(state.sessions).toHaveLength(MAX_SESSION_LOG);
+    expect(state.sessions[0].completedAt).toBe(5);
+    expect(state.sessions[MAX_SESSION_LOG - 1].completedAt).toBe(MAX_SESSION_LOG + 4);
   });
 });
 

@@ -7,14 +7,18 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useShallow } from 'zustand/react/shallow';
 
 import { useAuth, useAuthActions } from '@/auth';
 import { avatarMeta } from '@/child';
+import { ParentDashboard } from '@/components/ParentDashboard';
 import { ParentGate } from '@/components/parent-gate';
+import { useContentPack } from '@/data';
 import { AvatarBadge } from '@/design-system/AvatarBadge';
 import { Button } from '@/design-system/Button';
 import { Screen } from '@/design-system/Screen';
 import { Text } from '@/design-system/Text';
+import { useProgressionStore } from '@/state/progressionStore';
 import {
   AGE_BANDS,
   AVATAR_IDS,
@@ -187,6 +191,23 @@ function ChildList() {
   );
 }
 
+function DashboardSection() {
+  const { data: children = [], isLoading } = useChildProfiles();
+  const { data: pack } = useContentPack();
+  const progressByChild = useProgressionStore(useShallow((state) => state.progressByChild));
+
+  if (isLoading || !pack) {
+    return null;
+  }
+
+  return (
+    <View style={styles.dashboard}>
+      <Text variant="heading">Learning dashboard</Text>
+      <ParentDashboard profiles={children} progressByChild={progressByChild} pack={pack} />
+    </View>
+  );
+}
+
 export default function ParentHomeScreen() {
   const auth = useAuth();
   const { signOut } = useAuthActions();
@@ -207,6 +228,7 @@ export default function ParentHomeScreen() {
 
           <ChildList />
           <AddChildForm />
+          <DashboardSection />
         </ScrollView>
       </Screen>
     </ParentGate>
@@ -215,6 +237,7 @@ export default function ParentHomeScreen() {
 
 const styles = StyleSheet.create({
   content: { paddingVertical: spacing.lg, gap: spacing.lg },
+  dashboard: { gap: spacing.sm },
   header: { gap: spacing.xxs },
   signOut: { alignSelf: 'flex-start', marginTop: spacing.xs },
   childList: { gap: spacing.xs },

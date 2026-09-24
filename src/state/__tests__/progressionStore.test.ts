@@ -151,4 +151,35 @@ describe('useProgressionStore', () => {
       emptyProgression(),
     );
   });
+
+  it('hydrates missing or malformed session logs safely', async () => {
+    const childWithoutSessions = {
+      version: 1,
+      totalXp: 10,
+      totalStars: 1,
+      games: {},
+      collectedRewardIds: [],
+      achievedKeys: [],
+      skills: {},
+      updatedAt: 3,
+    };
+    useProgressionStore.setState({ isHydrated: false, progressByChild: {} });
+    await AsyncStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        state: {
+          progressByChild: {
+            slot0: childWithoutSessions,
+            slot1: { ...childWithoutSessions, sessions: { nope: true } },
+          },
+        },
+        version: 0,
+      }),
+    );
+    await useProgressionStore.persist.rehydrate();
+    const state = useProgressionStore.getState();
+    expect(selectChildProgress(state, 'slot0').sessions).toEqual([]);
+    expect(selectChildProgress(state, 'slot1').sessions).toEqual([]);
+    expect(selectChildProgress(state, 'slot0').totalXp).toBe(10);
+  });
 });

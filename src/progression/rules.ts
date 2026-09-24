@@ -4,6 +4,8 @@ import type { SessionResult } from '@/game/types';
 import { achievementsEarned } from '@/progression/achievements';
 import type { ProgressionState, SessionOutcome } from '@/progression/types';
 
+export const MAX_SESSION_LOG = 20;
+
 export function starsForAccuracy(accuracy: number): number {
   if (accuracy >= 0.9) {
     return 3;
@@ -98,6 +100,17 @@ export function applySessionOutcome(
     games: { ...state.games, [outcome.gameId]: nextGame },
     collectedRewardIds,
     skills,
+    sessions: [
+      ...state.sessions,
+      {
+        gameId: outcome.gameId,
+        gameName:
+          pack.games.find((definition) => definition.id === outcome.gameId)?.name ?? outcome.gameId,
+        stars,
+        xp,
+        completedAt: outcome.completedAt,
+      },
+    ].slice(-MAX_SESSION_LOG),
     updatedAt: outcome.completedAt,
   };
   next.achievedKeys = achievementsEarned(pack, next).map((achievement) => achievement.key);

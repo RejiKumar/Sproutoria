@@ -20,6 +20,14 @@ export interface PrSkillPractice {
   total: number;
 }
 
+export interface PrSession {
+  gameId: string;
+  gameName: string;
+  stars: number;
+  xp: number;
+  completedAt: number;
+}
+
 export interface ProgressionState {
   version: 1;
   totalXp: number;
@@ -28,6 +36,7 @@ export interface ProgressionState {
   collectedRewardIds: string[];
   achievedKeys: string[];
   skills: Record<string, PrSkillPractice>;
+  sessions: PrSession[];
   updatedAt: number | null;
 }
 
@@ -52,6 +61,7 @@ export function emptyProgression(): ProgressionState {
     collectedRewardIds: [],
     achievedKeys: [],
     skills: {},
+    sessions: [],
     updatedAt: null,
   };
 }

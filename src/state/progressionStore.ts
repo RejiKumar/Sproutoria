@@ -4,7 +4,12 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { ContentPack } from '@/data/model/content';
 import type { SessionResult } from '@/game/types';
-import { applySessionOutcome, emptyProgression, outcomeFromResult } from '@/progression';
+import {
+  applySessionOutcome,
+  emptyProgression,
+  MAX_SESSION_LOG,
+  outcomeFromResult,
+} from '@/progression';
 import type { ProgressionState, SessionOutcome } from '@/progression/types';
 
 export const STORAGE_KEY = 'wondersprout/progression/v1';
@@ -19,6 +24,7 @@ function ensureHydratedProgress(value: unknown): ProgressionState {
       collectedRewardIds: state.collectedRewardIds ?? [],
       achievedKeys: state.achievedKeys ?? [],
       skills: state.skills ?? {},
+      sessions: Array.isArray(state.sessions) ? state.sessions.slice(-MAX_SESSION_LOG) : [],
       totalXp: state.totalXp ?? 0,
       totalStars: state.totalStars ?? 0,
     };

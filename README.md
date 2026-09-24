@@ -19,7 +19,10 @@ surfaces it all — while gameplay stays completely on-device with no network ca
 to the active child: Home presents a child-facing profile card (avatar, nickname, age band), the
 persisted progression store now records per child (legacy anonymous payloads are discarded),
 child preferences — currently the selected world — persist on-device per child, and the World tab
-renders the active child's selected world and collected rewards.
+renders the active child's selected world and collected rewards. Stage 11 adds a read-only parent
+dashboard: a bounded per-child session log feeds activity, skills practiced, games completed,
+seven-day trends, deterministic recommendations, and world progress — all derived on-device inside
+the gated parent area, with no new services, analytics SDKs, or Firestore changes.
 
 > **Branches and releases**: nothing in this project is automatic. People review, verify, and
 > approve every step (see [Branching & approval flow](#branching--approval-flow)).
@@ -29,7 +32,7 @@ renders the active child's selected world and collected rewards.
 - **Child domain** in `src/child/`: `avatarMeta` maps the curated avatar ids to a stable label and
   initial (unknown ids fall back to a neutral "Buddy"/"B"), and `preferences.ts` holds
   `ChildPreferences` with `normalizePreferences` (safe defaults) plus `selectedWorldFor(pack,
-  prefs)` — the known selected id wins, otherwise the pack's first world, otherwise null.
+prefs)` — the known selected id wins, otherwise the pack's first world, otherwise null.
 - **Per-child progression store** (`src/state/progressionStore.ts`, same key
   `wondersprout/progression/v1`): state is now `progressByChild` — `recordOutcome`/`recordResult`
   write only under the given child id (no id = no-op), `selectChildProgress` (null/missing → empty),
@@ -47,6 +50,34 @@ renders the active child's selected world and collected rewards.
   `selectPreferences` (wrapped in `useShallow` for stable snapshots); the World tab renders the
   selected world and the child's collected rewards through the Stage 08 `buildWorldState` contract;
   `app/play/[gameId].tsx` records each session under the active child id.
+
+## Stage 11: parent dashboard
+
+- **Bounded session log** (`src/progression/`): completed plays now append a minimal session entry
+  (`gameId`, `gameName`, `stars`, `xp`, `completedAt`) to `ProgressionState.sessions`, keeping only
+  the most recent 20 (`MAX_SESSION_LOG`). The persisted payload key/version are unchanged; hydration
+  defaults a missing or malformed `sessions` field to an empty list so older payloads load cleanly.
+- **Dashboard domain** in `src/dashboard/` — pure, read-only derivations with injected `now`:
+  `childSummary` (totals, plays, session count, recent sessions newest-first), `skillsPracticed`
+  (name/plays/accuracy from `correct/total`), `gamesCompleted` (plays, best stars, completed level
+  count, XP per game), `weeklyActivity(progress, now)` (last-7-day session/XP buckets with stable
+  day labels and a peak for bar scaling), `recommendationsFor` (up to three deterministic, deduped
+  suggestions — the first never-played game, the least-practiced skill, the next uncompleted level
+  per game — returning an empty satisfied state once every game is played, every skill practiced,
+  and every level completed), and `worldProgressFor` (per-world placed/total counts via the Stage 08
+  `buildWorldState` plus pack-wide collected vs total rewards).
+- **ParentDashboard component** (`src/components/ParentDashboard.tsx`): a per-child card with avatar
+  badge, nickname, age band, totals, activity (recent sessions), skills practiced, games, a seven-day
+  trend bar chart, recommendations, and world progress. Props-injected and presentational; explicit
+  "no child profiles", "no activity yet", and "staying strong" (satisfied) states; the trend window
+  anchors to a stable `APP_START_MS` so rendering stays deterministic with no live clock.
+- **Wiring** (`app/parent.tsx`): the dashboard renders inside the existing parent gate, above the
+  child list, and is fed `useChildProfiles`/`useProgressionStore`/`useContentPack` — it never writes
+  progression, preferences, profiles, or Firestore, and sign-out stays untouched.
+- **Tests**: dashboard domain (buckets under injected `now`, rec cap/dedupe/satisfied state, world
+  counts, skills accuracy), component (per-child summary, all empty states), and a `parent-route`
+  app test that renders the dashboard behind the gate from the live store with no mutation —
+  `npm test` now runs 236 tests across 41 suites, all green.
 
 ## Stage 09: progression & rewards
 

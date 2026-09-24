@@ -1,6 +1,7 @@
 export { achievementsEarned } from '@/progression/achievements';
 export {
   applySessionOutcome,
+  MAX_SESSION_LOG,
   outcomeFromResult,
   starsForAccuracy,
   xpForOutcome,
@@ -11,6 +12,7 @@ export {
   totalPlays,
   type PrGameProgress,
   type PrLevelProgress,
+  type PrSession,
   type PrSkillPractice,
   type ProgressionState,
   type SessionOutcome,
