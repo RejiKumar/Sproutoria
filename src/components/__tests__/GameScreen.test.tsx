@@ -4,7 +4,7 @@ import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { setAnnouncerForTesting } from '@/a11y/announce';
-import { GameScreen } from '@/components/GameScreen';
+import { GameScreen, praisePhraseFor } from '@/components/GameScreen';
 import { setHapticsServiceForTesting } from '@/haptics/service';
 import { ReduceMotionContext } from '@/motion/reduce-motion';
 import type { PlaySession } from '@/game/types';
@@ -245,7 +245,7 @@ describe('GameScreen answer feedback', () => {
       />,
       { wrapper: SafeAreaWrapper },
     );
-    expect(screen.getByText('Nice one!')).toBeTruthy();
+    expect(screen.getByText(praisePhraseFor('q1'))).toBeTruthy();
   });
 
   it('shows the incorrect-answer feedback banner', async () => {
@@ -264,7 +264,7 @@ describe('GameScreen answer feedback', () => {
     await render(<GameScreen session={activeSession} {...pendingProps} />, {
       wrapper: SafeAreaWrapper,
     });
-    expect(screen.queryByText('Nice one!')).toBeNull();
+    expect(screen.queryByText(praisePhraseFor('q1'))).toBeNull();
     expect(screen.queryByText('Not quite — keep going!')).toBeNull();
   });
 
@@ -295,7 +295,7 @@ describe('GameScreen answer feedback', () => {
       { wrapper: SafeAreaWrapper },
     );
     expect(screen.getByText('Pick one')).toBeTruthy();
-    expect(screen.getByText('Nice one!')).toBeTruthy();
+    expect(screen.getByText(praisePhraseFor('q1'))).toBeTruthy();
     expect(screen.getByTestId('correct-burst')).toBeTruthy();
     expect(screen.getByTestId('confetti-burst')).toBeTruthy();
   });
@@ -319,7 +319,7 @@ describe('GameScreen answer feedback', () => {
     );
   });
 
-  it('advances to the next question when Next is pressed', async () => {
+  it('celebrates a correct answer without a Next screen and advances automatically', async () => {
     await render(
       <GameScreen
         session={advancedSession()}
@@ -329,11 +329,16 @@ describe('GameScreen answer feedback', () => {
       { wrapper: SafeAreaWrapper },
     );
     expect(screen.getByText('Pick one')).toBeTruthy();
-    const user = userEvent.setup();
-    await user.press(screen.getByText('Next'));
-    expect(screen.getByText('Pick one more')).toBeTruthy();
-    expect(screen.queryByText('Nice one!')).toBeNull();
-    expect(screen.queryByTestId('confetti-burst')).toBeNull();
+    expect(screen.getByText(praisePhraseFor('q1'))).toBeTruthy();
+    expect(screen.queryByText('Next')).toBeNull();
+    await waitFor(
+      () => {
+        expect(screen.getByText('Pick one more')).toBeTruthy();
+        expect(screen.queryByText(praisePhraseFor('q1'))).toBeNull();
+        expect(screen.queryByTestId('confetti-burst')).toBeNull();
+      },
+      { timeout: 3000 },
+    );
   });
 
   it('shows a held result without confetti under reduce motion', async () => {
@@ -347,7 +352,7 @@ describe('GameScreen answer feedback', () => {
       </ReduceOnly>,
       { wrapper: SafeAreaWrapper },
     );
-    expect(screen.getByText('Nice one!')).toBeTruthy();
+    expect(screen.getByText(praisePhraseFor('q1'))).toBeTruthy();
     expect(screen.queryByTestId('correct-burst')).toBeNull();
   });
 
@@ -362,7 +367,7 @@ describe('GameScreen answer feedback', () => {
       </ReduceOnly>,
       { wrapper: SafeAreaWrapper },
     );
-    expect(screen.getByText('Nice one!')).toBeTruthy();
+    expect(screen.getByText(praisePhraseFor('q1'))).toBeTruthy();
   });
 });
 

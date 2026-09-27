@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { announce, feedbackAnnouncement, rewardAnnouncement } from '@/a11y';
 import { ConfettiBurst } from '@/celebration/ConfettiBurst';
@@ -30,6 +30,23 @@ import { radii } from '@/theme/radii';
 import { spacing } from '@/theme/spacing';
 
 export const RESULT_HOLD_MS = 1500;
+
+const PRAISE_PHRASES = [
+  'Awesome! You got it!',
+  'Great job — correct!',
+  'You nailed it!',
+  'Fantastic! That\u2019s right!',
+  'Super! Well done!',
+] as const;
+
+/**
+ * Rotating praise chosen by the answered question id so each correct answer
+ * surprises the child with a fresh celebration message (Candy-Crush style).
+ */
+export function praisePhraseFor(questionId: string): string {
+  const sum = Array.from(questionId).reduce((total, char) => total + char.charCodeAt(0), 0);
+  return PRAISE_PHRASES[sum % PRAISE_PHRASES.length];
+}
 
 export interface GameScreenProps {
   session: PlaySession | null;
@@ -142,66 +159,72 @@ export function GameScreen({
 
     return (
       <Screen>
-        <BackRow onBack={onBack} />
-        {session ? (
-          <Card id={session.gameId}>
-            <View style={styles.completionHeader}>
-              <Text variant="heading">You finished {session.gameName}!</Text>
-            </View>
-            <View style={styles.completionStars}>
-              <StarRow count={starCountFor(session.accuracy)} total={3} size={22} />
-            </View>
-            <View style={styles.completionMetrics}>
-              <View
-                style={[
-                  styles.metric,
-                  glowStyle({ color: colors.accentSun, radius: 12, opacity: 0.3 }),
-                ]}
-              >
-                <Text variant="heading" color="accentSun">
-                  {session.score}
-                </Text>
-                <Text variant="caption" color="textMuted">
-                  Score
-                </Text>
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          <BackRow onBack={onBack} />
+          {session ? (
+            <Card id={session.gameId}>
+              <View style={styles.completionHeader}>
+                <Text variant="heading">You finished {session.gameName}!</Text>
               </View>
-              <View
-                style={[
-                  styles.metric,
-                  glowStyle({ color: colors.accentLeaf, radius: 12, opacity: 0.3 }),
-                ]}
-              >
-                <Text variant="heading" color="accentLeaf">
-                  {Math.round(session.accuracy * 100)}%
-                </Text>
-                <Text variant="caption" color="textMuted">
-                  Accuracy
-                </Text>
+              <View style={styles.completionStars}>
+                <StarRow count={starCountFor(session.accuracy)} total={3} size={22} />
               </View>
-            </View>
-            <Text variant="body">Score: {session.score}</Text>
-            <Text variant="body">Accuracy: {Math.round(session.accuracy * 100)}%</Text>
-            {session.rewarded.length > 0 ? (
-              <Text variant="caption" color="textMuted">
-                Rewards: {session.rewarded.map((reward) => reward.name).join(', ')}
-              </Text>
-            ) : null}
-            <View style={styles.spacer}>
-              <Button
-                label="Play again"
-                onPress={() => {
-                  setVisit((current) => current + 1);
-                  onDone();
-                }}
-              />
-            </View>
-          </Card>
-        ) : (
-          <EmptyState
-            title="Game not available"
-            message="This game could not be found in the content pack."
-          />
-        )}
+              <View style={styles.completionMetrics}>
+                <View
+                  style={[
+                    styles.metric,
+                    glowStyle({ color: colors.accentSun, radius: 12, opacity: 0.3 }),
+                  ]}
+                >
+                  <Text variant="heading" color="accentSun">
+                    {session.score}
+                  </Text>
+                  <Text variant="caption" color="textMuted">
+                    Score
+                  </Text>
+                </View>
+                <View
+                  style={[
+                    styles.metric,
+                    glowStyle({ color: colors.accentLeaf, radius: 12, opacity: 0.3 }),
+                  ]}
+                >
+                  <Text variant="heading" color="accentLeaf">
+                    {Math.round(session.accuracy * 100)}%
+                  </Text>
+                  <Text variant="caption" color="textMuted">
+                    Accuracy
+                  </Text>
+                </View>
+              </View>
+              <Text variant="body">Score: {session.score}</Text>
+              <Text variant="body">Accuracy: {Math.round(session.accuracy * 100)}%</Text>
+              {session.rewarded.length > 0 ? (
+                <Text variant="caption" color="textMuted">
+                  Rewards: {session.rewarded.map((reward) => reward.name).join(', ')}
+                </Text>
+              ) : null}
+              <View style={styles.spacer}>
+                <Button
+                  label="Play again"
+                  onPress={() => {
+                    setVisit((current) => current + 1);
+                    onDone();
+                  }}
+                />
+              </View>
+            </Card>
+          ) : (
+            <EmptyState
+              title="Game not available"
+              message="This game could not be found in the content pack."
+            />
+          )}
+        </ScrollView>
         {showCelebration && plan ? (
           <CelebrationOverlay plan={plan} onDismiss={() => setCelebratedSessionId(session.id)} />
         ) : null}
@@ -227,32 +250,31 @@ export function GameScreen({
       const showBurst = feedback.correct && !reduceMotion;
       return (
         <Screen>
-          <BackRow onBack={onBack} />
+          <ScrollView
+            style={styles.scroll}
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+          >
+            <BackRow onBack={onBack} />
+            <Reveal>
+              <QuestionScene
+                visual={heldQuestion.visual}
+                prompt={heldQuestion.prompt}
+                kind={heldQuestion.kind}
+                gameName={session.gameName}
+                questionIndex={heldIndex}
+                questionCount={session.questions.length}
+                correct={feedback.correct}
+                hint={heldQuestion.hint}
+              />
+              <FeedbackBanner correct={feedback.correct} questionId={feedback.questionId} />
+            </Reveal>
+          </ScrollView>
           {showBurst ? (
             <View pointerEvents="none" style={StyleSheet.absoluteFill} testID="correct-burst">
               <ConfettiBurst key={`${session.id}:${feedback.questionId}`} />
             </View>
           ) : null}
-          <Reveal>
-            <QuestionScene
-              visual={heldQuestion.visual}
-              prompt={heldQuestion.prompt}
-              kind={heldQuestion.kind}
-              gameName={session.gameName}
-              questionIndex={heldIndex}
-              questionCount={session.questions.length}
-              correct={feedback.correct}
-              hint={heldQuestion.hint}
-            />
-            <FeedbackBanner correct={feedback.correct} questionId={feedback.questionId} />
-          </Reveal>
-          <View style={styles.spacer}>
-            <Button
-              label="Next"
-              accessibilityLabel="Next question"
-              onPress={() => setReleasedFeedbackId(feedback.questionId)}
-            />
-          </View>
         </Screen>
       );
     }
@@ -260,40 +282,47 @@ export function GameScreen({
 
   return (
     <Screen>
-      <BackRow onBack={onBack} />
-      <ProgressBar
-        progress={session.currentIndex / session.questions.length}
-        color={colors.accentSun}
-        height={12}
-        testID="question-progress"
-      />
-      {levelNumber !== undefined && totalLevels !== undefined && totalLevels > 1 ? (
-        <View style={styles.levelRow} testID="level-strip-row">
-          <Text variant="caption" color="textMuted">
-            Level {levelNumber}
-          </Text>
-          <LevelStrip total={totalLevels} unlocked={levelNumber} current={levelNumber} />
-        </View>
-      ) : null}
-      <Reveal retriggerId={question.id}>
-        <QuestionScene
-          visual={question.visual}
-          prompt={question.prompt}
-          kind={question.kind}
-          gameName={session.gameName}
-          questionIndex={session.currentIndex}
-          questionCount={session.questions.length}
-          correct={activeFeedback?.correct ?? null}
-          hint={question.hint}
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <BackRow onBack={onBack} />
+        <ProgressBar
+          progress={session.currentIndex / session.questions.length}
+          color={colors.accentSun}
+          height={12}
+          testID="question-progress"
         />
-      </Reveal>
-      <QuestionOptions
-        key={question.id}
-        kind={question.kind}
-        displayedOptions={displayOptions(question, displayIndex)}
-        feedback={activeFeedback}
-        onSubmit={onSubmitAnswer}
-      />
+        {levelNumber !== undefined && totalLevels !== undefined && totalLevels > 1 ? (
+          <View style={styles.levelRow} testID="level-strip-row">
+            <Text variant="caption" color="textMuted">
+              Level {levelNumber}
+            </Text>
+            <LevelStrip total={totalLevels} unlocked={levelNumber} current={levelNumber} />
+          </View>
+        ) : null}
+        <Reveal retriggerId={question.id}>
+          <QuestionScene
+            visual={question.visual}
+            prompt={question.prompt}
+            kind={question.kind}
+            gameName={session.gameName}
+            questionIndex={session.currentIndex}
+            questionCount={session.questions.length}
+            correct={activeFeedback?.correct ?? null}
+            hint={question.hint}
+          />
+        </Reveal>
+        <QuestionOptions
+          key={question.id}
+          kind={question.kind}
+          displayedOptions={displayOptions(question, displayIndex)}
+          feedback={activeFeedback}
+          onSubmit={onSubmitAnswer}
+        />
+      </ScrollView>
     </Screen>
   );
 }
@@ -430,7 +459,7 @@ function QuestionVisual({ visual }: { visual?: QuestionVisualDefinition }) {
 }
 
 function FeedbackBanner({ correct, questionId }: { correct: boolean; questionId: string }) {
-  const label = correct ? 'Nice one!' : 'Not quite — keep going!';
+  const label = correct ? praisePhraseFor(questionId) : 'Not quite — keep going!';
   const color = correct ? colors.accentLeaf : colors.danger;
 
   useEffect(() => {
@@ -678,9 +707,15 @@ function SequenceOptions({
 }
 
 const styles = StyleSheet.create({
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingBottom: spacing.xl,
+  },
   stack: {
     gap: spacing.sm,
-    marginTop: spacing.md,
+    marginTop: spacing.lg,
   },
   back: {
     alignSelf: 'flex-start',
@@ -761,7 +796,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.sm,
-    marginTop: spacing.xs,
+    marginTop: spacing.sm,
   },
   sequenceInstruction: {
     textAlign: 'center',
