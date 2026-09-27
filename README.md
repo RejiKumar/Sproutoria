@@ -339,7 +339,7 @@ the roadmap and closes the gaps addressable without a live GitHub/EAS/Play run:
   checksum, payload JSON, publishedAt, installedAt) served through `contentPackRepository`
   (`get`/`put` upsert).
 - **UI** (`src/components/content-status.tsx`): read-only `content-status` row in the parent area —
-  "Bundled content v0.3.0" or "Content updated to vX.Y.Z" — mounted at the foot of `app/parent.tsx`.
+  "Bundled content v0.4.0" or "Content updated to vX.Y.Z" — mounted at the foot of `app/parent.tsx`.
 - **Publish tooling** (`scripts/content/publish.ts` via `npm run content:publish`): `--pack <json>`,
   `--bump patch|minor|major`, `--out <path>`, `--json` builds and validates the aggregate document
   from a content pack and prints its version/checksum; exit 0 on success, 1 on any failure. Dev-only
@@ -424,7 +424,7 @@ questionId}`) is set on submit and cleared on start/done; a `FeedbackBanner` pul
 - **Completion wiring + world**: the play route records each session result through
   `recordResult`, and the World tab now reads `collectedRewardIds` from the persisted store instead
   of the Stage 08 in-memory `worldStore`, which was removed.
-- **First four achievements** authored in `content-pack.json` (`0.3.0`, `wondersprout-seed-v3`):
+- **First four achievements** authored in `content-pack.json` (`0.4.0`, `wondersprout-seed-v4`):
   Bright Start (first game), Treasure Finder (first reward), Star Perfectionist (perfect 3-star
   game), and Explorer (play every game) — recomputed whenever a session is recorded.
 - **Progress tab**: loading until hydration completes, total XP/stars, per-game best stars +

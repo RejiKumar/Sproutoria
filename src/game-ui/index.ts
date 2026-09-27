@@ -1,6 +1,7 @@
 export { CategoryCircle, type CategoryCircleProps } from '@/game-ui/CategoryCircle';
 export { GlowCard, type GlowCardProps } from '@/game-ui/GlowCard';
 export { LevelDots, type LevelDotsProps } from '@/game-ui/LevelDots';
+export { LevelStrip, type LevelStripProps } from '@/game-ui/LevelStrip';
 export {
   gameGlyph,
   skillColor,

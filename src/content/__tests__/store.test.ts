@@ -11,10 +11,10 @@ describe('content store', () => {
   it('starts bundled with the bundled version and no remote', () => {
     const state = useContentStore.getState();
     expect(state.source).toBe('bundled');
-    expect(state.bundledVersion).toBe('0.3.0');
+    expect(state.bundledVersion).toBe('0.4.0');
     expect(state.installedVersion).toBeNull();
     expect(state.lastCheckedAt).toBeNull();
-    expect(state.pack.meta.version).toBe('0.3.0');
+    expect(state.pack.meta.version).toBe('0.4.0');
   });
 
   it('installs a remote pack and flips the effective source', () => {

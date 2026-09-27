@@ -199,6 +199,15 @@ export function validateContentPack(pack: unknown): ContentPackValidationResult 
           message: `Pick-one question ${questionId} requires at least two options.`,
         });
       }
+      if (
+        question.hint !== undefined &&
+        (typeof question.hint !== 'string' || question.hint.trim().length === 0)
+      ) {
+        errors.push({
+          path: `questions.${questionId}.hint`,
+          message: `Question ${questionId} hint must be a non-empty string when present.`,
+        });
+      }
       const visual = (question as RecordWithUnknown).visual;
       if (visual !== undefined) {
         if (typeof visual !== 'object' || visual === null || Array.isArray(visual)) {

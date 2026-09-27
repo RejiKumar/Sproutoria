@@ -574,3 +574,75 @@ describe('GameScreen announces to assistive tech and haptics', () => {
     expect(screen.getByLabelText('Type your answer')).toBeTruthy();
   });
 });
+
+describe('GameScreen pattern-builder sequence, hints, and level strip', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  const sequenceSession = () =>
+    ({
+      ...activeSession,
+      questions: [
+        {
+          id: 'q1',
+          gameId: 'game-1',
+          order: 1,
+          kind: 'sequence',
+          prompt: 'Put the shapes in the pattern: circle, square.',
+          options: ['circle', 'square'],
+          hint: 'Circle comes first, then square.',
+        },
+      ],
+    }) as unknown as PlaySession;
+
+  it('guides and submits tap-order answers for sequence questions', async () => {
+    const onSubmitAnswer = jest.fn();
+    await render(
+      <GameScreen session={sequenceSession()} {...pendingProps} onSubmitAnswer={onSubmitAnswer} />,
+      { wrapper: SafeAreaWrapper },
+    );
+    expect(screen.getByText('Tap the pieces in order to build the pattern.')).toBeTruthy();
+    expect(screen.getByText('Your pattern:')).toBeTruthy();
+    const user = userEvent.setup();
+    await user.press(screen.getByText('square'));
+    await user.press(screen.getByText('circle'));
+    expect(screen.getAllByTestId('sequence-piece')).toHaveLength(2);
+    await user.press(screen.getByText('Submit'));
+    expect(onSubmitAnswer).toHaveBeenCalledWith(['square', 'circle']);
+  });
+
+  it('clears the built pattern with the Clear control', async () => {
+    const onSubmitAnswer = jest.fn();
+    await render(
+      <GameScreen session={sequenceSession()} {...pendingProps} onSubmitAnswer={onSubmitAnswer} />,
+      { wrapper: SafeAreaWrapper },
+    );
+    const user = userEvent.setup();
+    await user.press(screen.getByText('square'));
+    expect(screen.getAllByTestId('sequence-piece')).toHaveLength(1);
+    await user.press(screen.getByLabelText('Clear pattern'));
+    expect(screen.queryAllByTestId('sequence-piece')).toHaveLength(0);
+    expect(screen.getByText('Submit')).toBeDisabled();
+  });
+
+  it('reveals a hint when the hint chip is pressed', async () => {
+    await render(<GameScreen session={sequenceSession()} {...pendingProps} />, {
+      wrapper: SafeAreaWrapper,
+    });
+    expect(screen.queryByText('Circle comes first, then square.')).toBeNull();
+    const user = userEvent.setup();
+    await user.press(screen.getByLabelText('Show hint'));
+    expect(screen.getByTestId('question-hint')).toBeTruthy();
+    expect(screen.getByText('Circle comes first, then square.')).toBeTruthy();
+  });
+
+  it('renders the numbered level strip when level context is provided', async () => {
+    await render(
+      <GameScreen session={activeSession} {...pendingProps} levelNumber={3} totalLevels={5} />,
+      { wrapper: SafeAreaWrapper },
+    );
+    expect(screen.getByTestId('level-strip-row')).toBeTruthy();
+    expect(screen.getByText('Level 3')).toBeTruthy();
+  });
+});

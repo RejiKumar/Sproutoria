@@ -40,3 +40,11 @@ export function displayOptions(question: QuestionDefinition, index: number): str
   }
   return shuffledCopy(options, createRandomizer(hashSeed(`${question.id}:${index}`)));
 }
+
+/**
+ * Deterministic shuffle used to vary question order between replays. The seed
+ * is chosen by the caller (e.g. a per-session timestamp) so sessions differ.
+ */
+export function shuffleEntries<T>(entries: readonly T[], seed: number): T[] {
+  return shuffledCopy(entries, createRandomizer(seed));
+}

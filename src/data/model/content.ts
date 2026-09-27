@@ -71,6 +71,8 @@ export interface QuestionDefinition {
   prompt: string;
   options?: string[];
   visual?: QuestionVisualDefinition;
+  /** Short parent/player hint revealed on demand to help solve the question. */
+  hint?: string;
 }
 
 export interface RewardDefinition {

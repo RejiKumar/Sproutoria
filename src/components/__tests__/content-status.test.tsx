@@ -13,7 +13,7 @@ describe('ContentStatus', () => {
   it('shows the bundled version by default', async () => {
     await render(<ContentStatus />);
     expect(screen.getByTestId('content-status')).toBeTruthy();
-    expect(screen.getByText('Bundled content v0.3.0')).toBeTruthy();
+    expect(screen.getByText('Bundled content v0.4.0')).toBeTruthy();
   });
 
   it('shows the installed remote version after an update', async () => {

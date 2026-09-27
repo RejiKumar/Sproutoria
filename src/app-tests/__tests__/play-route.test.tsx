@@ -5,12 +5,14 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import PlayRoute from '../../../app/play/[gameId]';
 import { useBillingStore } from '@/billing/store';
+import { useProgressionStore } from '@/state/progressionStore';
 
 const mockUseContentPack = jest.fn();
 const mockStore = jest.fn<(selector: (state: Record<string, unknown>) => unknown) => unknown>();
+let mockParams: Record<string, string> = { gameId: 'game-1' };
 
 jest.mock('expo-router', () => ({
-  useLocalSearchParams: () => ({ gameId: 'game-1' }),
+  useLocalSearchParams: () => mockParams,
   useRouter: () => ({ back: jest.fn() }),
 }));
 
@@ -62,7 +64,9 @@ function stubStore(session: unknown) {
 
 describe('PlayRoute', () => {
   beforeEach(() => {
+    mockParams = { gameId: 'game-1' };
     useBillingStore.setState({ owned: [], catalog: [], status: 'loading' });
+    useProgressionStore.setState({ progressByChild: {} });
   });
 
   afterEach(() => {
@@ -133,6 +137,87 @@ describe('PlayRoute', () => {
     await render(<PlayRoute />, { wrapper: SafeAreaWrapper });
     expect(startSession).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Pick')).toBeTruthy();
+  });
+
+  it('starts the requested unlocked level when ?level=N is provided', async () => {
+    mockUseContentPack.mockReturnValue({
+      isPending: false,
+      isError: false,
+      error: null,
+      data: {
+        ...pack,
+        levels: [
+          { id: 'level-1', gameId: 'game-1', order: 1, questionIds: ['q1'], rewardIds: [] },
+          { id: 'level-2', gameId: 'game-1', order: 2, questionIds: ['q2'], rewardIds: [] },
+        ],
+        questions: [
+          {
+            id: 'q1',
+            gameId: 'game-1',
+            order: 1,
+            kind: 'pick-one',
+            prompt: 'Pick',
+            options: ['a', 'b'],
+          },
+          {
+            id: 'q2',
+            gameId: 'game-1',
+            order: 1,
+            kind: 'pick-one',
+            prompt: 'Pick two',
+            options: ['a', 'b'],
+          },
+        ],
+      },
+      refetch: jest.fn(),
+    });
+    mockParams = { gameId: 'game-1', level: '2' };
+    useProgressionStore.setState({
+      progressByChild: {
+        slot0: {
+          version: 1,
+          totalXp: 0,
+          totalStars: 0,
+          games: {
+            'game-1': {
+              plays: 1,
+              xpEarned: 0,
+              starsEarned: 0,
+              levels: {
+                'level-1': {
+                  plays: 1,
+                  bestScore: 100,
+                  bestAccuracy: 1,
+                  bestStars: 1,
+                  lastCompletedAt: 1,
+                },
+              },
+              lastPlayedAt: 1,
+            },
+          },
+          collectedRewardIds: [],
+          achievedKeys: [],
+          skills: {},
+          sessions: [],
+          updatedAt: null,
+        },
+      },
+    });
+    const startSession = jest.fn();
+    mockStore.mockImplementation((selector: (state: Record<string, unknown>) => unknown) =>
+      selector({
+        session: null,
+        startSession,
+        submitAnswer: jest.fn(),
+        done: jest.fn(),
+      }),
+    );
+    await render(<PlayRoute />, { wrapper: SafeAreaWrapper });
+    expect(startSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        level: expect.objectContaining({ id: 'level-2' }),
+      }),
+    );
   });
 
   it('locks a premium game the account does not own and starts no session', async () => {

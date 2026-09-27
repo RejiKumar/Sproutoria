@@ -17,6 +17,7 @@ import { resolveQuestionVisual } from '@/content/questionVisualAssets';
 import type { QuestionVisualDefinition } from '@/data/model/content';
 import type { AnswerFeedback } from '@/state/playSessionStore';
 import { GlowCard } from '@/game-ui/GlowCard';
+import { LevelStrip } from '@/game-ui/LevelStrip';
 import { ProgressBar } from '@/game-ui/ProgressBar';
 import { StarRow } from '@/game-ui/StarRow';
 import { Pulse, Reveal, Shake } from '@/motion';
@@ -39,6 +40,10 @@ export interface GameScreenProps {
   onSubmitAnswer: (answer: unknown) => void;
   onDone: () => void;
   onBack?: () => void;
+  /** Order of the level in play, used to render the numbered level strip. */
+  levelNumber?: number;
+  /** Total levels available for this game (Candy-Crush-style 1..N strip). */
+  totalLevels?: number;
 }
 
 const QUESTION_TONES = {
@@ -56,6 +61,8 @@ export function GameScreen({
   onSubmitAnswer,
   onDone,
   onBack,
+  levelNumber,
+  totalLevels,
 }: GameScreenProps) {
   const [visit, setVisit] = useState(0);
   const [celebratedSessionId, setCelebratedSessionId] = useState<string | null>(null);
@@ -235,6 +242,7 @@ export function GameScreen({
               questionIndex={heldIndex}
               questionCount={session.questions.length}
               correct={feedback.correct}
+              hint={heldQuestion.hint}
             />
             <FeedbackBanner correct={feedback.correct} questionId={feedback.questionId} />
           </Reveal>
@@ -259,6 +267,14 @@ export function GameScreen({
         height={12}
         testID="question-progress"
       />
+      {levelNumber !== undefined && totalLevels !== undefined && totalLevels > 1 ? (
+        <View style={styles.levelRow} testID="level-strip-row">
+          <Text variant="caption" color="textMuted">
+            Level {levelNumber}
+          </Text>
+          <LevelStrip total={totalLevels} unlocked={levelNumber} current={levelNumber} />
+        </View>
+      ) : null}
       <Reveal retriggerId={question.id}>
         <QuestionScene
           visual={question.visual}
@@ -268,6 +284,7 @@ export function GameScreen({
           questionIndex={session.currentIndex}
           questionCount={session.questions.length}
           correct={activeFeedback?.correct ?? null}
+          hint={question.hint}
         />
       </Reveal>
       <QuestionOptions
@@ -318,6 +335,7 @@ function QuestionScene({
   questionIndex,
   questionCount,
   correct,
+  hint,
 }: {
   visual?: QuestionVisualDefinition;
   prompt: string;
@@ -326,6 +344,7 @@ function QuestionScene({
   questionIndex: number;
   questionCount: number;
   correct: boolean | null;
+  hint?: string;
 }) {
   const tone =
     correct === null
@@ -341,10 +360,38 @@ function QuestionScene({
       <Text variant="heading" style={styles.scenePrompt}>
         {prompt}
       </Text>
+      {hint ? <HintChip key={questionIndex} hint={hint} /> : null}
       <Text variant="caption" color="textMuted">
         {gameName} · Question {questionIndex + 1} of {questionCount}
       </Text>
     </GlowCard>
+  );
+}
+
+function HintChip({ hint }: { hint: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={styles.hintArea}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={open ? 'Hide hint' : 'Show hint'}
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen((current) => !current)}
+        hitSlop={6}
+        style={[styles.hintChip, open && styles.hintChipOpen]}
+      >
+        <Text variant="label" color={open ? 'accentSun' : 'textMuted'}>
+          💡 Hint
+        </Text>
+      </Pressable>
+      {open ? (
+        <Reveal>
+          <View style={styles.hintBody} testID="question-hint">
+            <Text variant="body">{hint}</Text>
+          </View>
+        </Reveal>
+      ) : null}
+    </View>
   );
 }
 
@@ -483,6 +530,16 @@ function QuestionOptions({
     );
   }
 
+  if (kind === 'sequence') {
+    return (
+      <SequenceOptions
+        displayedOptions={displayedOptions}
+        feedback={feedback}
+        onSubmit={onSubmit}
+      />
+    );
+  }
+
   const toggle = (index: number) => {
     setPicked((current) =>
       current.includes(index) ? current.filter((entry) => entry !== index) : [...current, index],
@@ -519,6 +576,103 @@ function QuestionOptions({
         disabled={picked.length === 0}
         onPress={() => onSubmit(pickedValues)}
       />
+    </View>
+  );
+}
+
+function SequenceOptions({
+  displayedOptions,
+  feedback,
+  onSubmit,
+}: {
+  displayedOptions: string[];
+  feedback?: AnswerFeedback | null;
+  onSubmit: (answer: unknown) => void;
+}) {
+  const [built, setBuilt] = useState<number[]>([]);
+  const toggle = (index: number) => {
+    setBuilt((current) =>
+      current.includes(index) ? current.filter((entry) => entry !== index) : [...current, index],
+    );
+  };
+  const clear = () => setBuilt([]);
+  const builtValues = built.map((index) => displayedOptions[index]);
+  const submit = () => {
+    if (built.length === 0) {
+      return;
+    }
+    onSubmit(builtValues);
+  };
+
+  return (
+    <View style={styles.stack}>
+      {feedback ? (
+        <FeedbackBanner correct={feedback.correct} questionId={feedback.questionId} />
+      ) : null}
+      <Text variant="caption" color="textMuted" style={styles.sequenceInstruction}>
+        Tap the pieces in order to build the pattern.
+      </Text>
+      <View style={styles.sequencePreview}>
+        <Text variant="caption" color="textMuted">
+          Your pattern:
+        </Text>
+        <View style={styles.sequencePieces}>
+          {built.length === 0 ? (
+            <Text variant="caption" color="textMuted">
+              (tap the pieces below)
+            </Text>
+          ) : (
+            builtValues.map((value, index) => (
+              <View
+                key={`${built[index]}:${index}`}
+                style={styles.sequencePiece}
+                testID="sequence-piece"
+              >
+                <Text variant="label">{value}</Text>
+              </View>
+            ))
+          )}
+        </View>
+        {built.length > 0 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Clear pattern"
+            onPress={clear}
+            hitSlop={6}
+          >
+            <Text variant="label" color="textMuted">
+              Clear
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
+      {displayedOptions.map((option, index) => {
+        const position = built.indexOf(index);
+        const selected = position >= 0;
+        return (
+          <Pressable
+            key={`${option}:${index}`}
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+            onPress={() => toggle(index)}
+            style={[styles.option, selected && styles.optionSelected]}
+          >
+            <View style={styles.optionRow}>
+              <Text variant="heading" style={styles.optionText}>
+                {option}
+              </Text>
+              {selected ? (
+                <View style={styles.positionBadge}>
+                  <Text variant="caption" color="accentSun" testID="sequence-position">
+                    {position + 1}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+          </Pressable>
+        );
+      })}
+      <Button label="Submit" disabled={built.length === 0} onPress={submit} />
     </View>
   );
 }
@@ -590,6 +744,7 @@ const styles = StyleSheet.create({
   },
   feedbackWrap: {
     alignSelf: 'center',
+    marginVertical: spacing.sm,
   },
   feedback: {
     borderWidth: 2,
@@ -600,6 +755,72 @@ const styles = StyleSheet.create({
   },
   spacer: {
     marginTop: spacing.lg,
+  },
+  levelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  sequenceInstruction: {
+    textAlign: 'center',
+  },
+  sequencePreview: {
+    gap: spacing.xs,
+    alignItems: 'center',
+  },
+  sequencePieces: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: spacing.xxs,
+  },
+  sequencePiece: {
+    borderRadius: radii.pill,
+    borderWidth: 2,
+    borderColor: colors.accentBerry,
+    backgroundColor: colors.surface,
+    paddingVertical: spacing.xxs,
+    paddingHorizontal: spacing.md,
+  },
+  optionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+  },
+  positionBadge: {
+    width: 24,
+    height: 24,
+    borderRadius: radii.pill,
+    backgroundColor: colors.surfaceMuted,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  hintArea: {
+    gap: spacing.xs,
+    alignItems: 'flex-start',
+    marginVertical: spacing.xs,
+  },
+  hintChip: {
+    borderWidth: 2,
+    borderColor: colors.border,
+    borderRadius: radii.pill,
+    paddingVertical: spacing.xxs,
+    paddingHorizontal: spacing.md,
+    backgroundColor: colors.surface,
+  },
+  hintChipOpen: {
+    borderColor: colors.accentSun,
+  },
+  hintBody: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.lg,
+    padding: spacing.sm,
+    alignSelf: 'stretch',
   },
   completionHeader: {
     alignItems: 'center',

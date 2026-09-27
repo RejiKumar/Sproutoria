@@ -6,6 +6,7 @@ import {
   CategoryCircle,
   GlowCard,
   LevelDots,
+  LevelStrip,
   ProgressBar,
   ProgressRing,
   SkillPill,
@@ -84,5 +85,25 @@ describe('game-ui primitives', () => {
     expect(screen.getByTestId('clamped').props.accessibilityValue.now).toBe(100);
     await rerender(<ProgressBar progress={-0.2} testID="clamped" />);
     expect(screen.getByTestId('clamped').props.accessibilityValue.now).toBe(0);
+  });
+
+  it('renders a Candy-Crush-style strip of numbered levels', async () => {
+    await render(<LevelStrip total={5} unlocked={3} testID="strip" />);
+    expect(screen.getByTestId('strip').props.children).toHaveLength(5);
+    expect(screen.getByText('1')).toBeTruthy();
+    expect(screen.getByText('5')).toBeTruthy();
+  });
+
+  it('fires onSelect only for unlocked level chips', async () => {
+    const onSelect = jest.fn();
+    await render(
+      <LevelStrip total={3} unlocked={2} current={1} onSelect={onSelect} testID="strip" />,
+    );
+    fireEvent.press(screen.getByLabelText('Level 1'));
+    fireEvent.press(screen.getByLabelText('Level 2'));
+    expect(screen.queryByLabelText('Level 3')).toBeNull();
+    expect(onSelect).toHaveBeenCalledTimes(2);
+    expect(onSelect).toHaveBeenCalledWith(1);
+    expect(onSelect).toHaveBeenCalledWith(2);
   });
 });

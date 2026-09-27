@@ -8,15 +8,17 @@ import { isPremiumGame, resolveAccess, useBillingStore } from '@/billing';
 import { GameScreen } from '@/components/GameScreen';
 import { Text } from '@/design-system/Text';
 import { useContentPack } from '@/data';
-import { findGame, firstLevel, questionsForLevel } from '@/game';
+import { findGame, firstLevel, levelsForGame, questionsForLevel } from '@/game';
+import { shuffleEntries } from '@/game/display';
 import { resolveRewards } from '@/game/rewards';
 import { useActiveChild } from '@/parents';
+import { levelIsUnlocked } from '@/progression';
 import { usePlaySessionStore } from '@/state/playSessionStore';
 import { selectChildProgress, useProgressionStore } from '@/state/progressionStore';
 import { spacing } from '@/theme/spacing';
 
 export default function PlayRoute() {
-  const { gameId } = useLocalSearchParams<{ gameId: string }>();
+  const { gameId, level } = useLocalSearchParams<{ gameId: string; level?: string }>();
   const router = useRouter();
   const goBack = () => router.back();
   const contentPack = useContentPack();
@@ -46,17 +48,29 @@ export default function PlayRoute() {
       return;
     }
     requestedForRef.current = gameId;
-    const game = findGame(contentPack.data, gameId);
-    const level =
+    const requestLevel =
+      level !== undefined && Number.isFinite(Number(level)) ? Math.trunc(Number(level)) : 0;
+    const allLevels = levelsForGame(contentPack.data, gameId);
+    const requested = allLevels.find((entry) => entry.order === requestLevel);
+    const fallback =
       recommendLevel(contentPack.data, progress, gameId)?.level ??
       firstLevel(contentPack.data, gameId);
-    if (!game || !level) {
+    const target =
+      requested && levelIsUnlocked(contentPack.data, progress, requested) ? requested : fallback;
+    if (!target) {
       return;
     }
-    const questions = questionsForLevel(contentPack.data, level);
-    const rewards = resolveRewards(level, contentPack.data);
-    startSession({ game, level, questions, rewards });
-  }, [gameId, contentPack.data, premiumLocked, progress, session, startSession]);
+    const game = findGame(contentPack.data, gameId);
+    if (!game) {
+      return;
+    }
+    const questions = shuffleEntries(questionsForLevel(contentPack.data, target), Date.now());
+    const rewards = resolveRewards(target, contentPack.data);
+    startSession({ game, level: target, questions, rewards });
+  }, [gameId, level, contentPack.data, premiumLocked, progress, session, startSession]);
+
+  const levels = data ? levelsForGame(data, gameId) : [];
+  const currentLevel = session?.gameId === gameId && session ? session.levelOrder : undefined;
 
   if (contentPack.isPending) {
     return (
@@ -132,6 +146,8 @@ export default function PlayRoute() {
         done();
       }}
       onBack={goBack}
+      levelNumber={currentLevel}
+      totalLevels={levels.length}
     />
   );
 }

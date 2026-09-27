@@ -8,9 +8,9 @@ describe('BundledContentProvider', () => {
   it('reads the bundled pack synchronously (offline, no fetch)', () => {
     const pack = provider.getContentPack();
     expect(pack.meta.schemaVersion).toBe(1);
-    expect(pack.meta.version).toBe('0.3.0');
+    expect(pack.meta.version).toBe('0.4.0');
     expect(pack.meta.locale).toBe('en');
-    expect(pack.meta.packName).toBe('wondersprout-seed-v3');
+    expect(pack.meta.packName).toBe('wondersprout-seed-v4');
     expect(Array.isArray(pack.skills)).toBe(true);
     expect(pack.skills.length).toBeGreaterThan(0);
     expect(Array.isArray(pack.games)).toBe(true);
@@ -54,7 +54,24 @@ describe('BundledContentProvider', () => {
     expect(keys.sort()).toEqual(['first-play', 'first-reward', 'star-perfect', 'explorer'].sort());
   });
 
+  it('carries every game with five numbered levels and hints', () => {
+    const pack = provider.getContentPack();
+    const levelsByGame = new Map<string, number>();
+    for (const level of pack.levels) {
+      levelsByGame.set(level.gameId, (levelsByGame.get(level.gameId) ?? 0) + 1);
+    }
+    expect(levelsByGame.size).toBe(pack.games.length);
+    for (const game of pack.games) {
+      expect(levelsByGame.get(game.id)).toBe(5);
+    }
+    const withHint = pack.questions.filter((question) => question.hint !== undefined);
+    expect(withHint.length).toBeGreaterThan(0);
+    for (const question of withHint) {
+      expect(question.hint!.trim().length).toBeGreaterThan(0);
+    }
+  });
+
   it('reports the snapshot version', () => {
-    expect(provider.version).toBe('0.3.0');
+    expect(provider.version).toBe('0.4.0');
   });
 });

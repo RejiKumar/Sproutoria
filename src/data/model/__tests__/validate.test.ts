@@ -390,4 +390,42 @@ describe('validateContentPack', () => {
       expect(result.errors.some((e) => e.path === 'questions.question-1.visual')).toBe(true);
     }
   });
+
+  it('accepts a question with a hint', () => {
+    const pack = basePack();
+    pack.games = [{ id: 'game-1', kind: 'monster-count', name: 'Counting', skillIds: [] }];
+    pack.questions = [
+      {
+        id: 'question-1',
+        gameId: 'game-1',
+        order: 1,
+        kind: 'pick-one',
+        prompt: 'Which?',
+        options: ['a', 'b'],
+        hint: 'Say the pattern out loud.',
+      },
+    ];
+    expect(validateContentPack(pack)).toEqual({ ok: true, errors: [] });
+  });
+
+  it('rejects a question with an empty hint', () => {
+    const pack = basePack();
+    pack.games = [{ id: 'game-1', kind: 'monster-count', name: 'Counting', skillIds: [] }];
+    pack.questions = [
+      {
+        id: 'question-1',
+        gameId: 'game-1',
+        order: 1,
+        kind: 'pick-one',
+        prompt: 'Which?',
+        options: ['a', 'b'],
+        hint: '   ',
+      },
+    ];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'questions.question-1.hint')).toBe(true);
+    }
+  });
 });

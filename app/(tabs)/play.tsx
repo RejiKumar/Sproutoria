@@ -9,7 +9,7 @@ import { useContentPack } from '@/data';
 import { Screen } from '@/design-system/Screen';
 import { Text } from '@/design-system/Text';
 import { GlowCard } from '@/game-ui/GlowCard';
-import { LevelDots } from '@/game-ui/LevelDots';
+import { LevelStrip } from '@/game-ui/LevelStrip';
 import { SkillPill } from '@/game-ui/SkillPill';
 import { gameGlyph, skillColor, skillOf } from '@/game-ui/meta';
 import { totalLevelCount, unlockedLevelCount } from '@/progression';
@@ -96,7 +96,14 @@ export default function PlayTab() {
                 <Text variant="caption" color="textMuted">
                   Levels {unlocked} of {total}
                 </Text>
-                <LevelDots unlocked={unlocked} total={total} size={9} />
+                <LevelStrip
+                  total={total}
+                  unlocked={unlocked}
+                  current={recommendation?.level.order}
+                  tone={tone}
+                  testID={`level-strip-${game.id}`}
+                  onSelect={(order) => router.push(`/play/${game.id}?level=${order}`)}
+                />
               </View>
               {recommendation ? (
                 <View style={styles.recommendRow}>
