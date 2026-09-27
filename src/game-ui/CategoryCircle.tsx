@@ -2,6 +2,7 @@ import { StyleSheet, Text as RNText, View } from 'react-native';
 
 import { PressedScale } from '@/design-system/PressedScale';
 import { Text } from '@/design-system/Text';
+import { colors } from '@/theme/colors';
 import { glowStyle, hexToRgba } from '@/theme/glow';
 import { palette } from '@/theme/palette';
 import { radii } from '@/theme/radii';
@@ -84,7 +85,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   circle: {
-    backgroundColor: palette.surfaceMuted,
+    backgroundColor: colors.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
   },

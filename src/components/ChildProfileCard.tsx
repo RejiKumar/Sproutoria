@@ -8,7 +8,7 @@ import { Text } from '@/design-system/Text';
 import type { ContentPack } from '@/data/model/content';
 import { GlowCard } from '@/game-ui/GlowCard';
 import { accentColor } from '@/theme/accent';
-import { palette } from '@/theme/palette';
+import { colors } from '@/theme/colors';
 import { radii } from '@/theme/radii';
 import { spacing } from '@/theme/spacing';
 
@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   avatarRing: {
     borderWidth: 3,
-    borderColor: palette.surfaceMuted,
+    borderColor: colors.border,
     borderRadius: radii.pill,
     padding: 2,
   },

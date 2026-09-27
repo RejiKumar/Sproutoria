@@ -24,7 +24,6 @@ import { buildCelebrationPlan } from '@/motion/celebrate';
 import { useReduceMotion } from '@/motion/reduce-motion';
 import { colors } from '@/theme/colors';
 import { glowStyle, hexToRgba } from '@/theme/glow';
-import { palette } from '@/theme/palette';
 import { radii } from '@/theme/radii';
 import { spacing } from '@/theme/spacing';
 
@@ -173,7 +172,7 @@ export function GameScreen({
                     glowStyle({ color: colors.accentSun, radius: 12, opacity: 0.3 }),
                   ]}
                 >
-                  <Text variant="heading" color="accentSun">
+                  <Text variant="heading" color="text">
                     {session.score}
                   </Text>
                   <Text variant="caption" color="textMuted">
@@ -186,7 +185,7 @@ export function GameScreen({
                     glowStyle({ color: colors.accentLeaf, radius: 12, opacity: 0.3 }),
                   ]}
                 >
-                  <Text variant="heading" color="accentLeaf">
+                  <Text variant="heading" color="text">
                     {Math.round(session.accuracy * 100)}%
                   </Text>
                   <Text variant="caption" color="textMuted">
@@ -394,7 +393,7 @@ function HintChip({ hint }: { hint: string }) {
         hitSlop={6}
         style={[styles.hintChip, open && styles.hintChipOpen]}
       >
-        <Text variant="label" color={open ? 'accentSun' : 'textMuted'}>
+        <Text variant="label" color={open ? 'text' : 'textMuted'}>
           💡 Hint
         </Text>
       </Pressable>
@@ -462,7 +461,7 @@ function FeedbackBanner({ correct, questionId }: { correct: boolean; questionId:
             glowStyle({ color, radius: 14, opacity: 0.55 }),
           ]}
         >
-          <Text variant="heading" color={correct ? 'accentLeaf' : 'danger'} testID="feedback-label">
+          <Text variant="heading" color={correct ? 'primary' : 'danger'} testID="feedback-label">
             {label}
           </Text>
         </View>
@@ -479,7 +478,7 @@ function FeedbackBanner({ correct, questionId }: { correct: boolean; questionId:
           glowStyle({ color, radius: 14, opacity: 0.55 }),
         ]}
       >
-        <Text variant="heading" color={correct ? 'accentLeaf' : 'danger'} testID="feedback-label">
+        <Text variant="heading" color={correct ? 'primary' : 'danger'} testID="feedback-label">
           {label}
         </Text>
       </View>
@@ -677,7 +676,7 @@ function SequenceOptions({
               </Text>
               {selected ? (
                 <View style={styles.positionBadge}>
-                  <Text variant="caption" color="accentSun" testID="sequence-position">
+                  <Text variant="caption" color="text" testID="sequence-position">
                     {position + 1}
                   </Text>
                 </View>
@@ -707,7 +706,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   sceneVisual: {
-    backgroundColor: hexToRgba(palette.nightMid, 0.6),
+    backgroundColor: colors.surfaceMuted,
     borderWidth: 2,
     borderColor: colors.border,
     borderRadius: radii.lg,

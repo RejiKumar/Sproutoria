@@ -100,7 +100,7 @@ export default function HomeTab() {
             trackColor={colors.surfaceMuted}
             testID="home-level-ring"
           >
-            <Text variant="caption" color="accentSun">
+            <Text variant="caption" color="text">
               {unlockedLevels}
             </Text>
           </ProgressRing>
@@ -166,7 +166,7 @@ export default function HomeTab() {
             <Text variant="caption" color="textMuted">
               {unlockedLevels} of {totalLevels} levels unlocked — tap to play a game.
             </Text>
-            <Text variant="label" color="accentSun">
+            <Text variant="label" color="primary">
               Start playing →
             </Text>
           </GlowCard>
@@ -198,7 +198,7 @@ export default function HomeTab() {
                     </Text>
                     <LevelDots unlocked={unlocked} total={total} size={8} />
                   </View>
-                  <Text variant="label" color="accentSun">
+                  <Text variant="label" color="primary">
                     Play
                   </Text>
                 </View>

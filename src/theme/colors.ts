@@ -1,23 +1,23 @@
 import { palette } from '@/theme/palette';
 
 export const colors = {
-  background: palette.night,
-  backgroundAlt: palette.atmosphere,
-  surface: palette.surface,
-  surfaceMuted: palette.surfaceMuted,
+  background: palette.day,
+  backgroundAlt: palette.dayAlt,
+  surface: palette.paper,
+  surfaceMuted: palette.paperMuted,
   primary: palette.brandGreen,
   accentSky: palette.sky,
   accentSun: palette.sun,
   accentBerry: palette.berry,
   accentGrape: palette.grape,
   accentLeaf: palette.leaf,
-  text: palette.text,
-  textMuted: palette.textMuted,
+  text: palette.ink,
+  textMuted: palette.inkMuted,
   textInverse: palette.night,
   textOnBrand: palette.night,
-  border: palette.border,
-  danger: palette.danger,
-  onDanger: palette.night,
+  border: palette.hazy,
+  danger: palette.dangerDeep,
+  onDanger: palette.white,
 } as const;
 
 export type SemanticColor = keyof typeof colors;

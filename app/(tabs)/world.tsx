@@ -149,7 +149,7 @@ export default function WorldTab() {
                             </Text>
                             <Text
                               variant="caption"
-                              color={current ? 'accentSun' : 'textMuted'}
+                              color={current ? 'text' : 'textMuted'}
                               accessibilityLabel={current ? 'Play now' : undefined}
                             >
                               {current ? 'Play!' : played ? 'Done' : ''}

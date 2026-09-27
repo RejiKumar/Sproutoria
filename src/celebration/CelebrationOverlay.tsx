@@ -44,7 +44,7 @@ export function CelebrationOverlay({ plan, onDismiss }: CelebrationOverlayProps)
             {plan.starCount > 0 ? `${'★'.repeat(plan.starCount)} of 3 stars` : 'No stars this time'}
           </Text>
           <View style={styles.stack}>
-            <Text variant="body" color="accentSun" style={styles.center}>
+            <Text variant="body" color="text" style={styles.center}>
               Score: {plan.score}
             </Text>
             <Text variant="caption" color="textMuted" style={styles.center}>
@@ -52,12 +52,7 @@ export function CelebrationOverlay({ plan, onDismiss }: CelebrationOverlayProps)
             </Text>
           </View>
           {plan.rewardedNames.length > 0 ? (
-            <Text
-              variant="heading"
-              color="accentSun"
-              style={styles.center}
-              testID="celebration-rewards"
-            >
+            <Text variant="heading" color="text" style={styles.center} testID="celebration-rewards">
               You earned: {plan.rewardedNames.join(', ')}
             </Text>
           ) : null}
@@ -74,7 +69,7 @@ export function CelebrationOverlay({ plan, onDismiss }: CelebrationOverlayProps)
 const styles = StyleSheet.create({
   backdrop: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: hexToRgba(palette.nightDeep, 0.98),
+    backgroundColor: hexToRgba(colors.background, 0.97),
   },
   content: {
     flex: 1,
@@ -85,7 +80,7 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 420,
-    backgroundColor: hexToRgba(palette.nightMid, 0.92),
+    backgroundColor: colors.surface,
     borderWidth: 2,
     borderColor: hexToRgba(palette.gold, 0.6),
     borderRadius: radii.xl,

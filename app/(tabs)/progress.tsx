@@ -67,7 +67,7 @@ export default function ProgressTab() {
               trackColor={colors.surfaceMuted}
               testID="progress-stars-ring"
             >
-              <Text variant="title" color="accentSun">
+              <Text variant="title" color="text">
                 {progress.totalStars}
               </Text>
             </ProgressRing>

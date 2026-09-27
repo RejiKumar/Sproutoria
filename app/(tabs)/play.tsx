@@ -113,7 +113,7 @@ export default function PlayTab() {
               </View>
               {recommendation ? (
                 <View style={styles.recommendRow}>
-                  <Text variant="caption" color="accentSun" testID="recommendation-note">
+                  <Text variant="caption" color="text" testID="recommendation-note">
                     {explainRecommendation(recommendation)}
                   </Text>
                 </View>
@@ -126,7 +126,7 @@ export default function PlayTab() {
                 </View>
               ) : null}
               <View style={styles.cta}>
-                <Text variant="label" color="accentSun">
+                <Text variant="label" color="primary">
                   Play game →
                 </Text>
               </View>

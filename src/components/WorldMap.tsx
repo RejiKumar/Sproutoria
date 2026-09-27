@@ -6,7 +6,6 @@ import { Pop } from '@/motion/primitives';
 import { accentColor } from '@/theme/accent';
 import { colors } from '@/theme/colors';
 import { glowStyle, hexToRgba } from '@/theme/glow';
-import { palette } from '@/theme/palette';
 import { radii } from '@/theme/radii';
 import { spacing } from '@/theme/spacing';
 import type { WorldState, WorldTile } from '@/world';
@@ -138,7 +137,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.xl,
     borderWidth: 2,
     borderColor: hexToRgba(colors.accentGrape, 0.35),
-    backgroundColor: hexToRgba(palette.atmosphere, 0.6),
+    backgroundColor: colors.surface,
     padding: spacing.lg,
     gap: spacing.md,
   },
@@ -149,7 +148,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: hexToRgba(palette.nightDeep, 0.55),
+    backgroundColor: colors.surfaceMuted,
     padding: spacing.md,
     gap: spacing.sm,
   },
@@ -187,7 +186,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   glyph: {
-    color: palette.white,
+    color: colors.text,
     fontWeight: '700',
     fontSize: 16,
   },
