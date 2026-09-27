@@ -48,7 +48,7 @@ export function LevelStrip({
               isCurrent
                 ? [
                     styles.chipCurrent,
-                    glowStyle({ color: tone, radius: 10, opacity: 0.5 }),
+                    glowStyle({ color: tone, radius: 10, opacity: 0.22 }),
                     { borderColor: tone },
                   ]
                 : playable

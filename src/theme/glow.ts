@@ -18,6 +18,15 @@ export function hexToRgba(hex: string, alpha: number): string {
 }
 
 /**
+ * Every raised surface is kept deliberately flat: this multiplier trims the
+ * opacity, blur, and Android elevation that `glowStyle` applies so cards, nodes,
+ * and controls read as tinted edges instead of heavy drop shadows.
+ */
+const SHADOW_OPACITY_SCALE = 0.4;
+const SHADOW_RADIUS_SCALE = 0.55;
+const MAX_ELEVATION = 2;
+
+/**
  * Colorful outer glow for rounded game cards and nodes. Combines the native
  * shadow props (Android fallback) with `boxShadow` (New Architecture) for a
  * tinted halo on both platforms.
@@ -28,18 +37,20 @@ export function glowStyle({
   opacity = 0.5,
   elevation = 6,
 }: GlowStyle): ViewStyle {
+  const shadowOpacity = opacity * SHADOW_OPACITY_SCALE;
+  const shadowRadius = radius * SHADOW_RADIUS_SCALE;
   return {
     shadowColor: color,
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: opacity,
-    shadowRadius: radius,
-    elevation,
+    shadowOpacity,
+    shadowRadius,
+    elevation: Math.min(elevation, MAX_ELEVATION),
     boxShadow: [
       {
-        color: hexToRgba(color, opacity),
+        color: hexToRgba(color, shadowOpacity),
         offsetX: 0,
         offsetY: 0,
-        blurRadius: radius,
+        blurRadius: shadowRadius,
       },
     ],
   };

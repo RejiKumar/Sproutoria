@@ -1,6 +1,11 @@
 import { PropsWithChildren } from 'react';
 import { Pressable, PressableProps, StyleProp, StyleSheet, ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { motion } from '@/theme/motion';
 import { radii } from '@/theme/radii';
@@ -11,6 +16,11 @@ export interface PressedScaleProps extends PressableProps {
   style?: StyleProp<ViewStyle>;
 }
 
+/**
+ * Game-control press feedback: the control dips quickly, then springs back past
+ * its resting size before settling. No opacity fade, so taps read as a physical
+ * push rather than a dissolve.
+ */
 export function PressedScale({
   children,
   style,
@@ -32,7 +42,13 @@ export function PressedScale({
         onPressIn?.(event);
       }}
       onPressOut={(event) => {
-        pressed.value = withTiming(0, { duration: motion.press.duration });
+        pressed.value = withSpring(0, {
+          damping: motion.press.popDamping,
+          stiffness: motion.press.popStiffness,
+          mass: motion.press.popMass,
+          velocity: motion.press.popVelocity,
+          overshootClamping: false,
+        });
         onPressOut?.(event);
       }}
       style={[styles.base, style, animatedStyle]}

@@ -1,21 +1,25 @@
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
 import { recommendLevel } from '@/adaptive';
+import { characterForAvatar } from '@/character';
 import { selectedWorldFor } from '@/child';
 import { useContentPack } from '@/data';
 import { ErrorState, LoadingState } from '@/components/state-views';
 import { WorldMap } from '@/components/WorldMap';
 import { Text } from '@/design-system/Text';
 import { Screen } from '@/design-system/Screen';
-import { gameGlyph, skillAreaEmoji, skillAreaLabel, skillColor, skillOf } from '@/game-ui/meta';
+import { GameTopBar, RoundControl } from '@/game-ui/GameTopBar';
+import { ResourceBar } from '@/game-ui/ResourceBar';
+import { AdventurePath, type AdventureNode } from '@/game-ui/AdventurePath';
+import { gameGlyph, skillColor } from '@/game-ui/meta';
 import { useActiveChild } from '@/parents';
-import { hasPlayedGame } from '@/progression';
+import { hasPlayedGame, levelIsUnlocked, totalLevelCount, unlockedLevelCount } from '@/progression';
 import { selectChildProgress, useProgressionStore } from '@/state/progressionStore';
 import { selectPreferences, usePreferencesStore } from '@/state/preferencesStore';
-import { colors } from '@/theme/colors';
 import { glowStyle, hexToRgba } from '@/theme/glow';
+import { palette } from '@/theme/palette';
 import { radii } from '@/theme/radii';
 import { spacing } from '@/theme/spacing';
 import { buildWorldState } from '@/world';
@@ -23,7 +27,7 @@ import { buildWorldState } from '@/world';
 export default function WorldTab() {
   const router = useRouter();
   const contentPack = useContentPack();
-  const { activeChildId } = useActiveChild();
+  const { activeChildId, profile } = useActiveChild();
   const preferences = usePreferencesStore(
     useShallow((state) => selectPreferences(state, activeChildId)),
   );
@@ -49,8 +53,6 @@ export default function WorldTab() {
 
   const pack = contentPack.data;
   const world = pack ? selectedWorldFor(pack, preferences) : null;
-  const skillCount = pack?.skills.length ?? 0;
-  const gameCount = pack?.games.length ?? 0;
 
   if (!world) {
     return (
@@ -67,103 +69,89 @@ export default function WorldTab() {
 
   const worldState = buildWorldState(pack!, world.id, progress.collectedRewardIds);
   const games = pack?.games ?? [];
-  const currentGameId = games.find((game) => {
+  const mascot = pack && profile ? characterForAvatar(profile.avatarId, pack.characters) : null;
+  const completed = games.filter((game) => hasPlayedGame(progress, game.id));
+  const currentGame =
+    games.find((game) => {
+      const recommendation = recommendLevel(pack!, progress, game.id);
+      return recommendation?.reason === 'next' || recommendation?.reason === 'first';
+    }) ??
+    games[0] ??
+    null;
+
+  const nodes: AdventureNode[] = games.map((game) => {
     const recommendation = recommendLevel(pack!, progress, game.id);
-    return recommendation?.reason === 'first' || recommendation?.reason === 'next';
-  })?.id;
+    const level = recommendation?.level;
+    const played = hasPlayedGame(progress, game.id);
+    const unlocked = level ? levelIsUnlocked(pack!, progress, level) : false;
+    const isCurrent = game.id === currentGame?.id;
+    const state: AdventureNode['state'] = isCurrent
+      ? 'current'
+      : played
+        ? 'done'
+        : unlocked
+          ? 'open'
+          : 'locked';
+    const levelNumber = level?.order ?? 1;
+    return {
+      id: game.id,
+      label: game.name,
+      glyph: gameGlyph(game.kind),
+      caption: isCurrent
+        ? 'Play now'
+        : played
+          ? `${progress.games[game.id]?.levels[level?.id ?? '']?.bestStars ?? 0}/3 stars`
+          : unlocked
+            ? `Level ${levelNumber}`
+            : 'Locked',
+      state,
+      tone: skillColor(game.skillIds),
+    };
+  });
 
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text variant="heading">World</Text>
-        <Text variant="caption" color="textMuted">
-          {skillCount} skills · {gameCount} games ready to explore.
-        </Text>
-
-        {games.length > 0 ? (
-          <View style={styles.path}>
-            <Text variant="label" color="textMuted">
-              Adventure path
+        <GameTopBar progress={completionFraction(pack!, progress)} onBack={() => router.back()} />
+        <View style={styles.header}>
+          <View style={styles.headings}>
+            <Text variant="title" style={styles.worldName} testID="world-name">
+              {world.name}
             </Text>
-            <View style={styles.areas}>
-              {(pack?.skills ?? []).map((skill) => {
-                const skillGames = games.filter((game) => skillOf(game.skillIds) === skill.key);
-                if (skillGames.length === 0) {
-                  return null;
-                }
-                return (
-                  <View key={skill.id} style={styles.area}>
-                    <View style={styles.areaHeader}>
-                      <View
-                        style={[
-                          styles.areaBadge,
-                          { borderColor: skillColor(skillGames[0].skillIds) },
-                        ]}
-                      >
-                        <Text variant="label">{skillAreaEmoji(skillGames[0].skillIds)}</Text>
-                      </View>
-                      <Text variant="label">{skillAreaLabel(skillGames[0].skillIds)}</Text>
-                    </View>
-                    <View style={styles.nodes}>
-                      {skillGames.map((game, index) => {
-                        const tone = skillColor(game.skillIds);
-                        const played = hasPlayedGame(progress, game.id);
-                        const current = game.id === currentGameId;
-                        const isLast = index === skillGames.length - 1;
-                        return (
-                          <View key={game.id} style={styles.nodeSlot}>
-                            <View style={styles.nodeLineWrap}>
-                              {!isLast ? <View style={styles.nodeLine} /> : null}
-                              <Pressable
-                                accessibilityRole="button"
-                                accessibilityLabel={`Play ${game.name}`}
-                                onPress={() => router.push(`/play/${game.id}`)}
-                              >
-                                <View
-                                  style={[
-                                    styles.node,
-                                    { borderColor: tone },
-                                    played
-                                      ? [{ backgroundColor: hexToRgba(tone, 0.35) }]
-                                      : [{ backgroundColor: colors.surfaceMuted }],
-                                    current
-                                      ? glowStyle({ color: tone, radius: 18, opacity: 0.9 })
-                                      : undefined,
-                                  ]}
-                                >
-                                  <Text variant="title" style={styles.nodeGlyph}>
-                                    {gameGlyph(game.kind)}
-                                  </Text>
-                                  {played ? (
-                                    <View style={[styles.check, { borderColor: tone }]}>
-                                      <Text variant="caption" color="textInverse">
-                                        ✓
-                                      </Text>
-                                    </View>
-                                  ) : null}
-                                </View>
-                              </Pressable>
-                            </View>
-                            <Text variant="caption" color="textMuted" numberOfLines={1}>
-                              {game.name}
-                            </Text>
-                            <Text
-                              variant="caption"
-                              color={current ? 'text' : 'textMuted'}
-                              accessibilityLabel={current ? 'Play now' : undefined}
-                            >
-                              {current ? 'Play!' : played ? 'Done' : ''}
-                            </Text>
-                          </View>
-                        );
-                      })}
-                    </View>
-                  </View>
-                );
-              })}
-            </View>
+            <Text variant="caption" style={styles.worldMeta}>
+              {unlockedLevelCount(pack!, progress, currentGame?.id ?? games[0]?.id ?? '')} of{' '}
+              {totalLevelCount(pack!, currentGame?.id ?? games[0]?.id ?? '')} levels ·{' '}
+              {completed.length}/{games.length} games explored
+            </Text>
           </View>
-        ) : null}
+          <RoundControl
+            glyph="☰"
+            label="World options"
+            onPress={() => router.push('/play')}
+            testID="world-menu"
+          />
+        </View>
+
+        <ResourceBar
+          stars={progress.totalStars}
+          xp={progress.totalXp}
+          pending={worldState.totalCount - worldState.placedCount}
+        />
+
+        <View style={styles.mapShell} testID="world-map-shell">
+          <View
+            pointerEvents="none"
+            style={[
+              styles.mapGlow,
+              glowStyle({ color: palette.gameBlue, radius: 28, opacity: 0.35 }),
+            ]}
+          />
+          <AdventurePath
+            nodes={nodes}
+            mascot={mascot && pack ? { character: mascot, pack } : null}
+            onPressNode={(id) => router.push(`/play/${id}`)}
+          />
+        </View>
 
         <WorldMap worldName={world.name} state={worldState} />
       </ScrollView>
@@ -171,65 +159,54 @@ export default function WorldTab() {
   );
 }
 
+function completionFraction(
+  pack: NonNullable<ReturnType<typeof useContentPack>['data']>,
+  progress: Parameters<typeof unlockedLevelCount>[1],
+): number {
+  if (pack.games.length === 0) {
+    return 0;
+  }
+  const total = pack.games.reduce((sum, game) => sum + totalLevelCount(pack, game.id), 0);
+  const unlocked = pack.games.reduce(
+    (sum, game) => sum + unlockedLevelCount(pack, progress, game.id),
+    0,
+  );
+  return total > 0 ? Math.min(1, unlocked / total) : 0;
+}
+
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   centered: { textAlign: 'center' },
-  content: { gap: spacing.lg, paddingBottom: spacing.xxl },
-  path: { width: '100%', gap: spacing.md },
-  areas: { gap: spacing.lg },
-  area: { gap: spacing.sm },
-  areaHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  areaBadge: {
-    width: 34,
-    height: 34,
-    borderRadius: radii.md,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  nodes: {
+  content: { gap: spacing.md, paddingBottom: spacing.xxl },
+  header: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: spacing.md,
   },
-  nodeSlot: {
-    width: 72,
-    alignItems: 'center',
+  headings: {
+    flex: 1,
     gap: spacing.xxs,
   },
-  nodeLineWrap: {
-    alignItems: 'center',
+  worldName: {
+    color: palette.gameSnow,
   },
-  nodeLine: {
+  worldMeta: {
+    color: hexToRgba(palette.gameSnow, 0.66),
+  },
+  mapShell: {
+    borderRadius: radii.xl,
+    borderWidth: 1,
+    borderColor: hexToRgba(palette.gameBlueBright, 0.25),
+    backgroundColor: hexToRgba(palette.gameDeep, 0.45),
+    paddingVertical: spacing.lg,
+    overflow: 'hidden',
+  },
+  mapGlow: {
     position: 'absolute',
-    top: 24,
-    left: 36,
-    width: spacing.md + 8,
-    height: 2,
-    backgroundColor: colors.border,
-    zIndex: 0,
-  },
-  node: {
-    width: 54,
-    height: 54,
+    top: -60,
+    left: '15%',
+    right: '15%',
+    height: 140,
     borderRadius: radii.pill,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  nodeGlyph: {
-    fontSize: 24,
-  },
-  check: {
-    position: 'absolute',
-    right: -4,
-    bottom: -4,
-    width: 20,
-    height: 20,
-    borderRadius: radii.pill,
-    borderWidth: 2,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

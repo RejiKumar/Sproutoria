@@ -3,6 +3,7 @@ import { Image, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react
 
 import { announce, feedbackAnnouncement, rewardAnnouncement } from '@/a11y';
 import { ConfettiBurst } from '@/celebration/ConfettiBurst';
+import { FlowerBurst } from '@/celebration/FlowerBurst';
 import { getHapticsService } from '@/haptics';
 import { CelebrationOverlay } from '@/celebration/CelebrationOverlay';
 import { Button } from '@/design-system/Button';
@@ -16,14 +17,16 @@ import type { PlaySession } from '@/game/types';
 import { resolveQuestionVisual } from '@/content/questionVisualAssets';
 import type { QuestionVisualDefinition } from '@/data/model/content';
 import type { AnswerFeedback } from '@/state/playSessionStore';
+import { AnswerButton } from '@/game-ui/AnswerButton';
+import { GameTopBar } from '@/game-ui/GameTopBar';
 import { GlowCard } from '@/game-ui/GlowCard';
-import { ProgressBar } from '@/game-ui/ProgressBar';
 import { StarRow } from '@/game-ui/StarRow';
 import { Pulse, Reveal, Shake } from '@/motion';
 import { buildCelebrationPlan } from '@/motion/celebrate';
 import { useReduceMotion } from '@/motion/reduce-motion';
 import { colors } from '@/theme/colors';
 import { glowStyle, hexToRgba } from '@/theme/glow';
+import { palette } from '@/theme/palette';
 import { radii } from '@/theme/radii';
 import { spacing } from '@/theme/spacing';
 
@@ -76,10 +79,15 @@ export function GameScreen({
   const [visit, setVisit] = useState(0);
   const [celebratedSessionId, setCelebratedSessionId] = useState<string | null>(null);
   const [releasedFeedbackId, setReleasedFeedbackId] = useState<string | null>(null);
+  const [hintState, setHintState] = useState<{ id: string | null; open: boolean }>({
+    id: null,
+    open: false,
+  });
   const autoAdvanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reduceMotion = useReduceMotion();
 
   const question = session ? getActiveQuestion(session) : null;
+  const questionId = question?.id ?? null;
   const feedbackQuestionId = feedback?.questionId ?? null;
   const isGradedResult = Boolean(
     session && question && feedbackQuestionId && feedbackQuestionId !== question.id,
@@ -87,6 +95,13 @@ export function GameScreen({
   const isHeldResult = Boolean(
     isGradedResult && feedbackQuestionId && releasedFeedbackId !== feedbackQuestionId,
   );
+  /** Hint state is keyed by question id so a new question starts collapsed. */
+  const hintOpen = hintState.open && hintState.id === questionId;
+  const toggleHint = () =>
+    setHintState((current) => ({
+      id: questionId,
+      open: !(current.id === questionId && current.open),
+    }));
 
   useEffect(() => {
     return () => {
@@ -156,7 +171,7 @@ export function GameScreen({
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          <BackRow onBack={onBack} />
+          <GameTopBar progress={0} onBack={onBack} progressTestID="completion-progress" />
           {session ? (
             <Card id={session.gameId}>
               <View style={styles.completionHeader}>
@@ -169,7 +184,7 @@ export function GameScreen({
                 <View
                   style={[
                     styles.metric,
-                    glowStyle({ color: colors.accentSun, radius: 12, opacity: 0.3 }),
+                    glowStyle({ color: colors.accentSun, radius: 12, opacity: 0.16 }),
                   ]}
                 >
                   <Text variant="heading" color="text">
@@ -182,7 +197,7 @@ export function GameScreen({
                 <View
                   style={[
                     styles.metric,
-                    glowStyle({ color: colors.accentLeaf, radius: 12, opacity: 0.3 }),
+                    glowStyle({ color: colors.accentLeaf, radius: 12, opacity: 0.16 }),
                   ]}
                 >
                   <Text variant="heading" color="text">
@@ -246,8 +261,13 @@ export function GameScreen({
             style={styles.scroll}
             contentContainerStyle={styles.scrollContent}
             showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
           >
-            <BackRow onBack={onBack} />
+            <GameTopBar
+              progress={(heldIndex + 1) / session.questions.length}
+              onBack={onBack}
+              progressTestID="question-progress"
+            />
             <Reveal>
               <QuestionScene
                 visual={heldQuestion.visual}
@@ -258,6 +278,13 @@ export function GameScreen({
                 questionCount={session.questions.length}
                 correct={feedback.correct}
                 hint={heldQuestion.hint}
+                hintOpen={hintOpen}
+              />
+              <QuestionOptions
+                kind={heldQuestion.kind}
+                displayedOptions={displayOptions(heldQuestion, visit * 1000 + heldIndex)}
+                onSubmit={() => {}}
+                disabled
               />
               <FeedbackBanner correct={feedback.correct} questionId={feedback.questionId} />
             </Reveal>
@@ -265,6 +292,12 @@ export function GameScreen({
           {showBurst ? (
             <View pointerEvents="none" style={StyleSheet.absoluteFill} testID="correct-burst">
               <ConfettiBurst key={`${session.id}:${feedback.questionId}`} />
+              {feedback.correct ? (
+                <FlowerBurst
+                  key={`flowers:${session.id}:${feedback.questionId}`}
+                  testID="correct-burst-flowers"
+                />
+              ) : null}
             </View>
           ) : null}
         </Screen>
@@ -280,12 +313,12 @@ export function GameScreen({
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <BackRow onBack={onBack} />
-        <ProgressBar
+        <GameTopBar
           progress={session.currentIndex / session.questions.length}
-          color={colors.accentSun}
-          height={12}
-          testID="question-progress"
+          onBack={onBack}
+          hintLabel={hintOpen ? 'Hide hint' : 'Show hint'}
+          hintVisible={hintOpen}
+          onHint={question.hint ? toggleHint : undefined}
         />
         <Reveal retriggerId={question.id}>
           <QuestionScene
@@ -297,6 +330,7 @@ export function GameScreen({
             questionCount={session.questions.length}
             correct={activeFeedback?.correct ?? null}
             hint={question.hint}
+            hintOpen={hintOpen}
           />
         </Reveal>
         <QuestionOptions
@@ -321,25 +355,6 @@ function starCountFor(accuracy: number): number {
   return 1;
 }
 
-function BackRow({ onBack }: { onBack?: () => void }) {
-  if (!onBack) {
-    return null;
-  }
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Back"
-      onPress={onBack}
-      style={styles.back}
-      hitSlop={10}
-    >
-      <Text variant="label" color="textMuted">
-        ‹ Back
-      </Text>
-    </Pressable>
-  );
-}
-
 function QuestionScene({
   visual,
   prompt,
@@ -349,6 +364,7 @@ function QuestionScene({
   questionCount,
   correct,
   hint,
+  hintOpen,
 }: {
   visual?: QuestionVisualDefinition;
   prompt: string;
@@ -358,6 +374,7 @@ function QuestionScene({
   questionCount: number;
   correct: boolean | null;
   hint?: string;
+  hintOpen: boolean;
 }) {
   const tone =
     correct === null
@@ -367,44 +384,25 @@ function QuestionScene({
         : colors.danger;
   return (
     <GlowCard tone={tone}>
+      <Text variant="caption" style={styles.sceneMeta} numberOfLines={1}>
+        {gameName} · Question {questionIndex + 1} of {questionCount}
+      </Text>
       <View style={styles.sceneVisual}>
         <QuestionVisual visual={visual} />
       </View>
       <Text variant="heading" style={styles.scenePrompt}>
         {prompt}
       </Text>
-      {hint ? <HintChip key={questionIndex} hint={hint} /> : null}
-      <Text variant="caption" color="textMuted">
-        {gameName} · Question {questionIndex + 1} of {questionCount}
-      </Text>
-    </GlowCard>
-  );
-}
-
-function HintChip({ hint }: { hint: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <View style={styles.hintArea}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={open ? 'Hide hint' : 'Show hint'}
-        accessibilityState={{ expanded: open }}
-        onPress={() => setOpen((current) => !current)}
-        hitSlop={6}
-        style={[styles.hintChip, open && styles.hintChipOpen]}
-      >
-        <Text variant="label" color={open ? 'text' : 'textMuted'}>
-          💡 Hint
-        </Text>
-      </Pressable>
-      {open ? (
+      {hint && hintOpen ? (
         <Reveal>
           <View style={styles.hintBody} testID="question-hint">
-            <Text variant="body">{hint}</Text>
+            <Text variant="body" style={styles.hintText}>
+              {hint}
+            </Text>
           </View>
         </Reveal>
       ) : null}
-    </View>
+    </GlowCard>
   );
 }
 
@@ -454,16 +452,18 @@ function FeedbackBanner({ correct, questionId }: { correct: boolean; questionId:
   if (correct) {
     return (
       <Pulse active retriggerId={questionId} style={styles.feedbackWrap}>
-        <View
-          style={[
-            styles.feedback,
-            { borderColor: color },
-            glowStyle({ color, radius: 14, opacity: 0.55 }),
-          ]}
-        >
-          <Text variant="heading" color={correct ? 'primary' : 'danger'} testID="feedback-label">
-            {label}
-          </Text>
+        <View style={[styles.feedback, styles.feedbackCorrect, { borderColor: color }]}>
+          <View pointerEvents="none" style={styles.flowerLayer}>
+            <FlowerBurst testID="correct-flowers" />
+          </View>
+          <View style={styles.feedbackCorrectRow}>
+            <Text style={styles.flowerBadge} testID="feedback-flower">
+              🌸
+            </Text>
+            <Text variant="heading" color="text" testID="feedback-label">
+              {label}
+            </Text>
+          </View>
         </View>
       </Pulse>
     );
@@ -471,14 +471,8 @@ function FeedbackBanner({ correct, questionId }: { correct: boolean; questionId:
 
   return (
     <Shake active retriggerId={questionId} style={styles.feedbackWrap}>
-      <View
-        style={[
-          styles.feedback,
-          { borderColor: color },
-          glowStyle({ color, radius: 14, opacity: 0.55 }),
-        ]}
-      >
-        <Text variant="heading" color={correct ? 'primary' : 'danger'} testID="feedback-label">
+      <View style={[styles.feedback, { borderColor: color }]}>
+        <Text variant="heading" color="danger" testID="feedback-label">
           {label}
         </Text>
       </View>
@@ -491,11 +485,13 @@ function QuestionOptions({
   displayedOptions,
   feedback,
   onSubmit,
+  disabled = false,
 }: {
   kind: string;
   displayedOptions: string[];
   feedback?: AnswerFeedback | null;
   onSubmit: (answer: unknown) => void;
+  disabled?: boolean;
 }) {
   const [picked, setPicked] = useState<number[]>([]);
   const [textAnswer, setTextAnswer] = useState('');
@@ -506,6 +502,7 @@ function QuestionOptions({
         <TextInput
           value={textAnswer}
           onChangeText={setTextAnswer}
+          editable={!disabled}
           placeholder="Type your answer"
           placeholderTextColor={colors.textMuted}
           accessibilityLabel="Type your answer"
@@ -514,7 +511,7 @@ function QuestionOptions({
         />
         <Button
           label="Submit"
-          disabled={textAnswer.trim().length === 0}
+          disabled={disabled || textAnswer.trim().length === 0}
           onPress={() => onSubmit(textAnswer.trim())}
         />
       </View>
@@ -527,18 +524,18 @@ function QuestionOptions({
         {feedback ? (
           <FeedbackBanner correct={feedback.correct} questionId={feedback.questionId} />
         ) : null}
-        {displayedOptions.map((option, index) => (
-          <Pressable
-            key={`${option}:${index}`}
-            accessibilityRole="button"
-            onPress={() => onSubmit(option)}
-            style={styles.option}
-          >
-            <Text variant="heading" style={styles.optionText}>
-              {option}
-            </Text>
-          </Pressable>
-        ))}
+        <AnswerGrid options={displayedOptions}>
+          {(option, index) => (
+            <AnswerButton
+              key={`${option}:${index}`}
+              label={option}
+              index={index}
+              disabled={disabled}
+              onPress={() => onSubmit(option)}
+              testID={`game-option-${index}`}
+            />
+          )}
+        </AnswerGrid>
       </View>
     );
   }
@@ -549,6 +546,7 @@ function QuestionOptions({
         displayedOptions={displayedOptions}
         feedback={feedback}
         onSubmit={onSubmit}
+        disabled={disabled}
       />
     );
   }
@@ -568,27 +566,49 @@ function QuestionOptions({
       {feedback ? (
         <FeedbackBanner correct={feedback.correct} questionId={feedback.questionId} />
       ) : null}
-      {displayedOptions.map((option, index) => {
-        const selected = picked.includes(index);
-        return (
-          <Pressable
-            key={`${option}:${index}`}
-            accessibilityRole="button"
-            accessibilityState={{ selected }}
-            onPress={() => toggle(index)}
-            style={[styles.option, selected && styles.optionSelected]}
-          >
-            <Text variant="heading" style={styles.optionText}>
-              {option}
-            </Text>
-          </Pressable>
-        );
-      })}
+      <AnswerGrid options={displayedOptions}>
+        {(option, index) => {
+          const selected = picked.includes(index);
+          return (
+            <AnswerButton
+              key={`${option}:${index}`}
+              label={option}
+              index={index}
+              selected={selected}
+              trailing={selected ? '✓' : null}
+              disabled={disabled}
+              accessibilityState={{ selected }}
+              onPress={() => toggle(index)}
+              testID={`game-option-${index}`}
+            />
+          );
+        }}
+      </AnswerGrid>
       <Button
         label="Submit"
-        disabled={picked.length === 0}
+        disabled={disabled || picked.length === 0}
         onPress={() => onSubmit(pickedValues)}
       />
+    </View>
+  );
+}
+
+/** Two-column answer tiles for short option sets, single column for long ones. */
+function AnswerGrid({
+  options,
+  children,
+}: {
+  options: string[];
+  children: (option: string, index: number) => React.ReactNode;
+}) {
+  const columns = options.length <= 4 ? 2 : 1;
+  return (
+    <View style={columns === 2 ? styles.grid : styles.stack} testID="answer-grid">
+      {options.map((option, index) => (
+        <View key={`${option}:${index}`} style={columns === 2 ? styles.gridCell : undefined}>
+          {children(option, index)}
+        </View>
+      ))}
     </View>
   );
 }
@@ -597,10 +617,12 @@ function SequenceOptions({
   displayedOptions,
   feedback,
   onSubmit,
+  disabled = false,
 }: {
   displayedOptions: string[];
   feedback?: AnswerFeedback | null;
   onSubmit: (answer: unknown) => void;
+  disabled?: boolean;
 }) {
   const [built, setBuilt] = useState<number[]>([]);
   const toggle = (index: number) => {
@@ -659,33 +681,27 @@ function SequenceOptions({
           </Pressable>
         ) : null}
       </View>
-      {displayedOptions.map((option, index) => {
-        const position = built.indexOf(index);
-        const selected = position >= 0;
-        return (
-          <Pressable
-            key={`${option}:${index}`}
-            accessibilityRole="button"
-            accessibilityState={{ selected }}
-            onPress={() => toggle(index)}
-            style={[styles.option, selected && styles.optionSelected]}
-          >
-            <View style={styles.optionRow}>
-              <Text variant="heading" style={styles.optionText}>
-                {option}
-              </Text>
-              {selected ? (
-                <View style={styles.positionBadge}>
-                  <Text variant="caption" color="text" testID="sequence-position">
-                    {position + 1}
-                  </Text>
-                </View>
-              ) : null}
-            </View>
-          </Pressable>
-        );
-      })}
-      <Button label="Submit" disabled={built.length === 0} onPress={submit} />
+      <AnswerGrid options={displayedOptions}>
+        {(option, index) => {
+          const position = built.indexOf(index);
+          const selected = position >= 0;
+          return (
+            <AnswerButton
+              key={`${option}:${index}`}
+              label={option}
+              index={index}
+              selected={selected}
+              trailing={selected ? String(position + 1) : null}
+              trailingTestID={selected ? 'sequence-position' : undefined}
+              disabled={disabled}
+              accessibilityState={{ selected }}
+              onPress={() => toggle(index)}
+              testID={`game-option-${index}`}
+            />
+          );
+        }}
+      </AnswerGrid>
+      <Button label="Submit" disabled={disabled || built.length === 0} onPress={submit} />
     </View>
   );
 }
@@ -701,56 +717,52 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     marginTop: spacing.lg,
   },
-  back: {
-    alignSelf: 'flex-start',
-    paddingVertical: spacing.xs,
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  gridCell: {
+    width: '48%',
+    flexGrow: 1,
+  },
+  sceneMeta: {
+    color: hexToRgba(palette.gameSnow, 0.6),
+    textAlign: 'center',
+    marginBottom: spacing.xs,
   },
   sceneVisual: {
-    backgroundColor: colors.surfaceMuted,
-    borderWidth: 2,
-    borderColor: colors.border,
-    borderRadius: radii.lg,
+    backgroundColor: hexToRgba(palette.gameAbyss, 0.55),
+    borderWidth: 1.5,
+    borderColor: hexToRgba(palette.gameBlueBright, 0.35),
+    borderRadius: radii.xl,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: spacing.sm,
-    marginBottom: spacing.xs,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    ...glowStyle({ color: palette.gameBlue, radius: 18, opacity: 0.28 }),
   },
   scenePrompt: {
     textAlign: 'center',
+    color: palette.gameSnow,
   },
   visual: {
     width: '100%',
-    height: 176,
+    height: 196,
   },
   emojiDisc: {
-    width: 132,
-    height: 132,
-    borderRadius: radii.pill,
+    width: 148,
+    height: 148,
+    borderRadius: 74,
     borderWidth: 2,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderColor: hexToRgba(palette.gameSnow, 0.25),
+    backgroundColor: hexToRgba(palette.gameNavyLight, 0.7),
     alignItems: 'center',
     justifyContent: 'center',
   },
   visualEmoji: {
-    fontSize: 64,
+    fontSize: 72,
     textAlign: 'center',
-  },
-  option: {
-    backgroundColor: colors.surface,
-    borderWidth: 2,
-    borderColor: colors.border,
-    borderRadius: radii.lg,
-    paddingVertical: spacing.lg,
-    paddingHorizontal: spacing.lg,
-    alignItems: 'center',
-  },
-  optionText: {
-    color: colors.text,
-  },
-  optionSelected: {
-    borderColor: colors.accentSun,
-    backgroundColor: hexToRgba(colors.accentSun, 0.18),
   },
   input: {
     backgroundColor: colors.surface,
@@ -771,6 +783,27 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.lg,
     alignItems: 'center',
+  },
+  feedbackCorrect: {
+    backgroundColor: hexToRgba(palette.leaf, 0.16),
+  },
+  flowerLayer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  flowerFeedbackLabel: {
+    textAlign: 'center',
+  },
+  feedbackCorrectRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  flowerBadge: {
+    fontSize: 20,
   },
   spacer: {
     marginTop: spacing.lg,
@@ -802,37 +835,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.xs,
   },
-  positionBadge: {
-    width: 24,
-    height: 24,
-    borderRadius: radii.pill,
-    backgroundColor: colors.surfaceMuted,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  hintArea: {
-    gap: spacing.xs,
-    alignItems: 'flex-start',
-    marginVertical: spacing.xs,
-  },
-  hintChip: {
-    borderWidth: 2,
-    borderColor: colors.border,
-    borderRadius: radii.pill,
-    paddingVertical: spacing.xxs,
-    paddingHorizontal: spacing.md,
-    backgroundColor: colors.surface,
-  },
-  hintChipOpen: {
-    borderColor: colors.accentSun,
-  },
   hintBody: {
-    backgroundColor: colors.surface,
+    backgroundColor: hexToRgba(palette.gameNavyLight, 0.75),
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: hexToRgba(palette.gameBlueBright, 0.4),
     borderRadius: radii.lg,
-    padding: spacing.sm,
+    padding: spacing.md,
     alignSelf: 'stretch',
+  },
+  hintText: {
+    color: palette.gameSnow,
+    textAlign: 'center',
   },
   completionHeader: {
     alignItems: 'center',

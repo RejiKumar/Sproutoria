@@ -6,22 +6,31 @@ import { characterForAvatar, CharacterSprite } from '@/character';
 import { ChildProfileCard } from '@/components/ChildProfileCard';
 import { EmptyState, ErrorState, LoadingState } from '@/components/state-views';
 import { useContentPack } from '@/data';
+import type { ContentPack, GameDefinition, GameKind } from '@/data/model/content';
 import { Screen } from '@/design-system/Screen';
 import { Text } from '@/design-system/Text';
+import { recommendLevel } from '@/adaptive';
+import { levelsForGame } from '@/game';
 import { CategoryCircle } from '@/game-ui/CategoryCircle';
-import { GlowCard } from '@/game-ui/GlowCard';
-import { LevelDots } from '@/game-ui/LevelDots';
-import { ProgressRing } from '@/game-ui/ProgressRing';
-import { gameGlyph, skillColor } from '@/game-ui/meta';
+import { CourseTile } from '@/game-ui/CourseTile';
+import { FeaturedCourseCard } from '@/game-ui/FeaturedCourseCard';
+import { courseArtFor } from '@/game-ui/courseArt';
 import { Float } from '@/motion';
 import { selectedWorldFor } from '@/child';
-import { totalLevelCount, unlockedLevelCount } from '@/progression';
+import { hasPlayedGame, totalLevelCount, unlockedLevelCount } from '@/progression';
 import { selectPreferences, usePreferencesStore } from '@/state/preferencesStore';
 import { selectChildProgress, useProgressionStore } from '@/state/progressionStore';
-import { colors } from '@/theme/colors';
-import { radii } from '@/theme/radii';
+import { palette } from '@/theme/palette';
 import { spacing } from '@/theme/spacing';
-import { useChildProfiles, useActiveChild } from '@/parents';
+import { useActiveChild, useChildProfiles } from '@/parents';
+
+function gameOfKind(pack: ContentPack, kind: GameKind): GameDefinition | undefined {
+  return pack.games.find((game) => game.kind === kind);
+}
+
+function minutesFor(questions: number): number {
+  return Math.min(30, Math.max(10, questions * 5));
+}
 
 export default function HomeTab() {
   const router = useRouter();
@@ -34,15 +43,10 @@ export default function HomeTab() {
   const progress = useProgressionStore(
     useShallow((state) => selectChildProgress(state, activeChildId)),
   );
-  const selectedWorld = contentPack.data ? selectedWorldFor(contentPack.data, preferences) : null;
+  const pack = contentPack.data;
+  const selectedWorld = pack ? selectedWorldFor(pack, preferences) : null;
   const welcomeCharacter =
-    contentPack.data && profile
-      ? characterForAvatar(profile.avatarId, contentPack.data.characters)
-      : null;
-  const welcomeMascot =
-    contentPack.data && welcomeCharacter
-      ? { character: welcomeCharacter, pack: contentPack.data }
-      : null;
+    pack && profile ? characterForAvatar(profile.avatarId, pack.characters) : null;
 
   if (childProfiles.isLoading) {
     return (
@@ -73,81 +77,130 @@ export default function HomeTab() {
     );
   }
 
-  const pack = contentPack.data;
   const games = pack?.games ?? [];
-  const unlockedLevels = games.reduce(
-    (sum, game) => sum + unlockedLevelCount(pack!, progress, game.id),
-    0,
-  );
-  const totalLevels = games.reduce((sum, game) => sum + totalLevelCount(pack!, game.id), 0);
-  const levelProgress = totalLevels > 0 ? unlockedLevels / totalLevels : 0;
+  const recommendations = games
+    .map((game) => ({ game, recommendation: recommendLevel(pack!, progress, game.id) }))
+    .filter((entry) => entry.recommendation !== null);
+
+  const featured =
+    recommendations.find((entry) => entry.recommendation?.reason === 'next') ??
+    recommendations.find((entry) => entry.recommendation?.reason === 'first') ??
+    recommendations[0] ??
+    null;
+
+  const featuredGame = featured?.game ?? null;
+  const featuredLevel = featured?.recommendation?.level ?? null;
+  const featuredTotal = featuredGame ? totalLevelCount(pack!, featuredGame.id) : 0;
+  const featuredCompleted = featuredGame
+    ? levelsForGame(pack!, featuredGame.id).filter(
+        (level) => (progress.games[featuredGame.id]?.levels[level.id]?.plays ?? 0) > 0,
+      ).length
+    : 0;
+  const featuredProgress = featuredTotal > 0 ? featuredCompleted / featuredTotal : 0;
+
+  const recommended = games.filter((game) => game.id !== featuredGame?.id);
+  const booksGame = pack ? gameOfKind(pack, 'word-adventure') : undefined;
+  const quizGame = pack ? gameOfKind(pack, 'science-lab') : undefined;
+  const writingGame = pack ? gameOfKind(pack, 'pattern-builder') : undefined;
+
+  const goToGame = (game: GameDefinition | undefined) => {
+    if (game) {
+      router.push(`/play/${game.id}`);
+      return;
+    }
+    router.push('/play');
+  };
 
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.header}>
-          <View style={styles.headerText}>
-            <Text variant="caption" color="textMuted">
-              Welcome back
+        <View style={styles.greetingRow}>
+          <View style={styles.greeting}>
+            <Text variant="title" style={styles.greetingText} testID="home-greeting">
+              Hello, {profile.nickname} 👋
             </Text>
-            <Text variant="heading">{profile.nickname}&apos;s adventure</Text>
           </View>
-          <ProgressRing
-            progress={levelProgress}
-            size={56}
-            strokeWidth={5}
-            color={colors.accentSun}
-            trackColor={colors.surfaceMuted}
-            testID="home-level-ring"
-          >
-            <Text variant="caption" color="text">
-              {unlockedLevels}
-            </Text>
-          </ProgressRing>
+          {welcomeCharacter && pack ? (
+            <Float testID="home-mascot">
+              <CharacterSprite character={welcomeCharacter} pack={pack} size={72} />
+            </Float>
+          ) : null}
         </View>
 
         <View style={styles.quickRow}>
           <CategoryCircle
-            label="World"
-            emoji="🗺️"
-            color={colors.accentLeaf}
-            onPress={() => router.push('/world')}
+            label="Books"
+            emoji="📚"
+            color={palette.gameGold}
+            onPress={() => goToGame(booksGame)}
           />
           <CategoryCircle
-            label="Play"
+            label="Games"
             emoji="🎮"
-            color={colors.accentSun}
+            color={palette.gameCoral}
             onPress={() => router.push('/play')}
           />
           <CategoryCircle
-            label="Progress"
-            emoji="🏆"
-            color={colors.accentGrape}
-            onPress={() => router.push('/progress')}
+            label="Quiz"
+            emoji="🧠"
+            color={palette.gameCyan}
+            onPress={() => goToGame(quizGame)}
           />
           <CategoryCircle
-            label="Parents"
-            emoji="👨‍👩‍👧"
-            color={colors.accentSky}
-            onPress={() => router.push('/parent')}
+            label="Writing"
+            emoji="✏️"
+            color={palette.gameMint}
+            onPress={() => goToGame(writingGame)}
           />
         </View>
 
-        {welcomeMascot ? (
-          <View style={styles.welcome}>
-            <Float testID="home-mascot">
-              <CharacterSprite
-                character={welcomeMascot.character}
-                pack={welcomeMascot.pack}
-                size={96}
-              />
-            </Float>
-            <Text variant="heading" style={styles.center}>
-              Ready to grow?
+        {featuredGame && featuredLevel ? (
+          <FeaturedCourseCard
+            title={`${featuredGame.name} Course`}
+            subtitle={`Level ${featuredLevel.order} · ${
+              featured?.recommendation?.reason === 'review' ? 'Keep practising' : 'Continue'
+            }`}
+            progress={featuredProgress}
+            art={courseArtFor(featuredGame.id)}
+            accessibilityLabel={`Continue ${featuredGame.name}`}
+            testID="home-featured"
+            onPress={() => router.push(`/play/${featuredGame.id}?level=${featuredLevel.order}`)}
+          />
+        ) : null}
+
+        {recommended.length > 0 ? (
+          <View style={styles.section}>
+            <Text variant="heading" style={styles.sectionTitle}>
+              Recommended Course
             </Text>
-            <Text variant="caption" color="textMuted" style={styles.center}>
-              Let&apos;s learn, play, and grow together.
-            </Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.tileRow}
+            >
+              {recommended.map((game) => {
+                const level = recommendLevel(pack!, progress, game.id)?.level;
+                const total = totalLevelCount(pack!, game.id);
+                const unlocked = unlockedLevelCount(pack!, progress, game.id);
+                const stars = level
+                  ? (progress.games[game.id]?.levels[level.id]?.bestStars ?? 0)
+                  : 0;
+                return (
+                  <CourseTile
+                    key={game.id}
+                    title={`${game.name} Course`}
+                    caption={`Level ${level?.order ?? 1} • ${minutesFor(
+                      level ? level.questionIds.length : 5,
+                    )} minutes`}
+                    art={courseArtFor(game.id)}
+                    stars={hasPlayedGame(progress, game.id) ? stars : undefined}
+                    accessibilityLabel={`Play ${game.name}, ${unlocked} of ${total} levels`}
+                    testID={`home-course-${game.id}`}
+                    onPress={() => router.push(`/play/${game.id}`)}
+                  />
+                );
+              })}
+            </ScrollView>
           </View>
         ) : null}
 
@@ -159,53 +212,6 @@ export default function HomeTab() {
           pack={pack ?? null}
           onStart={() => router.push('/play')}
         />
-
-        {games.length > 0 ? (
-          <GlowCard tone={colors.primary} onPress={() => router.push('/play')}>
-            <Text variant="heading">Keep going, {profile.nickname}!</Text>
-            <Text variant="caption" color="textMuted">
-              {unlockedLevels} of {totalLevels} levels unlocked — tap to play a game.
-            </Text>
-            <Text variant="label" color="primary">
-              Start playing →
-            </Text>
-          </GlowCard>
-        ) : null}
-
-        <View style={styles.section}>
-          <Text variant="label" color="textMuted">
-            Recommended activities
-          </Text>
-          {games.map((game) => {
-            const unlocked = unlockedLevelCount(pack!, progress, game.id);
-            const total = totalLevelCount(pack!, game.id);
-            const tone = skillColor(game.skillIds);
-            return (
-              <GlowCard
-                key={game.id}
-                tone={tone}
-                onPress={() => router.push(`/play/${game.id}`)}
-                accessibilityLabel={`Play ${game.name}`}
-              >
-                <View style={styles.gameRow}>
-                  <View style={[styles.gameGlyph, { borderColor: tone }]}>
-                    <Text variant="heading">{gameGlyph(game.kind)}</Text>
-                  </View>
-                  <View style={styles.gameInfo}>
-                    <Text variant="label">{game.name}</Text>
-                    <Text variant="caption" color="textMuted">
-                      Levels {unlocked} of {total}
-                    </Text>
-                    <LevelDots unlocked={unlocked} total={total} size={8} />
-                  </View>
-                  <Text variant="label" color="primary">
-                    Play
-                  </Text>
-                </View>
-              </GlowCard>
-            );
-          })}
-        </View>
       </ScrollView>
     </Screen>
   );
@@ -216,48 +222,34 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
     paddingBottom: spacing.xxl,
   },
-  header: {
+  greetingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     gap: spacing.sm,
   },
-  headerText: {
+  greeting: {
     flex: 1,
-    gap: spacing.xxs,
+    alignItems: 'center',
+  },
+  greetingText: {
+    color: palette.gameSnow,
+    textAlign: 'center',
   },
   quickRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'flex-start',
-    gap: spacing.sm,
-    marginVertical: spacing.xs,
-  },
-  welcome: {
-    alignItems: 'center',
     gap: spacing.xs,
   },
-  center: {
-    textAlign: 'center',
-  },
   section: {
-    gap: spacing.sm,
-  },
-  gameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: spacing.md,
   },
-  gameGlyph: {
-    width: 54,
-    height: 54,
-    borderRadius: radii.md,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
+  sectionTitle: {
+    color: palette.gameSnow,
   },
-  gameInfo: {
-    flex: 1,
-    gap: spacing.xxs,
+  tileRow: {
+    gap: spacing.md,
+    paddingRight: spacing.md,
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.xs,
   },
 });

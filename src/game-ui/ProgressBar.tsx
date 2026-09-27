@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
 import { colors } from '@/theme/colors';
 import { radii } from '@/theme/radii';
@@ -11,6 +11,7 @@ export interface ProgressBarProps {
   color?: string;
   trackColor?: string;
   height?: number;
+  style?: StyleProp<ViewStyle>;
   testID?: string;
 }
 
@@ -19,6 +20,7 @@ export function ProgressBar({
   color = colors.primary,
   trackColor,
   height = 10,
+  style,
   testID,
 }: ProgressBarProps) {
   const progress = Math.max(0, Math.min(1, rawProgress));
@@ -27,7 +29,7 @@ export function ProgressBar({
       testID={testID}
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}
-      style={[styles.track, { height, backgroundColor: trackColor ?? colors.surfaceMuted }]}
+      style={[styles.track, { height, backgroundColor: trackColor ?? colors.surfaceMuted }, style]}
     >
       <View
         style={{
@@ -37,10 +39,10 @@ export function ProgressBar({
           backgroundColor: color,
           boxShadow: [
             {
-              color: hexToRgba(color, 0.6),
+              color: hexToRgba(color, 0.12),
               offsetX: 0,
               offsetY: 0,
-              blurRadius: 6,
+              blurRadius: 4,
             },
           ],
         }}

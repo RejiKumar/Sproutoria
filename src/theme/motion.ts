@@ -1,7 +1,12 @@
 export const motion = {
   press: {
-    scale: 0.97,
-    duration: 90,
+    scale: 0.94,
+    duration: 70,
+    /** Springy release: overshoots past 1.0 before settling. */
+    popDamping: 9,
+    popStiffness: 320,
+    popMass: 0.6,
+    popVelocity: 1.4,
   },
   transition: {
     duration: 240,
@@ -16,9 +21,10 @@ export const motion = {
     soft: 'soft',
   },
   reveal: {
-    duration: 280,
-    fromY: 14,
-    fromOpacity: 0,
+    duration: 160,
+    fromY: 6,
+    /** No fade on tap-through: content is always fully opaque. */
+    fromOpacity: 1,
   },
   celebrate: {
     duration: 240,

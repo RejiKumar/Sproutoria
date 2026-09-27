@@ -67,7 +67,7 @@ export function WorldMap({ worldName, state }: WorldMapProps) {
             <View
               key={zone.zone}
               testID={`world-zone-${zone.zone}`}
-              style={[styles.zone, glowStyle({ color: tone, radius: 14, opacity: 0.28 })]}
+              style={[styles.zone, glowStyle({ color: tone, radius: 14, opacity: 0.16 })]}
             >
               <View style={[styles.zoneBanner, { borderColor: hexToRgba(tone, 0.5) }]}>
                 <RNText style={styles.zoneEmoji}>{ZONE_EMOJI[zone.zone] ?? '🌍'}</RNText>
@@ -114,7 +114,7 @@ function WorldTileBadge({
           style={[
             styles.tile,
             tile.locked
-              ? [styles.tileLocked, glowStyle({ color: colors.border, radius: 10, opacity: 0.15 })]
+              ? [styles.tileLocked, glowStyle({ color: colors.border, radius: 10, opacity: 0.1 })]
               : [{ backgroundColor: accentColor(item.id), borderColor: tone }],
           ]}
         >

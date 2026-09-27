@@ -29,11 +29,11 @@ export function CelebrationOverlay({ plan, onDismiss }: CelebrationOverlayProps)
   return (
     <View accessibilityViewIsModal style={StyleSheet.absoluteFill} testID="celebration-overlay">
       <View
-        style={[styles.backdrop, glowStyle({ color: colors.accentSun, radius: 60, opacity: 0.25 })]}
+        style={[styles.backdrop, glowStyle({ color: colors.accentSun, radius: 60, opacity: 0.18 })]}
       />
       <SkiaSparkle size={260} />
       <View style={styles.content}>
-        <View style={[styles.card, glowStyle({ color: palette.gold, radius: 28, opacity: 0.55 })]}>
+        <View style={[styles.card, glowStyle({ color: palette.gold, radius: 28, opacity: 0.3 })]}>
           <View style={styles.sparkleRow}>
             <StarRow count={plan.starCount} total={3} size={26} />
           </View>

@@ -17,7 +17,7 @@ export interface CategoryCircleProps {
   testID?: string;
 }
 
-const CIRCLE_SIZE = 78;
+const CIRCLE_SIZE = 70;
 
 export function CategoryCircle({
   label,
@@ -31,24 +31,14 @@ export function CategoryCircle({
     <View
       style={[
         styles.circle,
-        {
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          borderWidth: 2,
-          borderColor: hexToRgba('#FFFFFF', 0.18),
-        },
-        glowStyle({ color, radius: 18, opacity: 0.5 }),
+        { width: size, height: size, backgroundColor: color },
+        { borderColor: hexToRgba(palette.white, 0.28) },
+        glowStyle({ color, radius: 14, opacity: 0.4 }),
       ]}
     >
-      <View
-        pointerEvents="none"
-        style={[
-          styles.halo,
-          { backgroundColor: color, borderRadius: size / 2, width: size, height: size },
-        ]}
-      />
-      <RNText style={[styles.emoji, { fontSize: size * 0.42 }]}>{emoji}</RNText>
+      <View pointerEvents="none" style={styles.shade} />
+      <View pointerEvents="none" style={styles.gloss} />
+      <RNText style={[styles.emoji, { fontSize: size * 0.4 }]}>{emoji}</RNText>
     </View>
   );
 
@@ -66,7 +56,7 @@ export function CategoryCircle({
       ) : (
         circle
       )}
-      <Text variant="caption" style={styles.label}>
+      <Text variant="label" style={styles.label}>
         {label}
       </Text>
     </View>
@@ -77,26 +67,43 @@ export function CategoryCircle({
 
 const styles = StyleSheet.create({
   item: {
+    flex: 1,
     alignItems: 'center',
-    gap: spacing.xxs,
-    width: 84,
+    gap: spacing.xs,
   },
   tap: {
     borderRadius: radii.pill,
   },
   circle: {
-    backgroundColor: colors.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: radii.pill,
+    borderWidth: 2,
+    overflow: 'hidden',
   },
-  halo: {
-    ...StyleSheet.absoluteFill,
-    opacity: 0.3,
+  /** Darkens the lower half so the solid fill still reads as a sphere. */
+  shade: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    top: '45%',
+    backgroundColor: hexToRgba(palette.gameDeep, 0.45),
+  },
+  gloss: {
+    position: 'absolute',
+    top: '8%',
+    left: '14%',
+    width: '72%',
+    height: '38%',
+    borderRadius: radii.pill,
+    backgroundColor: hexToRgba(palette.white, 0.22),
   },
   emoji: {
     color: palette.white,
   },
   label: {
     textAlign: 'center',
+    color: colors.text,
   },
 });

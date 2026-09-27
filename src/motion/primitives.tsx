@@ -31,7 +31,8 @@ export interface MotionPrimitiveProps {
 }
 
 /**
- * Entrance: fades in while sliding up from below. Tokenized by `motion.reveal`.
+ * Entrance: a short, snappy rise. Content never fades, so tapping through
+ * questions and menus reads as an instant swap instead of a dissolve.
  */
 export function Reveal({
   active = true,

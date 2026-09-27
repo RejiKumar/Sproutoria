@@ -353,7 +353,32 @@ describe('GameScreen answer feedback', () => {
       { wrapper: SafeAreaWrapper },
     );
     expect(screen.getByText(praisePhraseFor('q1'))).toBeTruthy();
-    expect(screen.queryByTestId('correct-burst')).toBeNull();
+  });
+
+  it('pops flowers with the appreciation on a correct answer', async () => {
+    await render(
+      <GameScreen
+        session={activeSession}
+        {...pendingProps}
+        feedback={{ correct: true, questionId: 'q1' }}
+      />,
+      { wrapper: SafeAreaWrapper },
+    );
+    expect(screen.getByTestId('feedback-flower')).toBeTruthy();
+    expect(screen.getByTestId('correct-flowers')).toBeTruthy();
+  });
+
+  it('shows no flowers on an incorrect answer', async () => {
+    await render(
+      <GameScreen
+        session={activeSession}
+        {...pendingProps}
+        feedback={{ correct: false, questionId: 'q1' }}
+      />,
+      { wrapper: SafeAreaWrapper },
+    );
+    expect(screen.queryByTestId('feedback-flower')).toBeNull();
+    expect(screen.queryByTestId('correct-flowers')).toBeNull();
   });
 
   it('keeps the feedback static under reduce motion', async () => {

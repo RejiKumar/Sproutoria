@@ -31,7 +31,7 @@ export default function RootLayout() {
           <Stack.Screen name="parent" />
           <Stack.Screen name="sign-in" />
         </Stack>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
       </QueryClientProvider>
     </ReduceMotionProvider>
   );

@@ -31,8 +31,35 @@ export const palette = {
   text: '#F4F1FF',
   textMuted: '#B8B1D9',
   border: '#4A4177',
-  danger: '#FF6B6B',
+  danger: '#FF8080',
   white: '#FFFFFF',
+
+  /**
+   * Adventure-game atmosphere, sampled from the golden UI reference: deep navy
+   * panels, a blue-to-purple vertical gradient, and the bright accents used by
+   * the illustrated monsters, collectibles, and level nodes.
+   */
+  gameAbyss: '#101A33',
+  gameNavy: '#223963',
+  gameNavyLight: '#2E4A80',
+  gameGlow: '#42659B',
+  gameSteel: '#3C5C94',
+  gameBlue: '#29518F',
+  gameBlueBright: '#55ACEA',
+  gamePurple: '#24174C',
+  gameViolet: '#442B6D',
+  gameMagenta: '#70378A',
+  gameDeep: '#1A1237',
+  gameGold: '#FFCE82',
+  gameCoral: '#E78187',
+  gameOrange: '#E98F55',
+  gameCyan: '#29AAC7',
+  gameMint: '#5FB2C0',
+  gameLime: '#96B23F',
+  gamePink: '#D85D8B',
+  gameLavender: '#D2D0F1',
+  gameSnow: '#F6F3FA',
+  gameInk: '#6A6392',
 } as const;
 
 export type PaletteColor = keyof typeof palette;

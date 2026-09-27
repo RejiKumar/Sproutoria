@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
 import { explainRecommendation, recommendLevel } from '@/adaptive';
@@ -8,6 +8,7 @@ import { EmptyState, LoadingState } from '@/components/state-views';
 import { useContentPack } from '@/data';
 import { Screen } from '@/design-system/Screen';
 import { Text } from '@/design-system/Text';
+import { courseArtFor } from '@/game-ui/courseArt';
 import { GlowCard } from '@/game-ui/GlowCard';
 import { LevelStrip } from '@/game-ui/LevelStrip';
 import { SkillPill } from '@/game-ui/SkillPill';
@@ -17,6 +18,7 @@ import { levelsForGame } from '@/game';
 import { useActiveChild } from '@/parents';
 import { selectChildProgress, useProgressionStore } from '@/state/progressionStore';
 import { colors } from '@/theme/colors';
+import { palette } from '@/theme/palette';
 import { radii } from '@/theme/radii';
 import { spacing } from '@/theme/spacing';
 
@@ -66,10 +68,16 @@ export default function PlayTab() {
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text variant="heading">Play</Text>
-        <Text variant="caption" color="textMuted">
-          Pick a game and start a level.
-        </Text>
+        <View style={styles.header}>
+          <View style={styles.headings}>
+            <Text variant="title" style={styles.title} testID="play-title">
+              Choose a game
+            </Text>
+            <Text variant="caption" style={styles.subtitle}>
+              Pick a course, then jump straight to any unlocked level.
+            </Text>
+          </View>
+        </View>
         {contentPack.data.games.map((game) => {
           const unlocked = unlockedLevelCount(contentPack.data, progress, game.id);
           const total = totalLevelCount(contentPack.data, game.id);
@@ -96,6 +104,12 @@ export default function PlayTab() {
                   <Text variant="heading">{game.name}</Text>
                   <SkillPill skill={skillOf(game.skillIds)} />
                 </View>
+                <Image
+                  source={courseArtFor(game.id)}
+                  style={styles.art}
+                  resizeMode="contain"
+                  accessibilityIgnoresInvertColors
+                />
               </View>
               <View style={styles.metaRow}>
                 <Text variant="caption" color="textMuted">
@@ -143,6 +157,21 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
     paddingBottom: spacing.xxl,
   },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  headings: {
+    flex: 1,
+    gap: spacing.xxs,
+  },
+  title: {
+    color: palette.gameSnow,
+  },
+  subtitle: {
+    color: colors.textMuted,
+  },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -161,6 +190,10 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: spacing.xxs,
     alignItems: 'flex-start',
+  },
+  art: {
+    width: 56,
+    height: 56,
   },
   metaRow: {
     flexDirection: 'row',

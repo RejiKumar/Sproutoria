@@ -34,7 +34,7 @@ export function GlowCard({
       style={[
         styles.card,
         { borderColor: hexToRgba(tone, 0.6) },
-        glowStyle({ color: tone, radius: 18, opacity: 0.35 }),
+        glowStyle({ color: tone, radius: 18, opacity: 0.16 }),
         style,
       ]}
     >

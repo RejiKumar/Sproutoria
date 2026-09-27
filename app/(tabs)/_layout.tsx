@@ -1,12 +1,18 @@
 import { Tabs } from 'expo-router';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '@/theme/colors';
-import { hexToRgba } from '@/theme/glow';
+import { glowStyle, hexToRgba } from '@/theme/glow';
+import { palette } from '@/theme/palette';
 
 function TabIcon({ emoji, focused }: { emoji: string; focused: boolean }) {
   return (
-    <Text style={[styles.icon, { opacity: focused ? 1 : 0.55, color: colors.text }]}>{emoji}</Text>
+    <View style={styles.iconSlot}>
+      {focused ? <View style={styles.activeDisc} testID="tab-active-disc" /> : null}
+      <Text style={[styles.icon, { color: focused ? colors.text : colors.textMuted }]}>
+        {emoji}
+      </Text>
+    </View>
   );
 }
 
@@ -61,22 +67,38 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   tabBar: {
-    backgroundColor: colors.backgroundAlt,
-    borderTopWidth: 1,
-    borderTopColor: hexToRgba(colors.border, 0.5),
-    height: 68,
-    paddingTop: 6,
+    backgroundColor: palette.gameAbyss,
+    borderTopWidth: 0,
+    height: 72,
+    paddingTop: 8,
+    paddingBottom: 8,
     elevation: 0,
     shadowOpacity: 0,
   },
   tabItem: {
-    paddingVertical: 4,
+    paddingVertical: 2,
   },
   tabLabel: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '700',
+  },
+  iconSlot: {
+    width: 40,
+    height: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  activeDisc: {
+    position: 'absolute',
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: hexToRgba(palette.gameBlue, 0.4),
+    borderWidth: 1,
+    borderColor: hexToRgba(palette.gameBlueBright, 0.35),
+    ...glowStyle({ color: palette.gameBlueBright, radius: 8, opacity: 0.25, elevation: 0 }),
   },
   icon: {
-    fontSize: 21,
+    fontSize: 20,
   },
 });
