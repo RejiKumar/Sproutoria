@@ -189,6 +189,7 @@ function ChildList() {
             <Pressable
               accessibilityRole="button"
               disabled={isPending}
+              hitSlop={10}
               onPress={() => deleteChild(child.childId)}
               style={styles.deleteButton}
             >
@@ -305,7 +306,7 @@ const styles = StyleSheet.create({
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   pill: {
     paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
+    paddingVertical: spacing.sm,
     borderRadius: radii.pill,
     borderWidth: 1,
     borderColor: colors.border,

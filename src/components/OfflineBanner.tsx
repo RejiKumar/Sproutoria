@@ -28,6 +28,7 @@ export function OfflineBanner({ visible = false, onRetry }: OfflineBannerProps) 
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Retry"
+          hitSlop={5}
           onPress={onRetry}
           style={styles.retry}
         >
@@ -59,5 +60,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accentSun,
   },
   copy: { flex: 1 },
-  retry: { paddingHorizontal: spacing.xs, paddingVertical: spacing.xxs },
+  retry: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
 });

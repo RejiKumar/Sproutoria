@@ -43,5 +43,6 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: spacing.maxWidth,
     alignSelf: 'center',
+    paddingTop: spacing.sm,
   },
 });

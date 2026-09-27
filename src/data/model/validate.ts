@@ -108,6 +108,9 @@ export function validateContentPack(pack: unknown): ContentPackValidationResult 
   const questionIds = new Set(
     (pack.questions as Partial<QuestionDefinition>[] | undefined)?.map((q) => q.id as string) ?? [],
   );
+  const assetIds = new Set(
+    (pack.assets as Partial<AssetDefinition>[] | undefined)?.map((a) => a.id as string) ?? [],
+  );
   const worldIds = new Set(
     (pack.worlds as Partial<WorldDefinition>[] | undefined)?.map((w) => w.id as string) ?? [],
   );
@@ -195,6 +198,32 @@ export function validateContentPack(pack: unknown): ContentPackValidationResult 
           path: `questions.${questionId}.options`,
           message: `Pick-one question ${questionId} requires at least two options.`,
         });
+      }
+      const visual = (question as RecordWithUnknown).visual;
+      if (visual !== undefined) {
+        if (typeof visual !== 'object' || visual === null || Array.isArray(visual)) {
+          errors.push({
+            path: `questions.${questionId}.visual`,
+            message: `Question ${questionId} visual must be an object when present.`,
+          });
+        } else {
+          const visualRecord = visual as RecordWithUnknown;
+          if (
+            visualRecord.assetId !== undefined &&
+            (typeof visualRecord.assetId !== 'string' || !assetIds.has(visualRecord.assetId))
+          ) {
+            errors.push({
+              path: `questions.${questionId}.visual.assetId`,
+              message: `Question ${questionId} references an unknown asset ${String(visualRecord.assetId)}.`,
+            });
+          }
+          if (visualRecord.emoji !== undefined && typeof visualRecord.emoji !== 'string') {
+            errors.push({
+              path: `questions.${questionId}.visual.emoji`,
+              message: `Question ${questionId} visual emoji must be a string when present.`,
+            });
+          }
+        }
       }
     }
   }

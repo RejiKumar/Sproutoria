@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.xxs,
     backgroundColor: colors.primary,
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.xs,
+    paddingVertical: spacing.sm,
     borderRadius: radii.pill,
   },
 });

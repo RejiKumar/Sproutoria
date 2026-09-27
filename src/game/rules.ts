@@ -46,11 +46,9 @@ export function evaluateAnswer(
 }
 
 function sameSet(left: string[], right: string[]): boolean {
-  if (left.length !== right.length) {
-    return false;
-  }
+  const leftSet = new Set(left);
   const rightSet = new Set(right);
-  return left.every((entry) => rightSet.has(entry));
+  return leftSet.size === rightSet.size && [...leftSet].every((entry) => rightSet.has(entry));
 }
 
 function sameOrder(left: string[], right: string[]): boolean {

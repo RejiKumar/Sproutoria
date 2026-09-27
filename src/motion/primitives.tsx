@@ -1,10 +1,12 @@
 import { PropsWithChildren, useEffect } from 'react';
 import { StyleProp, View, ViewStyle } from 'react-native';
 import Animated, {
+  cancelAnimation,
   Easing,
   interpolate,
   useAnimatedStyle,
   useSharedValue,
+  withRepeat,
   withSequence,
   withSpring,
   withTiming,
@@ -148,6 +150,57 @@ export function Pulse({
     transform: [
       {
         scale: 1 + (motion.feedback.correct.overshoot - 1) * pulse.value,
+      },
+    ],
+  }));
+
+  if (reduceMotion) {
+    return (
+      <View testID={testID} style={style}>
+        {children}
+      </View>
+    );
+  }
+
+  return (
+    <Animated.View testID={testID} style={[style, animatedStyle]}>
+      {children}
+    </Animated.View>
+  );
+}
+
+/**
+ * Float: a gentle endless bob used for idle mascot and decorative elements.
+ * Respects reduce-motion by rendering a static view.
+ */
+export function Float({
+  active = true,
+  style,
+  testID,
+  children,
+}: PropsWithChildren<MotionPrimitiveProps>) {
+  const reduceMotion = useReduceMotion();
+  const progress = useSharedValue(0);
+
+  useEffect(() => {
+    if (reduceMotion || !active) {
+      return;
+    }
+    progress.value = withRepeat(
+      withTiming(1, {
+        duration: motion.idle.floatDuration,
+        easing: Easing.inOut(Easing.sin),
+      }),
+      -1,
+      true,
+    );
+    return () => cancelAnimation(progress);
+  }, [active, reduceMotion, progress]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateY: interpolate(progress.value, [0, 1], [0, -motion.idle.floatDistance]),
       },
     ],
   }));

@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
+import { AppState } from 'react-native';
 
 import { useAuthStore } from '@/auth/store';
 import { bootstrapContent, refreshAppContent } from '@/content/service';
+import type { Repositories } from '@/db';
 import { loadProgressionForParent } from '@/db/persistence';
 import { hydrateProgressStore } from '@/state/progressionStore';
 import { getRepositories, pullAppChildren } from '@/sync/runtime';
@@ -17,15 +19,49 @@ import { getRepositories, pullAppChildren } from '@/sync/runtime';
 export function useLocalFirstBootstrap(): void {
   const uid = useAuthStore((state) => (state.status === 'signedIn' ? state.uid : null));
   useEffect(() => {
+    let active = true;
+    let refreshInFlight = false;
+    const reposPromise = getRepositories();
+
+    function maybeRefreshContent(repos: Repositories, currentUid: string | null): void {
+      if (!currentUid || refreshInFlight || !active) {
+        return;
+      }
+      refreshInFlight = true;
+      void refreshAppContent(repos).finally(() => {
+        if (active) {
+          refreshInFlight = false;
+        }
+      });
+    }
+
     void (async () => {
-      const repos = await getRepositories();
+      const repos = await reposPromise;
+      if (!active) return;
       await bootstrapContent(repos);
+      if (!active) return;
       if (!uid) {
+        hydrateProgressStore({});
         return;
       }
       hydrateProgressStore(await loadProgressionForParent(uid));
+      if (!active) return;
       void pullAppChildren(uid);
-      void refreshAppContent(repos);
+      maybeRefreshContent(repos, uid);
     })();
+
+    // Foreground resumes (warm opens) re-check the remote content channel so
+    // published question packs surface without an app restart.
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active' || !active) {
+        return;
+      }
+      void reposPromise.then((repos) => maybeRefreshContent(repos, uid)).catch(() => undefined);
+    });
+
+    return () => {
+      active = false;
+      subscription.remove();
+    };
   }, [uid]);
 }

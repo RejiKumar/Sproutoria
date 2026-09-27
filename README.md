@@ -360,6 +360,12 @@ the roadmap and closes the gaps addressable without a live GitHub/EAS/Play run:
   }
   ```
 
+  > **Note (Stage 18 supersession):** the committed `firestore.rules` (source of truth, Stage 18) is
+  > strict least-privilege — only `parents/{uid}` trees are readable/writable and **every other
+  > path, including `content/`, is denied.** Until a world-readable `content` read rule is merged
+  > back in, remote content refresh (`content/pack-en`) will be rejected by Firestore and the app
+  > silently keeps the bundled pack. Reconcile before the first live release.
+
 - **Tests**: content suites (versions/hash/publish/store/gateway/refresh/service), extended db
   repositories/migrations suites, store-backed `useContentPack` hook tests and the `ContentStatus`
   component suite — `npm test` now runs 345 tests across 61 suites, all green.
@@ -581,19 +587,19 @@ questionId}`) is set on submit and cleared on start/done; a `FeedbackBanner` pul
 
 ## Resolved platform versions (Stage 01)
 
-| Layer           | Version                                  |
-| --------------- | ---------------------------------------- |
-| Expo SDK        | 57 (`expo@~57.0.24`)                     |
-| React Native    | 0.86.3                                   |
-| React           | 19.2.3                                   |
-| TypeScript      | 6.0.3 (strict)                           |
-| Zustand         | 5.0.15                                   |
-| TanStack Query  | 5.103.2                                  |
-| Skia            | `@shopify/react-native-skia@2.6.2`       |
-| Rive            | `@rive-app/react-native@0.4.20`          |
-| Reanimated      | 4.5.1 (+ `react-native-worklets@0.10.1`) |
-| expo-dev-client | `~57.0.19`                               |
-| Firebase JS SDK | 12.19.0 (modular, baseline only)         |
+| Layer             | Version                                                                                        |
+| ----------------- | ---------------------------------------------------------------------------------------------- |
+| Expo SDK          | 57 (`expo@~57.0.24`)                                                                           |
+| React Native      | 0.86.3                                                                                         |
+| React             | 19.2.3                                                                                         |
+| TypeScript        | 6.0.3 (strict)                                                                                 |
+| Zustand           | 5.0.15                                                                                         |
+| TanStack Query    | 5.103.2                                                                                        |
+| Skia              | `@shopify/react-native-skia@2.6.2`                                                             |
+| Rive              | `@rive-app/react-native@0.4.20`                                                                |
+| Reanimated        | 4.5.1 (+ `react-native-worklets@0.10.1`)                                                       |
+| expo-dev-client   | `~57.0.19`                                                                                     |
+| Firebase (native) | `@react-native-firebase/app\|auth\|firestore` `^26.4.0` (Stage 12 replaced the removed JS SDK) |
 
 Resolve everything through `npx expo install` so versions stay SDK-aligned. Lockfile
 (`package-lock.json`) is committed.

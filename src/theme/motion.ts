@@ -6,6 +6,10 @@ export const motion = {
   transition: {
     duration: 240,
   },
+  idle: {
+    floatDuration: 1600,
+    floatDistance: 8,
+  },
   ease: {
     standard: 'standard',
     emphasize: 'emphasize',
@@ -35,6 +39,15 @@ export const motion = {
     particleCount: 16,
     particleDuration: 900,
     rise: 170,
+  },
+  ring: {
+    duration: 900,
+  },
+  glow: {
+    pulseDuration: 2600,
+  },
+  star: {
+    popDelay: 140,
   },
 } as const;
 

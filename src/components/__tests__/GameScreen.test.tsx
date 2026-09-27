@@ -91,6 +91,49 @@ describe('GameScreen', () => {
     expect(onSubmitAnswer).toHaveBeenCalledWith('apple');
   });
 
+  it('renders a question image when a visual asset id is provided', async () => {
+    const withImage = {
+      ...activeSession,
+      questions: [
+        {
+          id: 'q1',
+          gameId: 'game-1',
+          order: 1,
+          kind: 'pick-one',
+          prompt: 'Count the berries',
+          options: ['three', 'two'],
+          visual: { assetId: 'asset-berries-3' },
+        },
+      ],
+    } as unknown as PlaySession;
+    await render(<GameScreen session={withImage} {...pendingProps} />, {
+      wrapper: SafeAreaWrapper,
+    });
+    expect(screen.getByText('Count the berries')).toBeTruthy();
+    expect(screen.getByTestId('question-visual-image')).toBeTruthy();
+  });
+
+  it('renders an emoji visual when no image asset is bundled', async () => {
+    const withEmoji = {
+      ...activeSession,
+      questions: [
+        {
+          id: 'q1',
+          gameId: 'game-1',
+          order: 1,
+          kind: 'pick-one',
+          prompt: 'Which rhymes with cat?',
+          options: ['hat', 'dog'],
+          visual: { emoji: '🐱' },
+        },
+      ],
+    } as unknown as PlaySession;
+    await render(<GameScreen session={withEmoji} {...pendingProps} />, {
+      wrapper: SafeAreaWrapper,
+    });
+    expect(screen.getByTestId('question-visual-emoji')).toBeTruthy();
+  });
+
   it('summarizes a completed session without rewarding when none declared', async () => {
     const done = jest.fn();
     const completed = {
@@ -225,6 +268,89 @@ describe('GameScreen answer feedback', () => {
     expect(screen.queryByText('Not quite — keep going!')).toBeNull();
   });
 
+  const advancedSession = () =>
+    ({
+      ...activeSession,
+      currentIndex: 1,
+      questions: [
+        activeSession.questions[0],
+        {
+          id: 'q2',
+          gameId: 'game-1',
+          order: 2,
+          kind: 'pick-one',
+          prompt: 'Pick one more',
+          options: ['pear', 'grape'],
+        },
+      ],
+    }) as unknown as PlaySession;
+
+  it('holds the answered question with feedback and confetti before advancing', async () => {
+    await render(
+      <GameScreen
+        session={advancedSession()}
+        {...pendingProps}
+        feedback={{ correct: true, questionId: 'q1' }}
+      />,
+      { wrapper: SafeAreaWrapper },
+    );
+    expect(screen.getByText('Pick one')).toBeTruthy();
+    expect(screen.getByText('Nice one!')).toBeTruthy();
+    expect(screen.getByTestId('correct-burst')).toBeTruthy();
+    expect(screen.getByTestId('confetti-burst')).toBeTruthy();
+  });
+
+  it('auto-advances to the next question after the result beat', async () => {
+    await render(
+      <GameScreen
+        session={advancedSession()}
+        {...pendingProps}
+        feedback={{ correct: false, questionId: 'q1' }}
+      />,
+      { wrapper: SafeAreaWrapper },
+    );
+    expect(screen.getByText('Not quite — keep going!')).toBeTruthy();
+    await waitFor(
+      () => {
+        expect(screen.getByText('Pick one more')).toBeTruthy();
+        expect(screen.queryByText('Not quite — keep going!')).toBeNull();
+      },
+      { timeout: 3000 },
+    );
+  });
+
+  it('advances to the next question when Next is pressed', async () => {
+    await render(
+      <GameScreen
+        session={advancedSession()}
+        {...pendingProps}
+        feedback={{ correct: true, questionId: 'q1' }}
+      />,
+      { wrapper: SafeAreaWrapper },
+    );
+    expect(screen.getByText('Pick one')).toBeTruthy();
+    const user = userEvent.setup();
+    await user.press(screen.getByText('Next'));
+    expect(screen.getByText('Pick one more')).toBeTruthy();
+    expect(screen.queryByText('Nice one!')).toBeNull();
+    expect(screen.queryByTestId('confetti-burst')).toBeNull();
+  });
+
+  it('shows a held result without confetti under reduce motion', async () => {
+    await render(
+      <ReduceOnly>
+        <GameScreen
+          session={advancedSession()}
+          {...pendingProps}
+          feedback={{ correct: true, questionId: 'q1' }}
+        />
+      </ReduceOnly>,
+      { wrapper: SafeAreaWrapper },
+    );
+    expect(screen.getByText('Nice one!')).toBeTruthy();
+    expect(screen.queryByTestId('correct-burst')).toBeNull();
+  });
+
   it('keeps the feedback static under reduce motion', async () => {
     await render(
       <ReduceOnly>
@@ -237,6 +363,61 @@ describe('GameScreen answer feedback', () => {
       { wrapper: SafeAreaWrapper },
     );
     expect(screen.getByText('Nice one!')).toBeTruthy();
+  });
+});
+
+describe('GameScreen pick-many options', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  const dupSession = () =>
+    ({
+      ...activeSession,
+      questions: [
+        {
+          id: 'q1',
+          gameId: 'game-1',
+          order: 1,
+          kind: 'pick-many',
+          prompt: 'Pick all the stars',
+          options: ['star', 'star', 'moon'],
+        },
+      ],
+    }) as unknown as PlaySession;
+
+  it('selects duplicate option values independently and submits a de-duplicated set', async () => {
+    const onSubmitAnswer = jest.fn();
+    await render(
+      <GameScreen session={dupSession()} {...pendingProps} onSubmitAnswer={onSubmitAnswer} />,
+      { wrapper: SafeAreaWrapper },
+    );
+    const stars = screen.getAllByText('star');
+    expect(stars).toHaveLength(2);
+    const user = userEvent.setup();
+    await user.press(stars[0]);
+    expect(screen.getAllByRole('button', { selected: true })).toHaveLength(1);
+    await user.press(stars[1]);
+    expect(screen.getAllByRole('button', { selected: true })).toHaveLength(2);
+    await user.press(screen.getByText('moon'));
+    await user.press(screen.getByText('Submit'));
+    expect(onSubmitAnswer).toHaveBeenCalledWith(['star', 'moon']);
+  });
+
+  it('toggles only the tapped duplicate instance off', async () => {
+    const onSubmitAnswer = jest.fn();
+    await render(
+      <GameScreen session={dupSession()} {...pendingProps} onSubmitAnswer={onSubmitAnswer} />,
+      { wrapper: SafeAreaWrapper },
+    );
+    const stars = screen.getAllByText('star');
+    const user = userEvent.setup();
+    await user.press(stars[0]);
+    await user.press(stars[0]);
+    expect(screen.queryAllByRole('button', { selected: true })).toHaveLength(0);
+    await user.press(screen.getByText('moon'));
+    await user.press(screen.getByText('Submit'));
+    expect(onSubmitAnswer).toHaveBeenCalledWith(['moon']);
   });
 });
 

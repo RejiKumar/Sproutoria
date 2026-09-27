@@ -12,7 +12,7 @@ export function EnvBanner() {
   const firebaseReady = isFirebaseConfigured();
 
   return (
-    <View pointerEvents="none" style={[styles.banner, { bottom: insets.bottom + spacing.xs }]}>
+    <View pointerEvents="none" style={[styles.banner, { bottom: insets.bottom + 60 }]}>
       <Text style={styles.badge}>env: {environment}</Text>
       <Text style={[styles.badge, { color: firebaseReady ? colors.accentLeaf : colors.accentSun }]}>
         firebase: {firebaseReady ? 'configured' : 'unconfigured (inert)'}

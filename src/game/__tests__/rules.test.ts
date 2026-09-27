@@ -51,6 +51,17 @@ describe('evaluateAnswer', () => {
     });
   });
 
+  it('pick-many treats duplicate option values as a single set member', () => {
+    const options = ['star', 'star', 'moon'];
+    expect(evaluateAnswer(question('pick-many', options), ['star', 'moon'])).toEqual({
+      correct: true,
+    });
+    expect(evaluateAnswer(question('pick-many', options), ['star', 'star', 'moon'])).toEqual({
+      correct: true,
+    });
+    expect(evaluateAnswer(question('pick-many', options), ['star'])).toEqual({ correct: false });
+  });
+
   it('sequence correct in exact order only', () => {
     const options = ['first', 'second', 'third'];
     expect(evaluateAnswer(question('sequence', options), ['first', 'second', 'third'])).toEqual({

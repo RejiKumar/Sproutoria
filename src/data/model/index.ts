@@ -16,6 +16,7 @@ export {
   type LevelDefinition,
   type QuestionDefinition,
   type QuestionKind,
+  type QuestionVisualDefinition,
   type RewardDefinition,
   type RewardKind,
   type SkillDefinition,

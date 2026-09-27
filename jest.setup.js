@@ -56,6 +56,16 @@ jest.mock('@shopify/react-native-skia', () => {
     Group: Shallow,
     Circle: NullRenderer,
     Paint: NullRenderer,
+    Path: NullRenderer,
+    Skia: {
+      Path: {
+        Make: jest.fn(() => ({
+          addCircle: jest.fn(),
+          addArc: jest.fn(),
+        })),
+      },
+      Color: jest.fn((color) => color),
+    },
   };
 });
 

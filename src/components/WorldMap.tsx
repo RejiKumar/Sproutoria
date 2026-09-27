@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { StyleSheet, Text as RNText, View } from 'react-native';
 
-import { Card } from '@/design-system/Card';
 import { Text } from '@/design-system/Text';
 import { Pop } from '@/motion/primitives';
 import { accentColor } from '@/theme/accent';
 import { colors } from '@/theme/colors';
+import { glowStyle, hexToRgba } from '@/theme/glow';
 import { palette } from '@/theme/palette';
 import { radii } from '@/theme/radii';
 import { spacing } from '@/theme/spacing';
@@ -16,7 +16,19 @@ export interface WorldMapProps {
   state: WorldState;
 }
 
-const TILE = 44;
+const TILE = 46;
+
+const ZONE_EMOJI: Record<string, string> = {
+  meadow: '🌿',
+  garden: '🌻',
+  pond: '🪷',
+};
+
+const ZONE_TONE: Record<string, string> = {
+  meadow: colors.accentLeaf,
+  garden: colors.accentSun,
+  pond: colors.accentSky,
+};
 
 function unlockedIdSet(state: WorldState): Set<string> {
   return new Set(
@@ -43,45 +55,70 @@ export function WorldMap({ worldName, state }: WorldMapProps) {
 
   return (
     <View style={styles.stack}>
-      <Text variant="heading">{worldName}</Text>
-      <Text variant="caption" color="textMuted">
-        {state.placedCount} of {state.totalCount} placed
-      </Text>
-      {state.zones.map((zone) => (
-        <Card key={zone.zone}>
-          <View style={styles.zoneBody}>
-            <Text variant="label" color="textMuted" testID={`world-zone-${zone.zone}`}>
-              {zone.zone}
-            </Text>
-            <View style={styles.tileRow}>
-              {zone.items.map((tile) => (
-                <WorldTileBadge
-                  key={tile.item.id}
-                  tile={tile}
-                  shouldPop={newPops.includes(tile.item.id)}
-                />
-              ))}
+      <View style={styles.dock}>
+        <View style={styles.dockHeader}>
+          <Text variant="heading">{worldName}</Text>
+          <Text variant="caption" color="textMuted">
+            {state.placedCount} of {state.totalCount} placed
+          </Text>
+        </View>
+        {state.zones.map((zone) => {
+          const tone = ZONE_TONE[zone.zone] ?? colors.accentGrape;
+          return (
+            <View
+              key={zone.zone}
+              testID={`world-zone-${zone.zone}`}
+              style={[styles.zone, glowStyle({ color: tone, radius: 14, opacity: 0.28 })]}
+            >
+              <View style={[styles.zoneBanner, { borderColor: hexToRgba(tone, 0.5) }]}>
+                <RNText style={styles.zoneEmoji}>{ZONE_EMOJI[zone.zone] ?? '🌍'}</RNText>
+                <Text variant="label" style={{ color: tone }}>
+                  {zone.zone}
+                </Text>
+              </View>
+              <View style={styles.tileRow}>
+                {zone.items.map((tile) => (
+                  <WorldTileBadge
+                    key={tile.item.id}
+                    tile={tile}
+                    tone={tone}
+                    shouldPop={newPops.includes(tile.item.id)}
+                  />
+                ))}
+              </View>
             </View>
-          </View>
-        </Card>
-      ))}
+          );
+        })}
+      </View>
     </View>
   );
 }
 
-function WorldTileBadge({ tile, shouldPop }: { tile: WorldTile; shouldPop: boolean }) {
+function WorldTileBadge({
+  tile,
+  tone,
+  shouldPop,
+}: {
+  tile: WorldTile;
+  tone: string;
+  shouldPop: boolean;
+}) {
   const { item } = tile;
-  const glyph = item.emblem ?? item.name.charAt(0).toUpperCase();
-  const badgeStyle = tile.locked
-    ? [styles.tile, styles.tileLocked]
-    : [styles.tile, { backgroundColor: accentColor(item.id) }];
+  const glyph = tile.locked ? '🔒' : (item.emblem ?? item.name.charAt(0).toUpperCase());
   return (
     <Pop active={shouldPop} retriggerId={item.id} style={styles.tileWrap}>
       <View
         testID={`world-tile-${item.id}`}
         accessibilityLabel={`${item.name}${tile.locked ? ' (locked)' : ''}`}
       >
-        <View style={badgeStyle}>
+        <View
+          style={[
+            styles.tile,
+            tile.locked
+              ? [styles.tileLocked, glowStyle({ color: colors.border, radius: 10, opacity: 0.15 })]
+              : [{ backgroundColor: accentColor(item.id), borderColor: tone }],
+          ]}
+        >
           <RNText style={[styles.glyph, tile.locked && styles.glyphLocked]}>{glyph}</RNText>
         </View>
       </View>
@@ -97,8 +134,35 @@ const styles = StyleSheet.create({
     width: '100%',
     gap: spacing.sm,
   },
-  zoneBody: {
+  dock: {
+    borderRadius: radii.xl,
+    borderWidth: 2,
+    borderColor: hexToRgba(colors.accentGrape, 0.35),
+    backgroundColor: hexToRgba(palette.atmosphere, 0.6),
+    padding: spacing.lg,
+    gap: spacing.md,
+  },
+  dockHeader: {
+    gap: spacing.xxs,
+  },
+  zone: {
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: hexToRgba(palette.nightDeep, 0.55),
+    padding: spacing.md,
+    gap: spacing.sm,
+  },
+  zoneBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: spacing.xs,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    paddingBottom: spacing.xs,
+  },
+  zoneEmoji: {
+    fontSize: 16,
   },
   tileRow: {
     flexDirection: 'row',
@@ -116,18 +180,20 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 2,
   },
   tileLocked: {
     backgroundColor: colors.surfaceMuted,
-    borderWidth: 1,
     borderColor: colors.border,
   },
   glyph: {
     color: palette.white,
     fontWeight: '700',
+    fontSize: 16,
   },
   glyphLocked: {
     color: colors.textMuted,
+    fontSize: 18,
   },
   tileLabel: {
     maxWidth: TILE + spacing.sm,

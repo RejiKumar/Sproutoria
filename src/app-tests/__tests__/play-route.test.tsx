@@ -11,6 +11,7 @@ const mockStore = jest.fn<(selector: (state: Record<string, unknown>) => unknown
 
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ gameId: 'game-1' }),
+  useRouter: () => ({ back: jest.fn() }),
 }));
 
 jest.mock('@/data', () => ({

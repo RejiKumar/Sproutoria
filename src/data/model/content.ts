@@ -55,6 +55,13 @@ export interface LevelDefinition {
   rewardIds?: string[];
 }
 
+export interface QuestionVisualDefinition {
+  /** Id of an entry in the pack `assets` array to render above the prompt. */
+  assetId?: string;
+  /** Fallback emoji to render when no asset is available. */
+  emoji?: string;
+}
+
 export interface QuestionDefinition {
   id: string;
   gameId: string;
@@ -63,6 +70,7 @@ export interface QuestionDefinition {
   kind: QuestionKind;
   prompt: string;
   options?: string[];
+  visual?: QuestionVisualDefinition;
 }
 
 export interface RewardDefinition {

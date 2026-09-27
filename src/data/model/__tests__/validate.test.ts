@@ -309,4 +309,85 @@ describe('validateContentPack', () => {
       expect(result.errors.some((e) => e.path === 'assets.asset-1.path')).toBe(true);
     }
   });
+
+  it('accepts a question visual that references a declared asset', () => {
+    const pack = basePack();
+    pack.games = [{ id: 'game-1', kind: 'monster-count', name: 'Counting', skillIds: [] }];
+    pack.levels = [];
+    pack.assets = [{ id: 'asset-berries', kind: 'image', path: 'assets/questions/berries-3.png' }];
+    pack.questions = [
+      {
+        id: 'question-1',
+        gameId: 'game-1',
+        order: 1,
+        kind: 'pick-one',
+        prompt: 'Count them.',
+        options: ['three', 'two'],
+        visual: { assetId: 'asset-berries' },
+      },
+    ];
+    expect(validateContentPack(pack)).toEqual({ ok: true, errors: [] });
+  });
+
+  it('accepts a question visual emoji fallback', () => {
+    const pack = basePack();
+    pack.games = [{ id: 'game-1', kind: 'monster-count', name: 'Counting', skillIds: [] }];
+    pack.questions = [
+      {
+        id: 'question-1',
+        gameId: 'game-1',
+        order: 1,
+        kind: 'pick-one',
+        prompt: 'Which?',
+        options: ['a', 'b'],
+        visual: { emoji: '🐱' },
+      },
+    ];
+    expect(validateContentPack(pack)).toEqual({ ok: true, errors: [] });
+  });
+
+  it('rejects a question visual referencing an unknown asset', () => {
+    const pack = basePack();
+    pack.games = [{ id: 'game-1', kind: 'monster-count', name: 'Counting', skillIds: [] }];
+    pack.assets = [{ id: 'asset-berries', kind: 'image', path: 'x.png' }];
+    pack.questions = [
+      {
+        id: 'question-1',
+        gameId: 'game-1',
+        order: 1,
+        kind: 'pick-one',
+        prompt: 'Count them.',
+        options: ['three', 'two'],
+        visual: { assetId: 'asset-missing' },
+      },
+    ];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'questions.question-1.visual.assetId')).toBe(
+        true,
+      );
+    }
+  });
+
+  it('rejects a malformed question visual', () => {
+    const pack = basePack();
+    pack.games = [{ id: 'game-1', kind: 'monster-count', name: 'Counting', skillIds: [] }];
+    pack.questions = [
+      {
+        id: 'question-1',
+        gameId: 'game-1',
+        order: 1,
+        kind: 'pick-one',
+        prompt: 'Which?',
+        options: ['a', 'b'],
+        visual: '🍓' as unknown as Pick<never, never>,
+      },
+    ];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'questions.question-1.visual')).toBe(true);
+    }
+  });
 });

@@ -157,7 +157,8 @@
       "order": 1,
       "kind": "pick-one",
       "prompt": "Count the berries. How many berries are there?",
-      "options": ["three", "two", "four"]
+      "options": ["three", "two", "four"],
+      "visual": { "assetId": "asset-berries-3" }
     },
     {
       "id": "q-monster-count-1-2",
@@ -175,7 +176,8 @@
       "order": 3,
       "kind": "pick-one",
       "prompt": "How many eyes does a one-eyed monster have?",
-      "options": ["1", "2", "3"]
+      "options": ["1", "2", "3"],
+      "visual": { "assetId": "asset-monster-eye" }
     },
     {
       "id": "q-monster-count-1-4",
@@ -184,7 +186,8 @@
       "order": 4,
       "kind": "pick-one",
       "prompt": "Count the stars: one, two, and one more. How many stars?",
-      "options": ["3", "2", "1"]
+      "options": ["3", "2", "1"],
+      "visual": { "assetId": "asset-stars-3" }
     },
     {
       "id": "q-monster-count-1-5",
@@ -202,7 +205,8 @@
       "order": 1,
       "kind": "pick-one",
       "prompt": "Count to five. What number comes after four?",
-      "options": ["5", "3", "6"]
+      "options": ["5", "3", "6"],
+      "visual": { "assetId": "asset-numbers-1-5" }
     },
     {
       "id": "q-monster-count-2-2",
@@ -211,7 +215,8 @@
       "order": 2,
       "kind": "pick-one",
       "prompt": "A monster has 2 horns and grows 1 more. How many horns now?",
-      "options": ["3", "2", "4"]
+      "options": ["3", "2", "4"],
+      "visual": { "assetId": "asset-horns-3" }
     },
     {
       "id": "q-monster-count-2-3",
@@ -220,7 +225,8 @@
       "order": 3,
       "kind": "pick-one",
       "prompt": "You have 3 stars and find 2 more. How many stars in all?",
-      "options": ["5", "4", "6"]
+      "options": ["5", "4", "6"],
+      "visual": { "assetId": "asset-stars-5" }
     },
     {
       "id": "q-monster-count-2-4",
@@ -229,7 +235,8 @@
       "order": 4,
       "kind": "pick-one",
       "prompt": "Five monsters sit in a row and 1 walks away. How many stay?",
-      "options": ["4", "5", "6"]
+      "options": ["4", "5", "6"],
+      "visual": { "assetId": "asset-monsters-4" }
     },
     {
       "id": "q-monster-count-2-5",
@@ -274,7 +281,8 @@
       "order": 4,
       "kind": "pick-one",
       "prompt": "The pattern goes circle, square, circle. What comes next?",
-      "options": ["square", "circle", "triangle"]
+      "options": ["square", "circle", "triangle"],
+      "visual": { "assetId": "asset-shapes-csc" }
     },
     {
       "id": "q-pattern-builder-2-1",
@@ -382,7 +390,8 @@
       "order": 4,
       "kind": "pick-one",
       "prompt": "Which season is sunny and hot?",
-      "options": ["summer", "winter", "spring"]
+      "options": ["summer", "winter", "spring"],
+      "visual": { "emoji": "☀️" }
     },
     {
       "id": "q-word-adventure-1-1",
@@ -391,7 +400,8 @@
       "order": 1,
       "kind": "pick-one",
       "prompt": "Which word rhymes with cat?",
-      "options": ["hat", "dog", "sun"]
+      "options": ["hat", "dog", "sun"],
+      "visual": { "emoji": "🐱" }
     },
     {
       "id": "q-word-adventure-1-2",
@@ -617,5 +627,18 @@
       "description": "Play every game on the map."
     }
   ],
-  "assets": []
+  "assets": [
+    { "id": "asset-berries-3", "kind": "image", "path": "assets/questions/berries-3.png" },
+    { "id": "asset-monster-eye", "kind": "image", "path": "assets/questions/monster-eye.png" },
+    { "id": "asset-stars-3", "kind": "image", "path": "assets/questions/stars-3.png" },
+    { "id": "asset-stars-5", "kind": "image", "path": "assets/questions/stars-5.png" },
+    { "id": "asset-monsters-4", "kind": "image", "path": "assets/questions/monsters-4.png" },
+    { "id": "asset-horns-3", "kind": "image", "path": "assets/questions/horns-3.png" },
+    { "id": "asset-numbers-1-5", "kind": "image", "path": "assets/questions/numbers-1-5.png" },
+    {
+      "id": "asset-shapes-csc",
+      "kind": "image",
+      "path": "assets/questions/shapes-circle-square-circle.png"
+    }
+  ]
 }

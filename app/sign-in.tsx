@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
   },
   segment: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: spacing.sm,
     alignItems: 'center',
   },
   segmentActive: { backgroundColor: colors.primary },

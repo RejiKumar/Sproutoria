@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
@@ -17,6 +17,8 @@ import { spacing } from '@/theme/spacing';
 
 export default function PlayRoute() {
   const { gameId } = useLocalSearchParams<{ gameId: string }>();
+  const router = useRouter();
+  const goBack = () => router.back();
   const contentPack = useContentPack();
   const { session, startSession, submitAnswer, done, lastResult } = usePlaySessionStore();
   const { activeChildId } = useActiveChild();
@@ -65,6 +67,7 @@ export default function PlayRoute() {
         onRetry={noop}
         onDone={noop}
         onSubmitAnswer={noop}
+        onBack={goBack}
       />
     );
   }
@@ -78,6 +81,7 @@ export default function PlayRoute() {
         onRetry={() => contentPack.refetch()}
         onDone={noop}
         onSubmitAnswer={noop}
+        onBack={goBack}
       />
     );
   }
@@ -92,6 +96,7 @@ export default function PlayRoute() {
         onRetry={noop}
         onDone={noop}
         onSubmitAnswer={noop}
+        onBack={goBack}
       />
     );
   }
@@ -126,6 +131,7 @@ export default function PlayRoute() {
         requestedForRef.current = null;
         done();
       }}
+      onBack={goBack}
     />
   );
 }

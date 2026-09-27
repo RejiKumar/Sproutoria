@@ -1,16 +1,23 @@
 import { useRouter } from 'expo-router';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
 import { explainRecommendation, recommendLevel } from '@/adaptive';
 import { isPremiumGame, isEntitled, useBillingStore } from '@/billing';
 import { EmptyState, LoadingState } from '@/components/state-views';
 import { useContentPack } from '@/data';
-import { Card } from '@/design-system/Card';
 import { Screen } from '@/design-system/Screen';
 import { Text } from '@/design-system/Text';
+import { GlowCard } from '@/game-ui/GlowCard';
+import { LevelDots } from '@/game-ui/LevelDots';
+import { SkillPill } from '@/game-ui/SkillPill';
+import { gameGlyph, skillColor, skillOf } from '@/game-ui/meta';
 import { totalLevelCount, unlockedLevelCount } from '@/progression';
 import { useActiveChild } from '@/parents';
 import { selectChildProgress, useProgressionStore } from '@/state/progressionStore';
+import { colors } from '@/theme/colors';
+import { radii } from '@/theme/radii';
+import { spacing } from '@/theme/spacing';
 
 export default function PlayTab() {
   const router = useRouter();
@@ -57,32 +64,102 @@ export default function PlayTab() {
 
   return (
     <Screen>
-      <Text variant="heading">Play</Text>
-      {contentPack.data.games.map((game) => {
-        const unlocked = unlockedLevelCount(contentPack.data, progress, game.id);
-        const total = totalLevelCount(contentPack.data, game.id);
-        const recommendation = recommendLevel(contentPack.data, progress, game.id);
-        const premiumLocked =
-          isPremiumGame(contentPack.data, game.id) && !isEntitled(game.id, owned);
-        return (
-          <Card key={game.id} id={game.id} onPress={() => router.push(`/play/${game.id}`)}>
-            <Text variant="label">{game.name}</Text>
-            <Text variant="caption" color="textMuted">
-              Levels {unlocked} of {total}
-            </Text>
-            {recommendation ? (
-              <Text variant="caption" color="textMuted" testID="recommendation-note">
-                {explainRecommendation(recommendation)}
-              </Text>
-            ) : null}
-            {premiumLocked ? (
-              <Text variant="caption" color="textMuted" testID="premium-badge">
-                For parents
-              </Text>
-            ) : null}
-          </Card>
-        );
-      })}
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <Text variant="heading">Play</Text>
+        <Text variant="caption" color="textMuted">
+          Pick a game and start a level.
+        </Text>
+        {contentPack.data.games.map((game) => {
+          const unlocked = unlockedLevelCount(contentPack.data, progress, game.id);
+          const total = totalLevelCount(contentPack.data, game.id);
+          const recommendation = recommendLevel(contentPack.data, progress, game.id);
+          const premiumLocked =
+            isPremiumGame(contentPack.data, game.id) && !isEntitled(game.id, owned);
+          const tone = skillColor(game.skillIds);
+          return (
+            <GlowCard
+              key={game.id}
+              tone={tone}
+              onPress={() => router.push(`/play/${game.id}`)}
+              accessibilityLabel={`Play ${game.name}`}
+            >
+              <View style={styles.topRow}>
+                <View style={[styles.glyph, { borderColor: tone }]}>
+                  <Text variant="title">{gameGlyph(game.kind)}</Text>
+                </View>
+                <View style={styles.info}>
+                  <Text variant="heading">{game.name}</Text>
+                  <SkillPill skill={skillOf(game.skillIds)} />
+                </View>
+              </View>
+              <View style={styles.metaRow}>
+                <Text variant="caption" color="textMuted">
+                  Levels {unlocked} of {total}
+                </Text>
+                <LevelDots unlocked={unlocked} total={total} size={9} />
+              </View>
+              {recommendation ? (
+                <View style={styles.recommendRow}>
+                  <Text variant="caption" color="accentSun" testID="recommendation-note">
+                    {explainRecommendation(recommendation)}
+                  </Text>
+                </View>
+              ) : null}
+              {premiumLocked ? (
+                <View style={styles.recommendRow}>
+                  <Text variant="caption" color="textMuted" testID="premium-badge">
+                    For parents
+                  </Text>
+                </View>
+              ) : null}
+              <View style={styles.cta}>
+                <Text variant="label" color="accentSun">
+                  Play game →
+                </Text>
+              </View>
+            </GlowCard>
+          );
+        })}
+      </ScrollView>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  content: {
+    gap: spacing.lg,
+    paddingBottom: spacing.xxl,
+  },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  glyph: {
+    width: 64,
+    height: 64,
+    borderRadius: radii.lg,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.backgroundAlt,
+  },
+  info: {
+    flex: 1,
+    gap: spacing.xxs,
+    alignItems: 'flex-start',
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  recommendRow: {
+    alignItems: 'flex-start',
+  },
+  cta: {
+    alignItems: 'flex-end',
+    marginTop: spacing.xxs,
+  },
+});

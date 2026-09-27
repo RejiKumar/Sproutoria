@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import { Text } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
 
-import { Pop, Pulse, Reveal, Shake } from '@/motion/primitives';
+import { Float, Pop, Pulse, Reveal, Shake } from '@/motion/primitives';
 import { ReduceMotionContext } from '@/motion/reduce-motion';
 
 function ReduceOnly({ children }: { children: React.ReactNode }) {
@@ -46,6 +46,15 @@ describe('motion primitives', () => {
     expect(screen.getByText('Shaking')).toBeTruthy();
   });
 
+  it('Float shows its children', async () => {
+    await render(
+      <Float active>
+        <Text>Floating</Text>
+      </Float>,
+    );
+    expect(screen.getByText('Floating')).toBeTruthy();
+  });
+
   it('renders static views under reduce motion', async () => {
     await render(
       <ReduceOnly>
@@ -61,12 +70,16 @@ describe('motion primitives', () => {
         <Shake active retriggerId="q1">
           <Text>s</Text>
         </Shake>
+        <Float active>
+          <Text>f</Text>
+        </Float>
       </ReduceOnly>,
     );
     expect(screen.getByText('r')).toBeTruthy();
     expect(screen.getByText('p')).toBeTruthy();
     expect(screen.getByText('pu')).toBeTruthy();
     expect(screen.getByText('s')).toBeTruthy();
+    expect(screen.getByText('f')).toBeTruthy();
   });
 
   it('retriggers without crashing when the retriggerId changes', async () => {
