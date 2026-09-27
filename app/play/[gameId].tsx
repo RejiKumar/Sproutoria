@@ -69,9 +69,6 @@ export default function PlayRoute() {
     startSession({ game, level: target, questions, rewards });
   }, [gameId, level, contentPack.data, premiumLocked, progress, session, startSession]);
 
-  const levels = data ? levelsForGame(data, gameId) : [];
-  const currentLevel = session?.gameId === gameId && session ? session.levelOrder : undefined;
-
   if (contentPack.isPending) {
     return (
       <GameScreen
@@ -146,8 +143,6 @@ export default function PlayRoute() {
         done();
       }}
       onBack={goBack}
-      levelNumber={currentLevel}
-      totalLevels={levels.length}
     />
   );
 }

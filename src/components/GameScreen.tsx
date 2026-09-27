@@ -17,7 +17,6 @@ import { resolveQuestionVisual } from '@/content/questionVisualAssets';
 import type { QuestionVisualDefinition } from '@/data/model/content';
 import type { AnswerFeedback } from '@/state/playSessionStore';
 import { GlowCard } from '@/game-ui/GlowCard';
-import { LevelStrip } from '@/game-ui/LevelStrip';
 import { ProgressBar } from '@/game-ui/ProgressBar';
 import { StarRow } from '@/game-ui/StarRow';
 import { Pulse, Reveal, Shake } from '@/motion';
@@ -57,10 +56,6 @@ export interface GameScreenProps {
   onSubmitAnswer: (answer: unknown) => void;
   onDone: () => void;
   onBack?: () => void;
-  /** Order of the level in play, used to render the numbered level strip. */
-  levelNumber?: number;
-  /** Total levels available for this game (Candy-Crush-style 1..N strip). */
-  totalLevels?: number;
 }
 
 const QUESTION_TONES = {
@@ -78,8 +73,6 @@ export function GameScreen({
   onSubmitAnswer,
   onDone,
   onBack,
-  levelNumber,
-  totalLevels,
 }: GameScreenProps) {
   const [visit, setVisit] = useState(0);
   const [celebratedSessionId, setCelebratedSessionId] = useState<string | null>(null);
@@ -295,14 +288,6 @@ export function GameScreen({
           height={12}
           testID="question-progress"
         />
-        {levelNumber !== undefined && totalLevels !== undefined && totalLevels > 1 ? (
-          <View style={styles.levelRow} testID="level-strip-row">
-            <Text variant="caption" color="textMuted">
-              Level {levelNumber}
-            </Text>
-            <LevelStrip total={totalLevels} unlocked={levelNumber} current={levelNumber} />
-          </View>
-        ) : null}
         <Reveal retriggerId={question.id}>
           <QuestionScene
             visual={question.visual}
@@ -790,13 +775,6 @@ const styles = StyleSheet.create({
   },
   spacer: {
     marginTop: spacing.lg,
-  },
-  levelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-    marginTop: spacing.sm,
   },
   sequenceInstruction: {
     textAlign: 'center',

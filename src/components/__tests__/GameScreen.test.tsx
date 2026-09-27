@@ -641,13 +641,4 @@ describe('GameScreen pattern-builder sequence, hints, and level strip', () => {
     expect(screen.getByTestId('question-hint')).toBeTruthy();
     expect(screen.getByText('Circle comes first, then square.')).toBeTruthy();
   });
-
-  it('renders the numbered level strip when level context is provided', async () => {
-    await render(
-      <GameScreen session={activeSession} {...pendingProps} levelNumber={3} totalLevels={5} />,
-      { wrapper: SafeAreaWrapper },
-    );
-    expect(screen.getByTestId('level-strip-row')).toBeTruthy();
-    expect(screen.getByText('Level 3')).toBeTruthy();
-  });
 });

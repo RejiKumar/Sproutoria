@@ -13,6 +13,7 @@ import { LevelStrip } from '@/game-ui/LevelStrip';
 import { SkillPill } from '@/game-ui/SkillPill';
 import { gameGlyph, skillColor, skillOf } from '@/game-ui/meta';
 import { totalLevelCount, unlockedLevelCount } from '@/progression';
+import { levelsForGame } from '@/game';
 import { useActiveChild } from '@/parents';
 import { selectChildProgress, useProgressionStore } from '@/state/progressionStore';
 import { colors } from '@/theme/colors';
@@ -76,6 +77,10 @@ export default function PlayTab() {
           const premiumLocked =
             isPremiumGame(contentPack.data, game.id) && !isEntitled(game.id, owned);
           const tone = skillColor(game.skillIds);
+          const gameProgress = progress.games[game.id];
+          const stars = levelsForGame(contentPack.data, game.id).map(
+            (level) => gameProgress?.levels[level.id]?.bestStars ?? 0,
+          );
           return (
             <GlowCard
               key={game.id}
@@ -101,6 +106,7 @@ export default function PlayTab() {
                   unlocked={unlocked}
                   current={recommendation?.level.order}
                   tone={tone}
+                  stars={stars}
                   testID={`level-strip-${game.id}`}
                   onSelect={(order) => router.push(`/play/${game.id}?level=${order}`)}
                 />

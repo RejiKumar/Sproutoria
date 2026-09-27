@@ -94,6 +94,16 @@ describe('game-ui primitives', () => {
     expect(screen.getByText('5')).toBeTruthy();
   });
 
+  it('shows earned stars on level chips and includes them in the label', async () => {
+    const onSelect = jest.fn();
+    const view = await render(
+      <LevelStrip total={3} unlocked={2} stars={[2, 0, 1]} onSelect={onSelect} testID="strip" />,
+    );
+    expect(view.getByRole('button', { name: 'Level 1, 2 of 3 stars' })).toBeTruthy();
+    expect(view.getAllByTestId('level-star')).toHaveLength(9);
+    expect(view.queryByRole('button', { name: 'Level 3, 1 of 3 stars' })).toBeNull();
+  });
+
   it('fires onSelect only for unlocked level chips', async () => {
     const onSelect = jest.fn();
     await render(

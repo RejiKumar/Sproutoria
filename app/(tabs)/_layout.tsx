@@ -1,35 +1,12 @@
 import { Tabs } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { colors } from '@/theme/colors';
-import { glowStyle, hexToRgba } from '@/theme/glow';
-import { radii } from '@/theme/radii';
+import { hexToRgba } from '@/theme/glow';
 
-const TAB_TONES: Record<string, string> = {
-  index: colors.accentSky,
-  world: colors.accentLeaf,
-  play: colors.accentSun,
-  progress: colors.accentGrape,
-};
-
-function TabIcon({ route, emoji, focused }: { route: string; emoji: string; focused: boolean }) {
-  const tone = TAB_TONES[route] ?? colors.primary;
+function TabIcon({ emoji, focused }: { emoji: string; focused: boolean }) {
   return (
-    <View
-      style={[
-        styles.iconWrap,
-        focused && [
-          styles.iconActive,
-          {
-            borderColor: tone,
-            backgroundColor: hexToRgba(tone, 0.18),
-          },
-          glowStyle({ color: tone, radius: 14, opacity: focused ? 0.6 : 0 }),
-        ],
-      ]}
-    >
-      <Text style={[styles.icon, { opacity: focused ? 1 : 0.6 }]}>{emoji}</Text>
-    </View>
+    <Text style={[styles.icon, { opacity: focused ? 1 : 0.55, color: colors.text }]}>{emoji}</Text>
   );
 }
 
@@ -51,28 +28,28 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: 'Home',
-          tabBarIcon: ({ focused }) => <TabIcon route="index" emoji="🏠" focused={focused} />,
+          tabBarIcon: ({ focused }) => <TabIcon emoji="🏠" focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="world"
         options={{
           title: 'World',
-          tabBarIcon: ({ focused }) => <TabIcon route="world" emoji="🌍" focused={focused} />,
+          tabBarIcon: ({ focused }) => <TabIcon emoji="🌍" focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="play"
         options={{
           title: 'Play',
-          tabBarIcon: ({ focused }) => <TabIcon route="play" emoji="🎮" focused={focused} />,
+          tabBarIcon: ({ focused }) => <TabIcon emoji="🎮" focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="progress"
         options={{
           title: 'Progress',
-          tabBarIcon: ({ focused }) => <TabIcon route="progress" emoji="🏆" focused={focused} />,
+          tabBarIcon: ({ focused }) => <TabIcon emoji="🏆" focused={focused} />,
         }}
       />
     </Tabs>
@@ -98,18 +75,6 @@ const styles = StyleSheet.create({
   tabLabel: {
     fontSize: 11,
     fontWeight: '600',
-  },
-  iconWrap: {
-    width: 46,
-    height: 46,
-    borderRadius: radii.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: 'transparent',
-  },
-  iconActive: {
-    borderWidth: 2,
   },
   icon: {
     fontSize: 21,

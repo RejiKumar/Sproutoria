@@ -5,7 +5,6 @@ import { useEffect } from 'react';
 
 import { useAuthStore } from '@/auth';
 import { useLocalFirstBootstrap } from '@/db/bootstrap';
-import { EnvBanner } from '@/components/env-banner';
 import { ReduceMotionProvider } from '@/motion/reduce-motion';
 import { deferUntilIdle, markInteractionsIdle, markStartup } from '@/performance';
 import { queryClient } from '@/lib/queryClient';
@@ -32,7 +31,6 @@ export default function RootLayout() {
           <Stack.Screen name="parent" />
           <Stack.Screen name="sign-in" />
         </Stack>
-        <EnvBanner />
         <StatusBar style="light" />
       </QueryClientProvider>
     </ReduceMotionProvider>
