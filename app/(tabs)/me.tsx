@@ -1,8 +1,10 @@
+import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
+import { CharacterSprite, characterForAvatar } from '@/character';
 import { useContentPack } from '@/data';
-import { ErrorState, LoadingState } from '@/components/state-views';
+import { EmptyState, ErrorState, LoadingState } from '@/components/state-views';
 import { Screen } from '@/design-system/Screen';
 import { Text } from '@/design-system/Text';
 import { GlowCard } from '@/game-ui/GlowCard';
@@ -11,6 +13,7 @@ import { ProgressRing } from '@/game-ui/ProgressRing';
 import { SkillPill } from '@/game-ui/SkillPill';
 import { gameGlyph } from '@/game-ui/meta';
 import { useActiveChild } from '@/parents';
+import type { AgeBand } from '@/parents/types/profile';
 import { achievementsEarned, unlockedLevelCount, totalLevelCount } from '@/progression';
 import { selectChildProgress, useProgressionStore } from '@/state/progressionStore';
 import { colors } from '@/theme/colors';
@@ -18,9 +21,16 @@ import { palette } from '@/theme/palette';
 import { radii } from '@/theme/radii';
 import { spacing } from '@/theme/spacing';
 
-export default function ProgressTab() {
+const AGE_BAND_LABELS: Record<AgeBand, string> = {
+  early: 'Little Sprout',
+  middle: 'Growing Sprout',
+  late: 'Big Sprout',
+};
+
+export default function MeTab() {
+  const router = useRouter();
   const contentPack = useContentPack();
-  const { activeChildId } = useActiveChild();
+  const { activeChildId, profile } = useActiveChild();
   const progress = useProgressionStore(
     useShallow((state) => selectChildProgress(state, activeChildId)),
   );
@@ -43,6 +53,7 @@ export default function ProgressTab() {
   }
 
   const pack = contentPack.data;
+  const mascot = profile ? characterForAvatar(profile.avatarId, pack.characters) : null;
   const earned = achievementsEarned(pack, progress);
   const earnedKeys = new Set(earned.map((achievement) => achievement.key));
   const lockedAchievements = pack.achievements.filter(
@@ -55,7 +66,39 @@ export default function ProgressTab() {
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text variant="heading">Progress</Text>
+        {/*
+          ME is the child's own surface: who they are, what they have mastered, and what they have
+          made. Progression lives here as a section rather than as a fourth tab, because "how am I
+          doing" is a question about the child, not a destination competing with the world.
+        */}
+        {profile ? (
+          <GlowCard tone={colors.primary} testID="me-profile">
+            <View style={styles.profileRow}>
+              {mascot ? (
+                <View style={styles.avatar} testID="me-avatar">
+                  <CharacterSprite character={mascot} pack={pack} />
+                </View>
+              ) : null}
+              <View style={styles.profileInfo}>
+                <Text variant="heading" testID="me-nickname">
+                  {profile.nickname}
+                </Text>
+                <Text variant="caption" color="textMuted" testID="me-summary">
+                  {`${AGE_BAND_LABELS[profile.ageBand]} · ${progress.totalStars} stars · ${earned.length} badges`}
+                </Text>
+              </View>
+            </View>
+          </GlowCard>
+        ) : (
+          <EmptyState
+            title="No sprout yet"
+            message="Choose or add a child profile to see their world take shape."
+            actionLabel="Manage children"
+            onAction={() => router.push('/parent')}
+          />
+        )}
+
+        <Text variant="heading">Your journey</Text>
 
         <GlowCard tone={colors.accentGrape}>
           <View style={styles.heroRow}>
@@ -183,6 +226,24 @@ const styles = StyleSheet.create({
   },
   section: {
     gap: spacing.sm,
+  },
+  profileRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  avatar: {
+    width: 64,
+    height: 64,
+    borderRadius: radii.pill,
+    overflow: 'hidden',
+    backgroundColor: colors.backgroundAlt,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  profileInfo: {
+    flex: 1,
+    gap: spacing.xxs,
   },
   heroRow: {
     flexDirection: 'row',

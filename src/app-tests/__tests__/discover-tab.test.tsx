@@ -3,7 +3,7 @@ import { PropsWithChildren } from 'react';
 import { render, screen } from '@testing-library/react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
-import PlayTab from '../../../app/(tabs)/play';
+import DiscoverTab from '../../../app/(tabs)/discover';
 import { useBillingStore } from '@/billing/store';
 
 const mockUseContentPack = jest.fn();
@@ -41,7 +41,7 @@ const pack = {
   assets: [],
 };
 
-describe('PlayTab', () => {
+describe('DiscoverTab', () => {
   beforeEach(() => {
     useBillingStore.setState({ owned: [], catalog: [], status: 'loading' });
   });
@@ -59,7 +59,7 @@ describe('PlayTab', () => {
       refetch: jest.fn(),
     });
     mockUseActiveChild.mockReturnValue({ activeChildId: 'slot0', profile: null });
-    await render(<PlayTab />, { wrapper: SafeAreaWrapper });
+    await render(<DiscoverTab />, { wrapper: SafeAreaWrapper });
     expect(screen.getByText('Counting')).toBeTruthy();
     expect(screen.getByText('Levels 1 of 1')).toBeTruthy();
     expect(screen.getByTestId('recommendation-note')).toBeTruthy();
@@ -74,8 +74,8 @@ describe('PlayTab', () => {
       data: { ...pack, games: [] },
       refetch: jest.fn(),
     });
-    await render(<PlayTab />, { wrapper: SafeAreaWrapper });
-    expect(screen.getByText('Games arrive in a later stage')).toBeTruthy();
+    await render(<DiscoverTab />, { wrapper: SafeAreaWrapper });
+    expect(screen.getByText('Adventures arrive in a later stage')).toBeTruthy();
   });
 
   it('badges a premium game that is not owned', async () => {
@@ -92,7 +92,7 @@ describe('PlayTab', () => {
       refetch: jest.fn(),
     });
     mockUseActiveChild.mockReturnValue({ activeChildId: 'slot0', profile: null });
-    await render(<PlayTab />, { wrapper: SafeAreaWrapper });
+    await render(<DiscoverTab />, { wrapper: SafeAreaWrapper });
     expect(screen.getByTestId('premium-badge')).toBeTruthy();
     expect(screen.getByText('For parents')).toBeTruthy();
   });

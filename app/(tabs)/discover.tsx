@@ -22,7 +22,7 @@ import { palette } from '@/theme/palette';
 import { radii } from '@/theme/radii';
 import { spacing } from '@/theme/spacing';
 
-export default function PlayTab() {
+export default function DiscoverTab() {
   const router = useRouter();
   const contentPack = useContentPack();
   const { activeChildId } = useActiveChild();
@@ -43,7 +43,7 @@ export default function PlayTab() {
     return (
       <Screen>
         <EmptyState
-          title="Games arrive in a later stage"
+          title="Adventures arrive in a later stage"
           message="Head to the World tab to see what's ready to explore."
           actionLabel="View World"
           onAction={() => router.push('/world')}
@@ -56,7 +56,7 @@ export default function PlayTab() {
     return (
       <Screen>
         <EmptyState
-          title="Games arrive in a later stage"
+          title="Adventures arrive in a later stage"
           message="Head to the World tab to see what's ready to explore."
           actionLabel="View World"
           onAction={() => router.push('/world')}
@@ -70,11 +70,11 @@ export default function PlayTab() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <View style={styles.headings}>
-            <Text variant="title" style={styles.title} testID="play-title">
-              Choose a game
+            <Text variant="title" style={styles.title} testID="discover-title">
+              Discover
             </Text>
             <Text variant="caption" style={styles.subtitle}>
-              Pick a course, then jump straight to any unlocked level.
+              Browse every adventure, then jump straight to any level you have unlocked.
             </Text>
           </View>
         </View>
@@ -141,7 +141,7 @@ export default function PlayTab() {
               ) : null}
               <View style={styles.cta}>
                 <Text variant="label" color="primary">
-                  Play game →
+                  Start adventure →
                 </Text>
               </View>
             </GlowCard>

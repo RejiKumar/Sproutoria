@@ -19,6 +19,7 @@ function TabIcon({ emoji, focused }: { emoji: string; focused: boolean }) {
 export default function TabsLayout() {
   return (
     <Tabs
+      initialRouteName="world"
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.text,
@@ -30,32 +31,29 @@ export default function TabsLayout() {
         tabBarHideOnKeyboard: true,
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ focused }) => <TabIcon emoji="🏠" focused={focused} />,
-        }}
-      />
+      {/*
+        The world is the app's entry point, not a menu. `initialRouteName` makes WORLD what a child
+        lands on at cold launch, so "what do I do now" has one answer instead of three tabs.
+      */}
       <Tabs.Screen
         name="world"
         options={{
-          title: 'World',
+          title: 'WORLD',
           tabBarIcon: ({ focused }) => <TabIcon emoji="🌍" focused={focused} />,
         }}
       />
       <Tabs.Screen
-        name="play"
+        name="discover"
         options={{
-          title: 'Play',
-          tabBarIcon: ({ focused }) => <TabIcon emoji="🎮" focused={focused} />,
+          title: 'DISCOVER',
+          tabBarIcon: ({ focused }) => <TabIcon emoji="🧭" focused={focused} />,
         }}
       />
       <Tabs.Screen
-        name="progress"
+        name="me"
         options={{
-          title: 'Progress',
-          tabBarIcon: ({ focused }) => <TabIcon emoji="🏆" focused={focused} />,
+          title: 'ME',
+          tabBarIcon: ({ focused }) => <TabIcon emoji="🌱" focused={focused} />,
         }}
       />
     </Tabs>

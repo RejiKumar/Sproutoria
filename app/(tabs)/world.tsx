@@ -135,9 +135,9 @@ export default function WorldTab() {
             </Text>
           </View>
           <RoundControl
-            glyph="☰"
-            label="World options"
-            onPress={() => router.push('/play')}
+            glyph="🧭"
+            label="Discover adventures"
+            onPress={() => router.push('/discover')}
             testID="world-menu"
           />
         </View>

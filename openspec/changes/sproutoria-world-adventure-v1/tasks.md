@@ -24,14 +24,23 @@ gate title, the sign-in title, and the Gemini authoring prompt and response-sche
 
 ## 2. Navigation shell to WORLD / DISCOVER / ME
 
-- [ ] 2.1 Replace the four child tabs with three: `world.tsx`, `discover.tsx`, `me.tsx`. Set the launch
+- [x] 2.1 Replace the four child tabs with three: `world.tsx`, `discover.tsx`, `me.tsx`. Set the launch
   route to WORLD.
-- [ ] 2.2 Fold the old Play tab's browse function into DISCOVER (chapters and adventures) and the old
+- [x] 2.2 Fold the old Play tab's browse function into DISCOVER (chapters and adventures) and the old
   Progress tab's content into a section of ME, preserving their loading, empty, and error states.
-- [ ] 2.3 Keep the play route reachable as a pushed route from a world location and from an adventure
+- [x] 2.3 Keep the play route reachable as a pushed route from a world location and from an adventure
   stage; keep the parent gate route untouched.
-- [ ] 2.4 Add a test asserting exactly three child tabs exist, that none is labelled Home or Play, and
+- [x] 2.4 Add a test asserting exactly three child tabs exist, that none is labelled Home or Play, and
   that the launch route is WORLD.
+
+Notes: `git mv` preserved the history of the folded screens, so DISCOVER and ME read as renames rather
+than new files. The old Home tab was deleted outright: its "continue where you left off" and
+per-game list are already the world's `AdventurePath`, which is the argument for collapsing the shell
+in the first place. The world header's menu button now routes to `/discover`; the play route itself is
+unchanged and still pushed from a world node. `ME` gained a profile card (avatar, nickname, age band,
+stars, badges) with an explicit no-profile state, and the age band is rendered from the real
+`early | middle | late` union rather than invented ages. Chapter grouping inside DISCOVER waits for
+stage 3, which is what gives it something to list.
 
 ## 3. Chapters and world locations in the content model
 

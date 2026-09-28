@@ -6,9 +6,13 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { emptyProgression } from '@/progression';
 import { useProgressionStore } from '@/state/progressionStore';
-import ProgressTab from '../../../app/(tabs)/progress';
+import MeTab from '../../../app/(tabs)/me';
 
 const mockUseActiveChild = jest.fn();
+
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ push: jest.fn() }),
+}));
 
 jest.mock('@/parents', () => ({
   useActiveChild: () => mockUseActiveChild(),
@@ -29,10 +33,10 @@ function Wrapper({ children }: PropsWithChildren) {
 }
 
 function renderTab() {
-  return render(<ProgressTab />, { wrapper: Wrapper });
+  return render(<MeTab />, { wrapper: Wrapper });
 }
 
-describe('ProgressTab', () => {
+describe('MeTab', () => {
   afterEach(() => {
     jest.clearAllMocks();
     useProgressionStore.setState({
