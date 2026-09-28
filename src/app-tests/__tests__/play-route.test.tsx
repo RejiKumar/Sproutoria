@@ -202,6 +202,7 @@ describe('PlayRoute', () => {
           updatedAt: null,
           rewardedUnlocks: [],
           completedSessionIds: [],
+          startedLevelIds: [],
         },
       },
     });
@@ -220,6 +221,31 @@ describe('PlayRoute', () => {
         level: expect.objectContaining({ id: 'level-2' }),
       }),
     );
+  });
+
+  it('marks the level started so the world can show it in progress', async () => {
+    mockUseContentPack.mockReturnValue({
+      isPending: false,
+      isError: false,
+      error: null,
+      data: pack,
+      refetch: jest.fn(),
+    });
+    const startSession = jest.fn();
+    mockStore.mockImplementation((selector: (state: Record<string, unknown>) => unknown) =>
+      selector({
+        session: null,
+        startSession,
+        submitAnswer: jest.fn(),
+        done: jest.fn(),
+      }),
+    );
+    await render(<PlayRoute />, { wrapper: SafeAreaWrapper });
+    expect(startSession).toHaveBeenCalledTimes(1);
+    // `markStarted` is an action on the real store, so assert the state it left behind.
+    expect(useProgressionStore.getState().progressByChild.slot0?.startedLevelIds).toEqual([
+      'level-1',
+    ]);
   });
 
   it('locks a premium game the account does not own and starts no session', async () => {

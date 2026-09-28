@@ -50,6 +50,13 @@ export interface ProgressionState {
    * the same completed session (re-render, navigation, restart, offline sync retry) is a no-op.
    */
   completedSessionIds: string[];
+  /**
+   * Level ids the child has started but not yet completed, so `levelAccess` can report
+   * `in-progress` without a screen inferring it. Cleared by `applySessionOutcome`, so an id here
+   * always means "open, not finished". A level that was already played stays playable whether or not
+   * it is listed, which is why this is an enhancement and never a gate.
+   */
+  startedLevelIds: string[];
 }
 
 export interface SessionOutcome {
@@ -79,13 +86,15 @@ export function emptyProgression(): ProgressionState {
     updatedAt: null,
     rewardedUnlocks: [],
     completedSessionIds: [],
+    startedLevelIds: [],
   };
 }
 
 /**
- * Normalises a persisted blob that may predate `rewardedUnlocks` / `completedSessionIds`, or that
- * came back with them missing or malformed. Totals and every other field are preserved as-is; only
- * the two additive arrays are repaired, so an older row hydrates instead of crashing.
+ * Normalises a persisted blob that may predate `rewardedUnlocks` / `completedSessionIds` /
+ * `startedLevelIds`, or that came back with them missing or malformed. Totals and every other field
+ * are preserved as-is; only the additive arrays are repaired, so an older row hydrates instead of
+ * crashing.
  */
 export function normaliseProgression(raw: unknown): ProgressionState {
   const base = emptyProgression();
@@ -110,6 +119,7 @@ export function normaliseProgression(raw: unknown): ProgressionState {
     updatedAt: typeof value.updatedAt === 'number' ? value.updatedAt : null,
     rewardedUnlocks: stringArray(value.rewardedUnlocks),
     completedSessionIds: stringArray(value.completedSessionIds),
+    startedLevelIds: stringArray(value.startedLevelIds),
   };
 }
 

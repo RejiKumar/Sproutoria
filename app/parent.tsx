@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -25,6 +25,7 @@ import { AvatarBadge } from '@/design-system/AvatarBadge';
 import { Button } from '@/design-system/Button';
 import { Screen } from '@/design-system/Screen';
 import { Text } from '@/design-system/Text';
+import { FREE_LEVEL_LIMIT, emptyProgression, levelAccess } from '@/progression';
 import { useProgressionStore } from '@/state/progressionStore';
 import { requestAppSync } from '@/sync/runtime';
 import {
@@ -204,6 +205,100 @@ function ChildList() {
   );
 }
 
+/**
+ * Reward levels are the levels past the free range. `recordUnlock` is the one place a gate opens, so
+ * it lives here on the parent surface rather than on the child's world: a parent approving an unlock
+ * is the sole path, which is also the path a rewarded-ad provider would write to once one exists.
+ */
+function RewardLevelsSection() {
+  const { data: children = [], isLoading } = useChildProfiles();
+  const { data: pack } = useContentPack();
+  const progressByChild = useProgressionStore(useShallow((state) => state.progressByChild));
+  const recordUnlock = useProgressionStore((state) => state.recordUnlock);
+
+  /**
+   * Only the reward levels this child is actually waiting on, not every level past the free range.
+   * Listing all of them would be a wall of buttons — 50 rows on the bundled pack — most of which open
+   * a level the child cannot reach yet. A row appears when the level is still `gated` (waiting on its
+   * own reward) or the child already holds the unlock, so the list stays in step with the gate the
+   * child sees and an approval does not make the row disappear.
+   */
+  const rewardRows = useMemo(() => {
+    if (!pack) {
+      return [];
+    }
+    return children.map((child) => {
+      const progress = progressByChild[child.childId] ?? emptyProgression();
+      const unlocked = new Set(progress.rewardedUnlocks);
+      const rows = pack.levels
+        .filter((level) => level.order > FREE_LEVEL_LIMIT)
+        .map((level) => ({
+          level,
+          gameName: pack.games.find((entry) => entry.id === level.gameId)?.name ?? level.gameId,
+          access: levelAccess(pack, progress, level),
+          isUnlocked: unlocked.has(level.id),
+        }))
+        .filter((row) => row.access === 'gated' || row.isUnlocked);
+      return { child, rows };
+    });
+  }, [children, pack, progressByChild]);
+
+  if (isLoading || !pack) {
+    return null;
+  }
+
+  return (
+    <View style={styles.dashboard}>
+      <Text variant="heading">Reward levels</Text>
+      <Text variant="caption" color="textMuted">
+        Levels past {FREE_LEVEL_LIMIT} need a reward before{' '}
+        {children.length === 1 ? 'your child' : 'a child'} can play them. Each one opens as soon as
+        the level before it has been played.
+      </Text>
+      {children.length === 0 ? (
+        <Text variant="caption" color="textMuted" style={styles.empty}>
+          Add a child profile to unlock reward levels.
+        </Text>
+      ) : (
+        rewardRows.map(({ child, rows }) => (
+          <View
+            key={child.childId}
+            style={styles.rewardGroup}
+            testID={`reward-levels-${child.childId}`}
+          >
+            <Text variant="label">{child.nickname}</Text>
+            {rows.length === 0 ? (
+              <Text variant="caption" color="textMuted" style={styles.empty}>
+                No reward levels are waiting yet.
+              </Text>
+            ) : (
+              rows.map(({ level, gameName, isUnlocked }) => (
+                <View key={level.id} style={styles.rewardRow}>
+                  <Text variant="caption" style={styles.rewardLabel}>
+                    {gameName} level {level.order}
+                  </Text>
+                  {isUnlocked ? (
+                    <Text variant="caption" color="textMuted" style={styles.empty}>
+                      unlocked
+                    </Text>
+                  ) : (
+                    <Button
+                      label="Unlock"
+                      variant="secondary"
+                      onPress={() => recordUnlock(level.id, child.childId)}
+                      accessibilityLabel={`Unlock ${gameName} level ${level.order} for ${child.nickname}`}
+                    />
+                  )}
+                </View>
+              ))
+            )}
+          </View>
+        ))
+      )}
+    </View>
+  );
+}
+
 function DashboardSection() {
   const { data: children = [], isLoading } = useChildProfiles();
   const { data: pack } = useContentPack();
@@ -253,6 +348,7 @@ export default function ParentHomeScreen() {
           <ChildList />
           <AddChildForm />
           <DashboardSection />
+          <RewardLevelsSection />
           <ContentStatus />
           <ContentSafetySummary />
           <ParentShop />
@@ -267,6 +363,15 @@ export default function ParentHomeScreen() {
 const styles = StyleSheet.create({
   content: { paddingVertical: spacing.lg, gap: spacing.lg },
   dashboard: { gap: spacing.sm },
+  rewardGroup: { gap: spacing.xxs, marginTop: spacing.xs },
+  rewardRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    paddingVertical: spacing.xxs,
+  },
+  rewardLabel: { flex: 1 },
   header: { gap: spacing.xxs },
   signOut: { alignSelf: 'flex-start', marginTop: spacing.xs },
   childList: { gap: spacing.xs },

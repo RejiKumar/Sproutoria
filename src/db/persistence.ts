@@ -62,6 +62,41 @@ export async function persistProgressAfterOutcome(input: PersistOutcomeInput): P
   requestAppSync();
 }
 
+export interface PersistStateInput {
+  /** Current signed-in parent; when null the change stays fully local + outbox. */
+  parentUid: string | null;
+  childId: string;
+  nextState: ProgressionState;
+  /** When the change happened, used for the blob timestamp and outbox ordering. */
+  changedAt: number;
+}
+
+/**
+ * Persists a progression change that is not a completed session — a reward-gate unlock, for example.
+ * It writes the same progression blob and enqueues the same idempotent progression sync, but records
+ * no session row: nothing was played, so a sessions row would report a game the child never ran.
+ */
+export async function persistProgressState(input: PersistStateInput): Promise<void> {
+  const repos = await getRepositories();
+  const { revision } = await repos.progression.upsert(
+    input.parentUid ?? '',
+    input.childId,
+    input.nextState,
+    input.changedAt,
+  );
+  if (!input.parentUid) {
+    return;
+  }
+  await enqueueProgressionSync(
+    repos,
+    input.parentUid,
+    input.childId,
+    { revision, state: input.nextState },
+    input.changedAt,
+  );
+  requestAppSync();
+}
+
 /** Loads every locally stored progression blob for a parent (startup hydration). */
 export async function loadProgressionForParent(
   parentUid: string,

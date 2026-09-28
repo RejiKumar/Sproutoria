@@ -5,10 +5,13 @@ import {
   findLevel,
   FREE_LEVEL_LIMIT,
   hasRewardedUnlock,
+  inProgressLevelIds,
   isGameComplete,
+  isPlayableAccess,
   levelAccess,
   levelHasBeenPlayed,
   levelIsAccessible,
+  levelIsInProgress,
   levelPlays,
   levelsForGame,
   nextPlayableLevel,
@@ -16,7 +19,7 @@ import {
   totalLevelCount,
   unlockedLevelCount,
 } from '@/progression/levelGate';
-import { applySessionOutcome } from '@/progression/rules';
+import { applySessionOutcome, markLevelStarted } from '@/progression/rules';
 import { emptyProgression, type ProgressionState, type SessionOutcome } from '@/progression/types';
 
 import { buildPack } from './fixtures';
@@ -136,6 +139,86 @@ describe('levelAccess', () => {
       questionIds: [],
     };
     expect(levelAccess(pack, playedUpTo(pack, 1), orphan)).toBe('locked');
+  });
+});
+
+describe('the level lifecycle is total', () => {
+  const pack = packWithLevels(12);
+
+  it('reports a level the child has opened but not finished as in-progress', () => {
+    const level2 = pack.levels.find((level) => level.order === 2)!;
+    const state = markLevelStarted(playedUpTo(pack, 1), level2.id);
+    expect(levelAccess(pack, state, level2)).toBe('in-progress');
+    expect(levelIsInProgress(state, level2)).toBe(true);
+    expect(inProgressLevelIds(pack, state)).toEqual([level2.id]);
+  });
+
+  it('reports a completed level as mastered, whether or not it was ever marked started', () => {
+    const level2 = pack.levels.find((level) => level.order === 2)!;
+    // `playedUpTo` never marks anything started, so this proves `mastered` comes from the play
+    // history and not from the started set.
+    expect(levelAccess(pack, playedUpTo(pack, 2), level2)).toBe('mastered');
+  });
+
+  it('clears in-progress when the level is completed', () => {
+    const level2 = pack.levels.find((level) => level.order === 2)!;
+    const started = markLevelStarted(playedUpTo(pack, 1), level2.id);
+    const finished = applySessionOutcome(started, outcomeFor(level2.id, 2), pack);
+    expect(finished.startedLevelIds).not.toContain(level2.id);
+    expect(inProgressLevelIds(pack, finished)).toEqual([]);
+    expect(levelAccess(pack, finished, level2)).toBe('mastered');
+  });
+
+  it('keeps a started level reachable so a child can resume or replay it', () => {
+    const level2 = pack.levels.find((level) => level.order === 2)!;
+    expect(isPlayableAccess('in-progress')).toBe(true);
+    expect(isPlayableAccess('mastered')).toBe(true);
+    expect(levelIsAccessible(pack, markLevelStarted(playedUpTo(pack, 1), level2.id), level2)).toBe(
+      true,
+    );
+    expect(levelIsAccessible(pack, playedUpTo(pack, 2), level2)).toBe(true);
+  });
+
+  it('does not let a started id open a level the child cannot reach', () => {
+    // Level 12 is gated and its predecessor unplayed. Marking it started must not override either
+    // rule, or a screen would offer a level the play route refuses.
+    const level12 = pack.levels.find((level) => level.order === 12)!;
+    const state = markLevelStarted(playedUpTo(pack, 1), level12.id);
+    expect(levelAccess(pack, state, level12)).toBe('gated');
+    expect(levelIsAccessible(pack, state, level12)).toBe(false);
+  });
+
+  it('reports a new level past the free range as unlocked once its reward is recorded', () => {
+    const level12 = pack.levels.find((level) => level.order === 12)!;
+    const state = markLevelStarted(withUnlock(playedUpTo(pack, 11), level12.id), level12.id);
+    expect(levelAccess(pack, state, level12)).toBe('in-progress');
+    expect(levelAccess(pack, withUnlock(playedUpTo(pack, 11), level12.id), level12)).toBe(
+      'unlocked',
+    );
+  });
+
+  it('classifies all six states and nothing else', () => {
+    const level2 = pack.levels.find((level) => level.order === 2)!;
+    const level12 = pack.levels.find((level) => level.order === 12)!;
+    const states = new Set([
+      levelAccess(pack, emptyProgression(), level2), // locked
+      levelAccess(pack, playedUpTo(pack, 1), level2), // free
+      levelAccess(pack, markLevelStarted(playedUpTo(pack, 1), level2.id), level2), // in-progress
+      levelAccess(pack, playedUpTo(pack, 2), level2), // mastered
+      levelAccess(pack, playedUpTo(pack, 11), level12), // gated
+      levelAccess(pack, withUnlock(playedUpTo(pack, 11), level12.id), level12), // unlocked
+    ]);
+    expect([...states].sort()).toEqual(
+      ['free', 'gated', 'in-progress', 'locked', 'mastered', 'unlocked'].sort(),
+    );
+  });
+
+  it('marks a level started at most once and changes nothing else', () => {
+    const level2 = pack.levels.find((level) => level.order === 2)!;
+    const once = markLevelStarted(emptyProgression(), level2.id);
+    expect(markLevelStarted(once, level2.id)).toBe(once);
+    expect(once.totalXp).toBe(0);
+    expect(once.games).toEqual({});
   });
 });
 

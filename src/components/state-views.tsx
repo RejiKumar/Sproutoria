@@ -31,9 +31,14 @@ export function isOfflineError(error: unknown): boolean {
   return OFFLINE_HINTS.some((hint) => haystack.includes(hint));
 }
 
-export function LoadingState({ label = 'Loading…' }: { label?: string }) {
+/**
+ * The three explicit surface states, shared so no screen invents its own. Each takes an optional
+ * `testID` because a screen asserting "this surface shows an error" needs to name the state it is
+ * looking for, and hard-coding one id here would make every surface's test ambiguous.
+ */
+export function LoadingState({ label = 'Loading…', testID }: { label?: string; testID?: string }) {
   return (
-    <View style={styles.center}>
+    <View style={styles.center} testID={testID ?? 'loading-state'}>
       <ActivityIndicator color={colors.primary} />
       <Text variant="caption" color="textMuted">
         {label}
@@ -47,14 +52,16 @@ export function EmptyState({
   message,
   actionLabel,
   onAction,
+  testID,
 }: {
   title: string;
   message?: string;
   actionLabel?: string;
   onAction?: () => void;
+  testID?: string;
 }) {
   return (
-    <View style={styles.center}>
+    <View style={styles.center} testID={testID ?? 'empty-state'}>
       <Text variant="heading" style={styles.centered}>
         {title}
       </Text>
@@ -74,10 +81,18 @@ export function EmptyState({
   );
 }
 
-export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+export function ErrorState({
+  error,
+  onRetry,
+  testID,
+}: {
+  error: unknown;
+  onRetry?: () => void;
+  testID?: string;
+}) {
   const offline = isOfflineError(error);
   return (
-    <View style={styles.center}>
+    <View style={styles.center} testID={testID ?? 'error-state'}>
       <Text variant="heading" style={styles.centered}>
         {offline ? "You're offline" : 'Something went wrong'}
       </Text>

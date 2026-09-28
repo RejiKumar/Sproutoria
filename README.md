@@ -481,6 +481,46 @@ questionId}`) is set on submit and cleared on start/done; a `FeedbackBanner` pul
   (`src/content/__tests__/refresh.test.ts`, `service.test.ts`) now derive their versions relative to
   the bundled pack, so the next content bump will not silently invalidate them.
 
+## Stage 4 (Sproutoria): world state and the level lifecycle
+
+- **`LevelAccess` is total over the session lifecycle.** `src/progression/levelGate.ts` now reports one
+  of `free`, `in-progress`, `mastered`, `unlocked`, `gated`, or `locked`, and a screen can render a
+  level's whole situation from that value alone — no caption or label is ever string-matched to
+  derive a state. `isPlayableAccess`, `levelIsInProgress`, and `inProgressLevelIds` sit alongside it,
+  and `levelIsAccessible` keeps free, in-progress, mastered, and unlocked levels playable so a child
+  can always return to something they started.
+- **A start is persisted, an outcome replaces it.** `ProgressionState.startedLevelIds` survives a
+  restart: the world derives its state from persisted progression, so an in-memory-only start would
+  make `in-progress` unobservable after a relaunch and silently drop the child back to `free`.
+  `recordOutcome` drops the id on completion, and `markStarted` is idempotent — re-opening a level
+  queues no second write. Neither appends a session row, because neither means a level was played.
+- **World state is a pure derivation, not a store.** `src/world/world.ts` adds `LocationDevelopment`,
+  `LocationStage`, and `buildLocationStates`, computing `untouched`/`sprouting`/`growing`/`flourishing`
+  from the pack, the child's persisted progression, and a location id. There is no in-memory world
+  store and deriving state writes nothing. ME and WORLD read reward totals through the single shared
+  `worldResources()` selector, so the two surfaces cannot disagree.
+- **A place grows from every skill practised there, not just its primary one.** A game has exactly one
+  home (`locationForGame`, through its primary skill), but a place counts every game that develops its
+  skill — so Pattern Builder grows both Puzzle Peaks and Creation Garden. Place totals therefore
+  overlap and legitimately exceed the 60 bundled levels (12 / 12 / 12 / 24 / 12).
+- **Reward levels open through one provider-neutral action.** The parent's `RewardLevelsSection` in
+  `app/parent.tsx` writes `rewardedUnlocks` through `recordUnlock`, which is durable and idempotent
+  and, like a start, appends no session row. It lists only the levels a child is actually waiting on —
+  `gated` levels plus ones already unlocked — rather than every level past the free limit, which would
+  be 50 rows on the bundled pack. No ad provider exists, so this is not rewarded-ad behaviour and
+  production ads stay disabled. Pressing a gated node on WORLD no longer navigates to a different
+  level; it renders `world-gate-notice` saying a parent unlocks it, because silently substituting
+  another level would look like the gate was ignored.
+- **Explicit states on both surfaces.** WORLD and ME render the shared `LoadingState`, `EmptyState`,
+  and `ErrorState`, and the shared views take an optional `testID` defaulting to `loading-state`,
+  `empty-state`, and `error-state` so a test can assert the state rather than the prose.
+- **Tests**: eight lifecycle cases in `src/progression/__tests__/levelGate.test.ts`, reward-gate rules
+  in `unlocks.test.ts`, store durability in `src/state/__tests__/progressionStore.test.ts` (including a
+  cold-restart assertion that an interrupted level still reports `in-progress`), per-game /
+  loading / empty / error / gate coverage in `src/app-tests/__tests__/world-tab.test.tsx`, the parent
+  unlock action in `parent-route.test.tsx`, and ME error/empty coverage in
+  `src/components/__tests__/MeTab.test.tsx`.
+
 ## Stage 08: world building
 
 - **A seeded child world** in `src/data/bundled/content-pack.json` (`0.2.0`,

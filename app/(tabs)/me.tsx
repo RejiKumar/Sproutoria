@@ -14,7 +14,12 @@ import { SkillPill } from '@/game-ui/SkillPill';
 import { gameGlyph } from '@/game-ui/meta';
 import { useActiveChild } from '@/parents';
 import type { AgeBand } from '@/parents/types/profile';
-import { achievementsEarned, unlockedLevelCount, totalLevelCount } from '@/progression';
+import {
+  achievementsEarned,
+  totalLevelCount,
+  unlockedLevelCount,
+  worldResources,
+} from '@/progression';
 import { selectChildProgress, useProgressionStore } from '@/state/progressionStore';
 import { colors } from '@/theme/colors';
 import { palette } from '@/theme/palette';
@@ -61,7 +66,10 @@ export default function MeTab() {
   );
   const hasPlays = Object.values(progress.games).some((game) => game.plays > 0);
   const maxStars = pack.games.reduce((sum, game) => sum + totalLevelCount(pack, game.id) * 3, 0);
-  const starsProgress = maxStars > 0 ? progress.totalStars / maxStars : 0;
+  // The same selector WORLD reads, so the two surfaces cannot show different totals for the same
+  // child. Reading `progress.totalStars` here instead would be a second, independent path.
+  const resources = worldResources(pack, progress);
+  const starsProgress = maxStars > 0 ? resources.stars / maxStars : 0;
 
   return (
     <Screen>
@@ -111,13 +119,13 @@ export default function MeTab() {
               testID="progress-stars-ring"
             >
               <Text variant="title" color="text">
-                {progress.totalStars}
+                {resources.stars}
               </Text>
             </ProgressRing>
             <View style={styles.heroInfo}>
-              <Text variant="heading">{progress.totalXp} XP</Text>
-              <Text variant="caption" color="textMuted">
-                {progress.totalXp} XP · {progress.totalStars} stars
+              <Text variant="heading">{resources.points} XP</Text>
+              <Text variant="caption" color="textMuted" testID="me-totals">
+                {`${resources.points} XP · ${resources.stars} stars`}
               </Text>
               {!hasPlays ? (
                 <Text variant="caption" color="textMuted">

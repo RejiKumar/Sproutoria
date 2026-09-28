@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -10,19 +11,23 @@ import { WorldMap } from '@/components/WorldMap';
 import { Text } from '@/design-system/Text';
 import { Screen } from '@/design-system/Screen';
 import { BrandMark } from '@/design-system/BrandMark';
+import { findGame } from '@/game';
 import { GameTopBar, RoundControl } from '@/game-ui/GameTopBar';
+import { GlowCard } from '@/game-ui/GlowCard';
 import { ResourceBar } from '@/game-ui/ResourceBar';
 import { AdventurePath, type AdventureNode } from '@/game-ui/AdventurePath';
 import { gameGlyph, skillColor } from '@/game-ui/meta';
 import { useActiveChild } from '@/parents';
 import {
   hasPlayedGame,
+  isPlayableAccess,
   levelAccess,
   recommendedLevel,
   totalLevelCount,
   unlockedLevelCount,
   worldResources,
   type LevelAccess,
+  type RecommendedLevel,
 } from '@/progression';
 import { selectChildProgress, useProgressionStore } from '@/state/progressionStore';
 import { selectPreferences, usePreferencesStore } from '@/state/preferencesStore';
@@ -30,12 +35,21 @@ import { glowStyle, hexToRgba } from '@/theme/glow';
 import { palette } from '@/theme/palette';
 import { radii } from '@/theme/radii';
 import { spacing } from '@/theme/spacing';
-import { buildWorldState } from '@/world';
+import {
+  buildLocationStates,
+  buildWorldState,
+  type LocationDevelopment,
+  type LocationStage,
+} from '@/world';
 
 export default function WorldTab() {
   const router = useRouter();
   const contentPack = useContentPack();
   const { activeChildId, profile } = useActiveChild();
+  // A gated node explains itself instead of navigating: the play route would refuse the level and
+  // silently start a different one, so tapping "Unlock with a reward" must not look like it started
+  // the level the child asked for.
+  const [gateNotice, setGateNotice] = useState<string | null>(null);
   const preferences = usePreferencesStore(
     useShallow((state) => selectPreferences(state, activeChildId)),
   );
@@ -80,17 +94,20 @@ export default function WorldTab() {
   const mascot = pack && profile ? characterForAvatar(profile.avatarId, pack.characters) : null;
   const completed = games.filter((game) => hasPlayedGame(progress, game.id));
   const resources = worldResources(pack!, progress, world.id);
+  const locations = buildLocationStates(pack!, progress);
 
   /**
-   * Every game gets its own level and its own primary action, derived from that game's access
-   * state. "Play now" used to be emitted for a single hardcoded current game, which is why exactly
-   * one node ever offered it; it is now simply the caption for the current accessible level.
+   * Every game gets its own level and its own primary action. The node's situation comes from the
+   * `levelAccess` value, never from matching the caption: a caption is wording, and branching on it
+   * is how a reworded string silently turns a playable level into a locked one. `isPlayableAccess`
+   * is the same predicate the play route uses to start a level, so a node cannot offer something
+   * the route would refuse.
    */
   const nodes: AdventureNode[] = games.map((game) => {
     const recommendation = recommendedLevel(pack!, progress, game.id);
     const level = recommendation.level;
     const access: LevelAccess = level ? levelAccess(pack!, progress, level) : 'locked';
-    const playable = access === 'free' || access === 'unlocked';
+    const playable = isPlayableAccess(access);
     const levelNumber = level?.order ?? 1;
     const state: AdventureNode['state'] = recommendation.isComplete
       ? 'done'
@@ -103,13 +120,7 @@ export default function WorldTab() {
       id: game.id,
       label: game.name,
       glyph: gameGlyph(game.kind),
-      caption: recommendation.isComplete
-        ? `All ${totalLevelCount(pack!, game.id)} levels done`
-        : playable
-          ? `Level ${levelNumber} · Play now`
-          : recommendation.needsReward
-            ? `Level ${levelNumber} · Unlock with a reward`
-            : `Level ${levelNumber} · Locked`,
+      caption: nodeCaption(recommendation, access, levelNumber, totalLevelCount(pack!, game.id)),
       state,
       tone: skillColor(game.skillIds),
     };
@@ -161,18 +172,141 @@ export default function WorldTab() {
             nodes={nodes}
             mascot={mascot && pack ? { character: mascot, pack } : null}
             onPressNode={(id) => {
-              // Start the level this node advertises, not always the first one.
               const recommendation = recommendedLevel(pack!, progress, id);
-              const order = recommendation.level?.order;
-              router.push(order ? `/play/${id}?level=${order}` : `/play/${id}`);
+              const level = recommendation.level;
+              const access = level ? levelAccess(pack!, progress, level) : 'locked';
+              if (access === 'gated') {
+                const game = findGame(pack!, id);
+                setGateNotice(
+                  `${game?.name ?? 'That adventure'} level ${level?.order ?? 1} is a reward level. ` +
+                    'A parent unlocks it from the parent area.',
+                );
+                return;
+              }
+              if (!isPlayableAccess(access)) {
+                return;
+              }
+              setGateNotice(null);
+              // Start the level this node advertises, not always the first one.
+              if (level) {
+                router.push(`/play/${id}?level=${level.order}`);
+              } else {
+                router.push(`/play/${id}`);
+              }
             }}
           />
         </View>
 
+        {gateNotice ? (
+          <View style={styles.gateNotice} testID="world-gate-notice">
+            <Text variant="caption" style={styles.gateNoticeText}>
+              {gateNotice}
+            </Text>
+            <RoundControl
+              glyph="✕"
+              label="Dismiss"
+              onPress={() => setGateNotice(null)}
+              testID="world-gate-notice-dismiss"
+            />
+          </View>
+        ) : null}
+
         <WorldMap worldName={world.name} state={worldState} />
+
+        {/*
+          The places are the world, not a legend: each one's growth is derived from the child's own
+          persisted play, so it cannot claim a stage the child has not earned. A pack without authored
+          locations gets a defined empty state rather than a blank area or a crash.
+        */}
+        <View style={styles.locations} testID="world-locations">
+          <Text variant="label" style={styles.locationsHeading}>
+            Your places
+          </Text>
+          {locations.length === 0 ? (
+            <Text variant="caption" color="textMuted" style={styles.locationsEmpty}>
+              Places arrive with the content pack.
+            </Text>
+          ) : (
+            locations.map((place) => (
+              <GlowCard
+                key={place.location.id}
+                tone={skillColor(
+                  place.gameIds.flatMap(
+                    (id) => pack!.games.find((g) => g.id === id)?.skillIds ?? [],
+                  ),
+                )}
+                testID={`place-${place.location.id}`}
+              >
+                <View style={styles.placeRow}>
+                  <Text variant="heading" style={styles.placeEmblem}>
+                    {place.location.emblem ?? '🌱'}
+                  </Text>
+                  <View style={styles.placeInfo}>
+                    <Text variant="label" style={styles.placeName}>
+                      {place.location.name}
+                    </Text>
+                    {place.location.description ? (
+                      <Text variant="caption" color="textMuted">
+                        {place.location.description}
+                      </Text>
+                    ) : null}
+                    <Text
+                      variant="caption"
+                      color="textMuted"
+                      testID={`place-${place.location.id}-status`}
+                    >
+                      {placeCaption(place)}
+                    </Text>
+                  </View>
+                  <View
+                    accessibilityElementsHidden
+                    importantForAccessibility="no-hide-descendants"
+                    style={styles.placeStageBox}
+                    testID={`place-${place.location.id}-stage`}
+                  >
+                    <Text variant="label" style={STAGE_STYLE[place.stage]}>
+                      {STAGE_GLYPH[place.stage]}
+                    </Text>
+                  </View>
+                </View>
+              </GlowCard>
+            ))
+          )}
+        </View>
       </ScrollView>
     </Screen>
   );
+}
+
+/**
+ * How grown a place looks. Driven by completion only, never by a timer or a play count, so the
+ * picture always matches what the child actually finished.
+ */
+const STAGE_GLYPH: Record<LocationStage, string> = {
+  untouched: '🌰',
+  sprouting: '🌱',
+  growing: '🌿',
+  flourishing: '🌳',
+};
+
+const STAGE_STYLE: Record<LocationStage, { color: string }> = {
+  untouched: { color: hexToRgba(palette.gameSnow, 0.45) },
+  sprouting: { color: palette.sproutMeadow },
+  growing: { color: palette.gameGold },
+  flourishing: { color: palette.gameBlueBright },
+};
+
+function placeCaption(place: LocationDevelopment): string {
+  if (place.totalLevels === 0) {
+    return 'No levels to explore here yet';
+  }
+  if (place.isComplete) {
+    return `All ${place.totalLevels} levels explored`;
+  }
+  if (place.inProgressLevels > 0) {
+    return `${place.playedLevels} of ${place.totalLevels} explored · ${place.inProgressLevels} in progress`;
+  }
+  return `${place.playedLevels} of ${place.totalLevels} explored`;
 }
 
 function completionFraction(
@@ -188,6 +322,32 @@ function completionFraction(
     0,
   );
   return total > 0 ? Math.min(1, unlocked / total) : 0;
+}
+
+/**
+ * The caption a node shows. Purely a rendering of the `LevelAccess` value: it is written *from* the
+ * access and never read back, so rewording it cannot change which nodes are playable.
+ */
+function nodeCaption(
+  recommendation: RecommendedLevel,
+  access: LevelAccess,
+  levelNumber: number,
+  totalLevels: number,
+): string {
+  if (recommendation.isComplete) {
+    return `All ${totalLevels} levels done`;
+  }
+  if (isPlayableAccess(access)) {
+    return access === 'mastered'
+      ? `Level ${levelNumber} · Play again`
+      : access === 'in-progress'
+        ? `Level ${levelNumber} · Keep going`
+        : `Level ${levelNumber} · Play now`;
+  }
+  if (access === 'gated') {
+    return `Level ${levelNumber} · Unlock with a reward`;
+  }
+  return `Level ${levelNumber} · Locked`;
 }
 
 const styles = StyleSheet.create({
@@ -225,4 +385,28 @@ const styles = StyleSheet.create({
     height: 140,
     borderRadius: radii.pill,
   },
+  locations: { gap: spacing.sm },
+  gateNotice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: hexToRgba(palette.gameGold, 0.5),
+    backgroundColor: hexToRgba(palette.gameDeep, 0.7),
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
+  locationsHeading: { color: hexToRgba(palette.gameSnow, 0.8) },
+  gateNoticeText: { flex: 1, color: palette.gameSnow },
+  locationsEmpty: { color: hexToRgba(palette.gameSnow, 0.66) },
+  placeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  placeEmblem: { width: 40, textAlign: 'center' },
+  placeInfo: { flex: 1, gap: spacing.xxs },
+  placeName: { color: palette.gameSnow },
+  placeStageBox: { width: 32, alignItems: 'center' },
 });

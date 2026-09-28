@@ -49,7 +49,7 @@ Status legend: `[x]` done and covered by a test, `[~]` implemented but incomplet
 - [x] 2.10a `toQuestionFragments` translates the model's `correctAnswer` into the engine's option
       ordering (`pick-one` → correct option first), because `evaluateAnswer` reads the answer from
       `options` and display shuffles options anyway
-- [ ] 2.11 README: document `content:generate`, the key, the model override, and the guarantee that
+- [x] 2.11 README: document `content:generate`, the key, the model override, and the guarantee that
       generation is offline and never runs in the app
 
 ## 3. Level access rule (free 1–10, rewarded 11+)
@@ -143,7 +143,7 @@ Status legend: `[x]` done and covered by a test, `[~]` implemented but incomplet
 - [x] 8.4 `npx expo-doctor` (21/21) and `npm run openspec:validate` (22 passed, 0 failed)
 - [ ] 8.5 Manual Android verification: blocked — the OnePlus device has no child profile and needs
       parent Firebase sign-in, and no emulator is currently running
-- [ ] 8.6 Update `README.md` (level structure, free vs gated levels, reward values, content commands,
+- [x] 8.6 Update `README.md` (level structure, free vs gated levels, reward values, content commands,
       `content:generate`)
 - [x] 8.7 Committed locally on `qa`; never pushed
 

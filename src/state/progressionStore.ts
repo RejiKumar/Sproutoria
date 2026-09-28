@@ -2,9 +2,15 @@ import { create } from 'zustand';
 
 import { useAuthStore } from '@/auth/store';
 import type { ContentPack } from '@/data/model/content';
-import { persistProgressAfterOutcome } from '@/db/persistence';
+import { persistProgressAfterOutcome, persistProgressState } from '@/db/persistence';
 import type { SessionResult } from '@/game/types';
-import { applySessionOutcome, emptyProgression, outcomeFromResult } from '@/progression';
+import {
+  applySessionOutcome,
+  emptyProgression,
+  markLevelStarted,
+  markRewardUnlock,
+  outcomeFromResult,
+} from '@/progression';
 import {
   normaliseProgression,
   type ProgressionState,
@@ -21,6 +27,8 @@ export interface ProgressionStore {
   isHydrated: boolean;
   progressByChild: Record<string, ProgressionState>;
   hydrate: (entries: Record<string, ProgressionState>) => void;
+  markStarted: (levelId: string, childId: string | null, startedAt?: number) => void;
+  recordUnlock: (levelId: string, childId: string | null, unlockedAt?: number) => void;
   recordOutcome: (outcome: SessionOutcome, pack: ContentPack, childId: string | null) => void;
   recordResult: (
     result: SessionResult,
@@ -53,6 +61,64 @@ export const useProgressionStore = create<ProgressionStore>()((set) => ({
       }
       return { progressByChild, isHydrated: true };
     }),
+
+  /**
+   * Marks a level as opened, so `in-progress` survives a restart. The world derives its state from
+   * persisted progression, so a start that lived only in memory would make the `in-progress` access
+   * state unobservable after a relaunch and would silently drop the child back to `free`. No session
+   * row is written because nothing has been played yet; `recordOutcome` writes the completion and
+   * drops the id.
+   */
+  markStarted: (levelId, childId, startedAt = Date.now()) => {
+    if (!childId) {
+      return;
+    }
+    const current = normaliseProgression(
+      useProgressionStore.getState().progressByChild[childId] ?? emptyProgression(),
+    );
+    const next = markLevelStarted(current, levelId);
+    if (next === current) {
+      return;
+    }
+    set((state: ProgressionStore) => ({
+      progressByChild: { ...state.progressByChild, [childId]: next },
+    }));
+    void persistProgressState({
+      parentUid: currentParentUid(),
+      childId,
+      nextState: next,
+      changedAt: startedAt,
+    }).catch(() => undefined);
+  },
+
+  /**
+   * Records that a level's reward gate has been satisfied. Like `markStarted` this is persisted and
+   * idempotent: an unlock is a durable decision a parent made, so losing it on restart would
+   * silently re-lock a level the child had already been given. No session row is written because
+   * nothing was played.
+   */
+  recordUnlock: (levelId, childId, unlockedAt = Date.now()) => {
+    if (!childId) {
+      return;
+    }
+    const current = normaliseProgression(
+      useProgressionStore.getState().progressByChild[childId] ?? emptyProgression(),
+    );
+    const next = markRewardUnlock(current, levelId);
+    if (next === current) {
+      // Already unlocked: no write, no persistence, no second record.
+      return;
+    }
+    set((state: ProgressionStore) => ({
+      progressByChild: { ...state.progressByChild, [childId]: next },
+    }));
+    void persistProgressState({
+      parentUid: currentParentUid(),
+      childId,
+      nextState: next,
+      changedAt: unlockedAt,
+    }).catch(() => undefined);
+  },
 
   recordOutcome: (outcome, pack, childId) => {
     if (!childId) {

@@ -10,7 +10,37 @@ import type { ProgressionState } from '@/progression/types';
  */
 export const FREE_LEVEL_LIMIT = 10;
 
-export type LevelAccess = 'free' | 'unlocked' | 'gated' | 'locked';
+/**
+ * The single source of truth for what is happening to a level, total over its whole lifecycle:
+ *
+ * - `locked`      — not reachable yet (the previous level has not been played, or its reward is missing)
+ * - `gated`       — past the free range and still waiting on its own rewarded unlock
+ * - `free`        — inside the free range, never started
+ * - `unlocked`    — past the free range, its own reward unlock is recorded, never started
+ * - `in-progress` — the child started it and has not finished it
+ * - `mastered`    — the child has completed it at least once
+ *
+ * The value alone is enough to render a level's situation. A screen must branch on this value or on
+ * {@link isPlayableAccess}, never by matching a caption or label string: the wording is a
+ * presentation choice and the access is the fact.
+ */
+export type LevelAccess = 'free' | 'in-progress' | 'mastered' | 'unlocked' | 'gated' | 'locked';
+
+/**
+ * Access states from which a child may start or continue a level. `in-progress` is included so a
+ * child can resume, and `mastered` so replaying for a better star rating stays possible.
+ */
+const PLAYABLE_ACCESS: ReadonlySet<LevelAccess> = new Set<LevelAccess>([
+  'free',
+  'in-progress',
+  'mastered',
+  'unlocked',
+]);
+
+/** Whether an access value means the child may start or continue the level. */
+export function isPlayableAccess(access: LevelAccess): boolean {
+  return PLAYABLE_ACCESS.has(access);
+}
 
 export function levelsForGame(pack: ContentPack, gameId: string): LevelDefinition[] {
   return pack.levels.filter((level) => level.gameId === gameId).sort((a, b) => a.order - b.order);
@@ -42,11 +72,14 @@ function previousLevelPlayed(
 }
 
 /**
- * The single source of truth for whether a child may start a level:
- * - `free`     — within the free range, ready to play
- * - `unlocked` — past the free range, its own reward unlock is recorded
- * - `gated`    — past the free range, still needs its own reward unlock
- * - `locked`   — the previous level has not been played yet
+ * The single source of truth for whether a child may start a level, and for what is already
+ * happening there. The state is derived, never stored per level, so it cannot drift from the play
+ * history: an interrupted level is `in-progress` because it is in `startedLevelIds` and has no
+ * completed play yet, and a level with a completed play is `mastered` even if that id was never
+ * recorded as started.
+ *
+ * Reachability is evaluated first, so a `locked` or `gated` level never reports itself as started:
+ * those states mean the child cannot get to it at all, whatever the history says.
  */
 export function levelAccess(
   pack: ContentPack,
@@ -54,12 +87,22 @@ export function levelAccess(
   level: LevelDefinition,
 ): LevelAccess {
   if (level.order <= FREE_LEVEL_LIMIT) {
-    return previousLevelPlayed(pack, state, level) ? 'free' : 'locked';
-  }
-  if (!hasRewardedUnlock(state, level.id)) {
+    if (!previousLevelPlayed(pack, state, level)) {
+      return 'locked';
+    }
+  } else if (!hasRewardedUnlock(state, level.id)) {
     return 'gated';
+  } else if (!previousLevelPlayed(pack, state, level)) {
+    return 'locked';
   }
-  return previousLevelPlayed(pack, state, level) ? 'unlocked' : 'locked';
+
+  if (levelHasBeenPlayed(state, level.gameId, level.id)) {
+    return 'mastered';
+  }
+  if (state.startedLevelIds.includes(level.id)) {
+    return 'in-progress';
+  }
+  return level.order <= FREE_LEVEL_LIMIT ? 'free' : 'unlocked';
 }
 
 export function levelIsAccessible(
@@ -67,8 +110,7 @@ export function levelIsAccessible(
   state: ProgressionState,
   level: LevelDefinition,
 ): boolean {
-  const access = levelAccess(pack, state, level);
-  return access === 'free' || access === 'unlocked';
+  return isPlayableAccess(levelAccess(pack, state, level));
 }
 
 export function levelIsUnlocked(
@@ -89,6 +131,18 @@ export function levelHasBeenPlayed(
   levelId: string,
 ): boolean {
   return levelPlays(state, gameId, levelId) >= 1;
+}
+
+/** Whether the child has opened this level and not yet finished it. */
+export function levelIsInProgress(state: ProgressionState, level: LevelDefinition): boolean {
+  return (
+    state.startedLevelIds.includes(level.id) && !levelHasBeenPlayed(state, level.gameId, level.id)
+  );
+}
+
+/** Every level the child has started and not finished, in pack order, for a resume affordance. */
+export function inProgressLevelIds(pack: ContentPack, state: ProgressionState): string[] {
+  return pack.levels.filter((level) => levelIsInProgress(state, level)).map((level) => level.id);
 }
 
 export function isGameComplete(

@@ -48,6 +48,33 @@ export function hasProcessedSession(state: ProgressionState, sessionId: string):
 }
 
 /**
+ * Records that a child opened a level, so the level can report `in-progress` and offer a resume.
+ * Pure and additive: the id is added at most once, and nothing else about the state changes, so
+ * calling it repeatedly while a session is re-rendered cannot grow the blob.
+ */
+export function markLevelStarted(state: ProgressionState, levelId: string): ProgressionState {
+  if (state.startedLevelIds.includes(levelId)) {
+    return state;
+  }
+  return { ...state, startedLevelIds: [...state.startedLevelIds, levelId] };
+}
+
+/**
+ * Records that a level's reward gate has been satisfied, so `levelAccess` can offer the level
+ * instead of reporting it `gated`. Pure and idempotent in the same way as `markLevelStarted`: the id
+ * is added at most once and nothing else changes, so a double tap, a re-render, or a replayed sync
+ * cannot record the same unlock twice. It is the single place a gate becomes open, so whichever
+ * provider earns the reward — a rewarded ad, or a parent's confirmation — writes the same field and
+ * no screen has to know which.
+ */
+export function markRewardUnlock(state: ProgressionState, levelId: string): ProgressionState {
+  if (state.rewardedUnlocks.includes(levelId)) {
+    return state;
+  }
+  return { ...state, rewardedUnlocks: [...state.rewardedUnlocks, levelId] };
+}
+
+/**
  * Applies a completed session's rewards exactly once. Re-render, navigation, an app restart, an
  * offline replay, or a sync retry that replays the same `sessionId` returns the state unchanged, so
  * points, stars, diamonds, gifts, plays, collected rewards, achievements, and bests never double.
@@ -124,6 +151,9 @@ export function applySessionOutcome(
     completedSessionIds: [...state.completedSessionIds, outcome.sessionId].slice(
       -MAX_PROCESSED_SESSIONS,
     ),
+    // Finishing a level ends its in-progress state. The id is removed rather than left behind so
+    // `inProgressLevelIds` can never offer to resume something already completed.
+    startedLevelIds: state.startedLevelIds.filter((id) => id !== outcome.levelId),
     sessions: [
       ...state.sessions,
       {

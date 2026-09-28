@@ -91,16 +91,60 @@ one game are invalid. The CLI reports the chapter count it added alongside the l
 
 ## 4. World state and level lifecycle
 
-- [ ] 4.1 Extend `LevelAccess` in `src/progression/levelGate.ts` with `in-progress` and `mastered`; make
+- [x] 4.1 Extend `LevelAccess` in `src/progression/levelGate.ts` with `in-progress` and `mastered`; make
   `levelAccess()` total over the session lifecycle and keep its existing free/unlocked/gated/locked
   rules.
-- [ ] 4.2 Extend `src/world/world.ts` to derive location development from persisted progression and
+- [x] 4.2 Extend `src/world/world.ts` to derive location development from persisted progression and
   authored locations, with no in-memory world store.
-- [ ] 4.3 Move `app/(tabs)/progress.tsx` off its local resource read onto the shared
+- [x] 4.3 Move `app/(tabs)/progress.tsx` off its local resource read onto the shared
   `worldResources()` selector so world and progress cannot disagree.
-- [ ] 4.4 Replace the World screen's caption-matching with the `levelAccess` value; add per-game and
+- [x] 4.4 Replace the World screen's caption-matching with the `levelAccess` value; add per-game and
   unlock-action tests.
-- [ ] 4.5 Give every world and progress surface explicit loading, empty, and error states with tests.
+- [x] 4.5 Give every world and progress surface explicit loading, empty, and error states with tests.
+
+Notes on 4.1–4.5:
+
+`LevelAccess` now has six members and `levelAccess()` is total: `free`, `in-progress`, `mastered`,
+`unlocked`, `gated`, `locked`. `isPlayableAccess`, `levelIsInProgress`, and `inProgressLevelIds` were
+added alongside it, and `levelIsAccessible` keeps free, in-progress, mastered, and unlocked levels
+playable so a child can always return to something they started.
+
+Two access decisions were made explicit. First, `startedLevelIds` is *persisted*: the world derives
+its state from persisted progression, so an in-memory-only start would make `in-progress`
+unobservable after a relaunch and silently drop the child back to `free`. Starting a level appends no
+session row, because nothing has been played yet. Second, `markStarted` is idempotent — re-opening a
+level queues no second write.
+
+Location growth counts every game that practises a place's skill, not only its primary one, so
+Pattern Builder grows both Puzzle Peaks and Creation Garden. Place totals therefore overlap and
+exceed the 60 bundled levels (12 / 12 / 12 / 24 / 12). `locationForGame` still resolves a game's
+home place through its primary skill, so a game has exactly one home while every place it practises
+shows growth.
+
+Reward levels past the free limit open through one provider-neutral action: the parent's
+`RewardLevelsSection` writes `rewardedUnlocks` via `recordUnlock`, listing only the levels a child is
+actually waiting on (`gated` plus already-unlocked) rather than every level past the free limit. No ad
+provider exists, so this is not rewarded-ad behaviour and production ads stay disabled. `recordUnlock`
+is durable and idempotent and, like `markStarted`, appends no session row. Pressing a gated node on
+WORLD no longer navigates to a different level; it renders `world-gate-notice` explaining that a
+parent unlocks it.
+
+Test coverage added: eight lifecycle tests in `src/progression/__tests__/levelGate.test.ts`, unlock
+rules in `src/progression/__tests__/unlocks.test.ts`, store persistence in
+`src/state/__tests__/progressionStore.test.ts` (including a cold-restart assertion that an
+interrupted level still reports `in-progress`), per-game/loading/empty/error/gate coverage in
+`src/app-tests/__tests__/world-tab.test.tsx`, the parent unlock action in
+`src/app-tests/__tests__/parent-route.test.tsx`, and ME error/empty coverage in
+`src/components/__tests__/MeTab.test.tsx`.
+
+Verified: 106 suites / 815 tests, typecheck, lint, format, QA env validation, security audit,
+OpenSpec 23/23, Expo Doctor 21/21, and a content dry run to level 12.
+
+Remaining gaps carried forward:
+
+- Answer layout has no rendering test.
+- The play route's `requestedForRef` guard prevents a duplicate `startSession` for the same
+  `gameId:level`, but the ref resets on navigation rather than on store hydration.
 
 ## 5. Adventure engine over the existing game engine
 
@@ -173,5 +217,4 @@ These predate this change and are not part of its scope, but remain open:
 - `src/db/persistence.ts:sessionIdFromOutcome()` still derives a session id instead of using
   `outcome.sessionId`.
 - Progression SQLite, blob, and outbox writes are not one transaction.
-- Reward unlock mutation and its UI are not wired end to end.
 - Answer layout has no rendering test.

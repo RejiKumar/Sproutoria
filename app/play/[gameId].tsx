@@ -27,6 +27,7 @@ export default function PlayRoute() {
     useShallow((state) => selectChildProgress(state, activeChildId)),
   );
   const recordResult = useProgressionStore((state) => state.recordResult);
+  const markStarted = useProgressionStore((state) => state.markStarted);
   const owned = useBillingStore((state) => state.owned);
   const initializeBilling = useBillingStore((state) => state.initialize);
   const requestedForRef = useRef<string | null>(null);
@@ -43,10 +44,13 @@ export default function PlayRoute() {
     if (!gameId || !contentPack.data || premiumLocked) {
       return;
     }
-    if (requestedForRef.current === gameId && session?.gameId === gameId) {
+    // One request per game+level. The ref is the only guard because a second run of this effect
+    // would otherwise start a second session: marking the level started updates progression, and
+    // that re-render arrives here again before a mocked or slow `startSession` has set `session`.
+    const requestKey = `${gameId}:${level ?? ''}`;
+    if (requestedForRef.current === requestKey) {
       return;
     }
-    requestedForRef.current = gameId;
     const requestLevel =
       level !== undefined && Number.isFinite(Number(level)) ? Math.trunc(Number(level)) : 0;
     const allLevels = levelsForGame(contentPack.data, gameId);
@@ -66,8 +70,24 @@ export default function PlayRoute() {
     }
     const questions = shuffleEntries(questionsForLevel(contentPack.data, target), Date.now());
     const rewards = resolveRewards(target, contentPack.data);
+    // Set only once a startable level exists, so a pack that cannot start this game retries later
+    // instead of stranding the screen behind a spent ref.
+    requestedForRef.current = requestKey;
+    // Marked before the first question renders, so a level the child abandons comes back as
+    // `in-progress` and offers a resume rather than looking untouched.
+    markStarted(target.id, activeChildId);
     startSession({ game, level: target, questions, rewards });
-  }, [gameId, level, contentPack.data, premiumLocked, progress, session, startSession]);
+  }, [
+    gameId,
+    level,
+    contentPack.data,
+    premiumLocked,
+    progress,
+    session,
+    startSession,
+    markStarted,
+    activeChildId,
+  ]);
 
   if (contentPack.isPending) {
     return (
