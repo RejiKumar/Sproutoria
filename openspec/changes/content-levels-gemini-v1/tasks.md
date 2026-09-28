@@ -163,6 +163,6 @@ These were real defects, not test-expectation mismatches:
   published with the wrong answer marked correct.
 - `content:generate` required `GEMINI_API_KEY` before validating local pack arguments, so a bad game id
   could not be diagnosed without a secret.
-- `src/progression/resources.ts` doc comment contained mojibake (`�?`) and exported `pendingGifts`,
-  a duplicate of `gifts` that nothing read.
+- `src/progression/resources.ts` had a corrupted dash sequence in its doc comment and exported
+  `pendingGifts`, a duplicate of `gifts` that nothing read.
 - `MockRewardedAdProvider` used the `_request` unused-argument convention for a parameter it did use.

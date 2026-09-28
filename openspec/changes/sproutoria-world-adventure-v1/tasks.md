@@ -1,0 +1,124 @@
+# Tasks: Sproutoria world and adventure architecture
+
+Ordered by dependency. Each stage is additive, independently shippable on `qa`, and committed locally.
+No push, no merge, no release.
+
+## 1. Brand foundation
+
+- [ ] 1.1 Add `src/theme/brand.ts` exporting the product name, tagline, and the wordmark, with unit
+  tests asserting the exported values.
+- [ ] 1.2 Add the Sproutoria brand palette and world surface roles as tokens; extend the token test to
+  cover the new roles and assert no screen hard-codes a brand colour.
+- [ ] 1.3 Render the product name and tagline from the brand source in the app header and any splash or
+  launch surface; add a test asserting no screen hard-codes a competing name.
+- [ ] 1.4 Update `README.md` and `AGENTS.md` to name Sproutoria as the visible product while keeping
+  `com.wondersprout.app`, `wondersprout-759a5`, and the storage prefix documented as unchanged.
+
+## 2. Navigation shell to WORLD / DISCOVER / ME
+
+- [ ] 2.1 Replace the four child tabs with three: `world.tsx`, `discover.tsx`, `me.tsx`. Set the launch
+  route to WORLD.
+- [ ] 2.2 Fold the old Play tab's browse function into DISCOVER (chapters and adventures) and the old
+  Progress tab's content into a section of ME, preserving their loading, empty, and error states.
+- [ ] 2.3 Keep the play route reachable as a pushed route from a world location and from an adventure
+  stage; keep the parent gate route untouched.
+- [ ] 2.4 Add a test asserting exactly three child tabs exist, that none is labelled Home or Play, and
+  that the launch route is WORLD.
+
+## 3. Chapters and world locations in the content model
+
+- [ ] 3.1 Add optional `ChapterDefinition` and `LocationDefinition` types to `src/data/model/content.ts`.
+- [ ] 3.2 Add optional `locations` and `chapters` collections to `ContentPack` and record their presence
+  in the pack version.
+- [ ] 3.3 Extend `src/data/model/validate.ts` to validate the new collections, reject malformed items and
+  unresolvable references, and keep validating pre-existing packs unchanged.
+- [ ] 3.4 Add `chapterForLevel`, `chaptersForGame`, and `locationForGame` as pure derived functions over
+  existing level order; verify a 100-level game yields a bounded chapter list and a partial trailing
+  chapter is marked as the finale.
+- [ ] 3.5 Add the five canonical locations to `src/data/bundled/content-pack.json` and map the five
+  existing games to them, preserving all 101 question ids.
+- [ ] 3.6 Add validation, derivation, and backward-compatibility tests.
+
+## 4. World state and level lifecycle
+
+- [ ] 4.1 Extend `LevelAccess` in `src/progression/levelGate.ts` with `in-progress` and `mastered`; make
+  `levelAccess()` total over the session lifecycle and keep its existing free/unlocked/gated/locked
+  rules.
+- [ ] 4.2 Extend `src/world/world.ts` to derive location development from persisted progression and
+  authored locations, with no in-memory world store.
+- [ ] 4.3 Move `app/(tabs)/progress.tsx` off its local resource read onto the shared
+  `worldResources()` selector so world and progress cannot disagree.
+- [ ] 4.4 Replace the World screen's caption-matching with the `levelAccess` value; add per-game and
+  unlock-action tests.
+- [ ] 4.5 Give every world and progress surface explicit loading, empty, and error states with tests.
+
+## 5. Adventure engine over the existing game engine
+
+- [ ] 5.1 Add `AdventureRunner` in `src/adventure/` as a pure state-machine reducer over `start`,
+  `stage-start`, `awaiting-answers`, `stage-complete`, `finale`, and `complete`.
+- [ ] 5.2 Delegate each stage's answer handling to the existing `GameEngine`; add a test proving stage
+  answers are evaluated by the game engine and not by adventure logic.
+- [ ] 5.3 Feed stage outcomes into the existing idempotent progression pipeline, including stable session
+  ids; add a replay test proving no double grant.
+- [ ] 5.4 Use `recommendLevel` for adventure stage level selection and `nextPlayableLevel` for the play
+  route; add a test proving the two selectors diverge for an unmastered child.
+- [ ] 5.5 Add interruption handling: resume from persisted state or explicit restart, and never report an
+  abandoned adventure complete.
+
+## 6. Deterministic learning engine
+
+- [ ] 6.1 Add optional Skill DNA to skills: subskills and misconception tags, validated and optional.
+- [ ] 6.2 Add `skillMastery` as a pure function with per-subskill fallback to whole-level outcomes and an
+  explainable result; add a determinism test.
+- [ ] 6.3 Add `targetedReview` preferring content tagged for a demonstrated misconception; add a
+  stability test and a no-tag-invention test.
+- [ ] 6.4 Add authored "why?" explanations surfaced after a correct answer, dismissible, readable from
+  validated content with no runtime generation.
+- [ ] 6.5 Assert adaptation never selects a `locked` or `gated` level and never mutates access states.
+- [ ] 6.6 Extend the authoring import-graph test to assert no app file reaches the generation module or
+  the Gemini endpoint.
+
+## 7. Creation, museum, and quests
+
+- [ ] 7.1 Add `src/creation/` with a child-scoped creation store: SQLite first, deterministic, defensive
+  hydration that discards malformed records.
+- [ ] 7.2 Add Wonder Workshop creation flows that record kind, source pack and level, and the child's own
+  input, with no network call.
+- [ ] 7.3 Add knowledge artifacts derived from persisted collected rewards, granted idempotently, and a
+  Knowledge Museum that browses at scale with a bounded list.
+- [ ] 7.4 Add real-world quests with a pending state, parent-only confirmation as the sole path to
+  crediting rewards, and child-safety validation of quest copy.
+- [ ] 7.5 Add optional family quests with parent initiation and child completion.
+- [ ] 7.6 Add the non-AI Teach Sprout prompt sequence; record only completion, never the child's words.
+- [ ] 7.7 Add tests for scoping, idempotency, defensive hydration, parent-gating, and the no-model
+  boundary.
+
+## 8. Accessibility, performance, and visual polish
+
+- [ ] 8.1 Verify text scaling at the largest supported step with no clipping, ellipsis, or overlap on the
+  world, discover, and ME surfaces; add rendering tests.
+- [ ] 8.2 Verify touch targets, contrast, and non-colour state signalling on the new surfaces.
+- [ ] 8.3 Verify reduced-motion behaviour for world and adventure transitions.
+- [ ] 8.4 Verify the world and museum lists meet the existing performance budgets with a large pack.
+- [ ] 8.5 Add the `sproutoria-ui-analysis.md` reference and confirm the art direction reads as a premium
+  storybook world rather than a dashboard.
+
+## 9. Validation and close-out
+
+- [ ] 9.1 `npm test` green, including the new suites.
+- [ ] 9.2 `npm run typecheck`, `npm run lint`, `npm run format:check` green.
+- [ ] 9.3 `npm run validate:env -- --env qa`, `npm run security:check`, `npx expo-doctor` green.
+- [ ] 9.4 `npm run openspec:validate` green and `npm run content:validate` green.
+- [ ] 9.5 Commit each stage locally on `qa`. Do not push, merge, or release.
+- [ ] 9.6 Record device visual QA as an open item: the connected device has no child profile, so the
+  child-facing flows remain unverified on hardware.
+
+## Open items carried forward
+
+These predate this change and are not part of its scope, but remain open:
+
+- `src/db/persistence.ts:sessionIdFromOutcome()` still derives a session id instead of using
+  `outcome.sessionId`.
+- Progression SQLite, blob, and outbox writes are not one transaction.
+- Reward unlock mutation and its UI are not wired end to end.
+- Answer layout has no rendering test.
