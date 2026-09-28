@@ -1,5 +1,7 @@
 import {
   SUPPORTED_SCHEMA_VERSION,
+  type AdventureDefinition,
+  type AdventureStageDefinition,
   type AssetDefinition,
   type ChapterDefinition,
   type CharacterDefinition,
@@ -98,12 +100,13 @@ export function validateContentPack(pack: unknown): ContentPackValidationResult 
     }
   }
 
-  // `locations` and `chapters` are optional, so they are only shape-checked when declared. A pack that
-  // omits them is a supported pack; a pack that declares one badly must fail loudly rather than have
-  // its malformed entries silently dropped, which would make the world's places quietly disappear.
+  // `locations`, `chapters`, and `adventures` are optional, so they are only shape-checked when declared. A
+  // pack that omits them is a supported pack; a pack that declares one badly must fail loudly rather than
+  // have its malformed entries silently dropped, which would make the world's places quietly disappear.
   const optionalSections: [string, unknown][] = [
     ['locations', pack.locations],
     ['chapters', pack.chapters],
+    ['adventures', pack.adventures],
   ];
 
   for (const [section, entries] of optionalSections) {
@@ -287,6 +290,131 @@ export function validateContentPack(pack: unknown): ContentPackValidationResult 
             });
           }
         }
+      }
+    }
+  }
+
+  if (Array.isArray(pack.adventures)) {
+    // An adventure is a sequence of stages that each point at real pack content. Every reference is
+    // checked here rather than at play time: a stage pointing at a missing game would otherwise
+    // surface as a crash or a silent skip in front of a child, half an adventure in.
+    const levelById = new Map(
+      (pack.levels as Partial<LevelDefinition>[] | undefined)?.map((l) => [
+        l.id as string,
+        l as Partial<LevelDefinition>,
+      ]),
+    );
+    const locationIds = new Set(
+      (pack.locations as Partial<LocationDefinition>[] | undefined)?.map((l) => l.id as string) ??
+        [],
+    );
+    const stageIds = new Set<string>();
+
+    for (const adventure of pack.adventures as Partial<AdventureDefinition>[]) {
+      const adventureId = String(adventure.id);
+      if (typeof adventure.title !== 'string' || adventure.title.length === 0) {
+        errors.push({
+          path: `adventures.${adventureId}.title`,
+          message: `Adventure ${adventureId} requires a non-empty title.`,
+        });
+      }
+      if (typeof adventure.framing !== 'string' || adventure.framing.length === 0) {
+        errors.push({
+          path: `adventures.${adventureId}.framing`,
+          message: `Adventure ${adventureId} requires non-empty framing.`,
+        });
+      }
+      if (
+        !Array.isArray(adventure.stages) ||
+        !isRecord(adventure.stages[0]) ||
+        !adventure.stages.every((stage) => isRecord(stage) && typeof stage.id === 'string')
+      ) {
+        errors.push({
+          path: `adventures.${adventureId}.stages`,
+          message: `Adventure ${adventureId} requires at least one stage with a string id.`,
+        });
+      } else {
+        for (const rawStage of adventure.stages as Partial<AdventureStageDefinition>[]) {
+          const stageId = String(rawStage.id);
+          // Stage ids are namespaced by their adventure, so a stage id may repeat across adventures
+          // without colliding, but two stages of *one* adventure may not.
+          if (stageIds.has(`${adventureId}/${stageId}`)) {
+            errors.push({
+              path: `adventures.${adventureId}.stages.${stageId}`,
+              message: `Adventure ${adventureId} declares stage ${stageId} more than once.`,
+            });
+          }
+          stageIds.add(`${adventureId}/${stageId}`);
+
+          if (typeof rawStage.title !== 'string' || rawStage.title.length === 0) {
+            errors.push({
+              path: `adventures.${adventureId}.stages.${stageId}.title`,
+              message: `Stage ${stageId} requires a non-empty title.`,
+            });
+          }
+          if (!gameIds.has(rawStage.gameId as string)) {
+            errors.push({
+              path: `adventures.${adventureId}.stages.${stageId}.gameId`,
+              message: `Stage ${stageId} references an unknown game.`,
+            });
+          }
+          const level = levelById.get(rawStage.levelId as string);
+          if (!level) {
+            errors.push({
+              path: `adventures.${adventureId}.stages.${stageId}.levelId`,
+              message: `Stage ${stageId} references an unknown level.`,
+            });
+          } else if (level.gameId !== rawStage.gameId) {
+            // A stage plays one game's mechanics, so a level from another game would silently run
+            // the wrong rules rather than fail.
+            errors.push({
+              path: `adventures.${adventureId}.stages.${stageId}.levelId`,
+              message:
+                `Stage ${stageId} pairs game ${String(rawStage.gameId)} with level ` +
+                `${String(rawStage.levelId)}, which belongs to ${String(level.gameId)}.`,
+            });
+          }
+          if ('questionIds' in rawStage) {
+            errors.push({
+              path: `adventures.${adventureId}.stages.${stageId}.questionIds`,
+              message: 'A stage must reference a level, not embed its own questions.',
+            });
+          }
+          // Optional fields are checked when present rather than ignored: a `narrative` that is not a
+          // string, or a `useRecommendedLevel` that is not a boolean, would otherwise reach a child as
+          // an unusable screen or a truthy-looking string that selects no adaptive stage at all.
+          if ('narrative' in rawStage && typeof rawStage.narrative !== 'string') {
+            errors.push({
+              path: `adventures.${adventureId}.stages.${stageId}.narrative`,
+              message: `Stage ${stageId} narrative must be a string when present.`,
+            });
+          }
+          if (
+            'useRecommendedLevel' in rawStage &&
+            typeof rawStage.useRecommendedLevel !== 'boolean'
+          ) {
+            errors.push({
+              path: `adventures.${adventureId}.stages.${stageId}.useRecommendedLevel`,
+              message: `Stage ${stageId} useRecommendedLevel must be a boolean when present.`,
+            });
+          }
+        }
+      }
+
+      if (
+        !Array.isArray(adventure.rewardIds) ||
+        !adventure.rewardIds.every((id) => rewardIds.has(id as string))
+      ) {
+        errors.push({
+          path: `adventures.${adventureId}.rewardIds`,
+          message: `Adventure ${adventureId} must declare reward ids that exist in this pack.`,
+        });
+      }
+      if (typeof adventure.locationId !== 'string' || !locationIds.has(adventure.locationId)) {
+        errors.push({
+          path: `adventures.${adventureId}.locationId`,
+          message: `Adventure ${adventureId} references an unknown location.`,
+        });
       }
     }
   }

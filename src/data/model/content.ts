@@ -86,6 +86,48 @@ export interface ChapterDefinition {
   description?: string;
 }
 
+/**
+ * One challenge inside an adventure. A stage **references** a game and a level and embeds no
+ * questions of its own: every question still comes from the validated pack, which is what keeps the
+ * level spine the single source of truth and stops an adventure from drifting out of sync with the
+ * levels a child has actually unlocked.
+ */
+export interface AdventureStageDefinition {
+  id: string;
+  /** Resolves against `games[].id`. The stage plays this game's mechanics unchanged. */
+  gameId: string;
+  /** Resolves against `levels[].id`, and must belong to `gameId`. */
+  levelId: string;
+  /** One-line framing shown before the stage's first question. */
+  title: string;
+  /** Optional narration between stages. */
+  narrative?: string;
+  /**
+   * When true, this stage plays whatever level `recommendLevel` currently suggests instead of
+   * `levelId`. The authored level must still resolve; it is the fallback when nothing is recommended.
+   */
+  useRecommendedLevel?: boolean;
+}
+
+/**
+ * A cross-skill narrative: an ordered run of challenge stages with a declared payoff. It adds a
+ * sequence around the existing `Skill -> Game -> Level -> Question` spine without restructuring it.
+ */
+export interface AdventureDefinition {
+  id: string;
+  title: string;
+  /** Framing shown on the adventure's entry point. */
+  framing: string;
+  /** Stages in the order they are attempted. At least one. */
+  stages: AdventureStageDefinition[];
+  /** Rewards granted once the finale completes, by authored id. */
+  rewardIds: string[];
+  /** The world place whose state this adventure's completion changes. */
+  locationId: string;
+  /** Authored presentation order. Ties break on id so ordering is always total. */
+  order?: number;
+}
+
 export interface LevelDefinition {
   id: string;
   gameId: string;
@@ -179,4 +221,10 @@ export interface ContentPack {
   locations?: LocationDefinition[];
   /** Level groupings. Optional, and consumed as a grouping view over `levels`, never as a nesting. */
   chapters?: ChapterDefinition[];
+  /**
+   * Cross-skill adventures. Optional for the same reason as `locations` and `chapters`: a pack
+   * written before this change omits the collection and behaves exactly as before, while a pack that
+   * declares one badly is rejected rather than silently ignored.
+   */
+  adventures?: AdventureDefinition[];
 }

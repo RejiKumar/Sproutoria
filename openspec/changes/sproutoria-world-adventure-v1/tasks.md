@@ -137,27 +137,52 @@ interrupted level still reports `in-progress`), per-game/loading/empty/error/gat
 `src/app-tests/__tests__/parent-route.test.tsx`, and ME error/empty coverage in
 `src/components/__tests__/MeTab.test.tsx`.
 
-Verified: 106 suites / 815 tests, typecheck, lint, format, QA env validation, security audit,
-OpenSpec 23/23, Expo Doctor 21/21, and a content dry run to level 12.
+Verified: 107 suites / 858 tests, typecheck, lint, format, QA env validation, security audit,
+OpenSpec 23/23, and a content dry run to level 12.
 
 Remaining gaps carried forward:
 
 - Answer layout has no rendering test.
 - The play route's `requestedForRef` guard prevents a duplicate `startSession` for the same
   `gameId:level`, but the ref resets on navigation rather than on store hydration.
+- The adventure engine is complete but has no store, screen, or entry point yet; an adventure cannot be
+  reached from WORLD or DISCOVER until a later stage builds that surface.
+- No authored adventures ship in the bundled pack. The content model and its validation are in place, so
+  adding one is a data-only change.
 
 ## 5. Adventure engine over the existing game engine
 
-- [ ] 5.1 Add `AdventureRunner` in `src/adventure/` as a pure state-machine reducer over `start`,
+- [x] 5.1 Add `AdventureRunner` in `src/adventure/` as a pure state-machine reducer over `start`,
   `stage-start`, `awaiting-answers`, `stage-complete`, `finale`, and `complete`.
-- [ ] 5.2 Delegate each stage's answer handling to the existing `GameEngine`; add a test proving stage
+- [x] 5.2 Delegate each stage's answer handling to the existing `GameEngine`; add a test proving stage
   answers are evaluated by the game engine and not by adventure logic.
-- [ ] 5.3 Feed stage outcomes into the existing idempotent progression pipeline, including stable session
+- [x] 5.3 Feed stage outcomes into the existing idempotent progression pipeline, including stable session
   ids; add a replay test proving no double grant.
-- [ ] 5.4 Use `recommendLevel` for adventure stage level selection and `nextPlayableLevel` for the play
+- [x] 5.4 Use `recommendLevel` for adventure stage level selection and `nextPlayableLevel` for the play
   route; add a test proving the two selectors diverge for an unmastered child.
-- [ ] 5.5 Add interruption handling: resume from persisted state or explicit restart, and never report an
+- [x] 5.5 Add interruption handling: resume from persisted state or explicit restart, and never report an
   abandoned adventure complete.
+
+Implementation notes for this stage:
+
+- `src/adventure/runner.ts` is the whole engine: a pure `reduceAdventure` with no I/O, and no branch that
+  reads a clock. Session ids are supplied on `start`/`advance` rather than minted, because
+  `createGameSession` would otherwise call `Date.now()` and a module counter and break replay.
+- The finale is reached only through `enter-finale`, and `complete-finale` additionally requires one
+  completed summary per authored stage. An abandoned run has no route into the finale, so "abandoned is
+  never reported complete" is structural rather than a check a caller must remember.
+- Answers are delegated to `answerCurrentQuestion`, and stage results reach progression through
+  `outcomeFromResult` -> `applySessionOutcome`, the same seam `/play` uses. The adventure adds no new
+  grant path, so a replayed stage session id is already idempotent.
+- Stage levels come from `recommendLevel` (the mastery frontier) only for stages that opt in with
+  `useRecommendedLevel`; authored levels are used otherwise. Neither selector ever returns a `locked` or
+  `gated` level, so an adventure cannot become a back door around the level gate.
+- `src/adventure/persistence.ts` stores session progress but not questions — questions are content, so
+  they are re-read from the pack on resume, keeping the session id and idempotency key intact.
+  `restoreAdventure` returns `null` for a snapshot that no longer matches the authored content rather
+  than silently cold-starting mid-adventure.
+- The `adventures` collection is optional. The bundled pack is unchanged, so all 101 question ids, 60
+  levels, and pack version `0.5.0` are untouched, and an adventure screen is later-stage work.
 
 ## 6. Deterministic learning engine
 
