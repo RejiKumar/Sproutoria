@@ -60,6 +60,24 @@ export const palette = {
   gameLavender: '#D2D0F1',
   gameSnow: '#F6F3FA',
   gameInk: '#6A6392',
+
+  /**
+   * Sproutoria world accents. Warm storybook tones layered over the existing dark adventure
+   * atmosphere: the atmosphere stays dark so the established contrast and depth survive, while the
+   * places the child visits carry the warmth. These are the raw values; surfaces resolve them
+   * through the semantic roles in `colors`.
+   */
+  sproutMeadow: '#4FB477',
+  sproutMeadowDeep: '#2F8A58',
+  sproutMeadowSoft: '#8BE0AC',
+  sproutBlossom: '#FF8FA8',
+  sproutBlossomSoft: '#FFB9C7',
+  sproutEmber: '#FFA94D',
+  sproutEmberSoft: '#FFCB8E',
+  sproutPond: '#3FC1C9',
+  sproutPondSoft: '#8ADFE4',
+  sproutStone: '#7C77AB',
+  sproutStoneSoft: '#A6A2C9',
 } as const;
 
 export type PaletteColor = keyof typeof palette;

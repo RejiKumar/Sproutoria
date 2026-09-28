@@ -6,6 +6,7 @@ import { useAuth, useAuthActions, useGoogleSignInFlow } from '@/auth';
 import { Button } from '@/design-system/Button';
 import { Screen } from '@/design-system/Screen';
 import { Text } from '@/design-system/Text';
+import { brand } from '@/theme/brand';
 import { colors } from '@/theme/colors';
 import { radii } from '@/theme/radii';
 import { spacing } from '@/theme/spacing';
@@ -46,7 +47,7 @@ export default function SignInScreen() {
 
   return (
     <Screen style={styles.container}>
-      <Text variant="title">WonderSprout Parent</Text>
+      <Text variant="title">{`${brand.name} Parent`}</Text>
       <Text variant="caption" color="textMuted">
         Sign in to manage child profiles.
       </Text>

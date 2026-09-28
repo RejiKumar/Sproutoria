@@ -5,14 +5,22 @@ No push, no merge, no release.
 
 ## 1. Brand foundation
 
-- [ ] 1.1 Add `src/theme/brand.ts` exporting the product name, tagline, and the wordmark, with unit
+- [x] 1.1 Add `src/theme/brand.ts` exporting the product name, tagline, and the wordmark, with unit
   tests asserting the exported values.
-- [ ] 1.2 Add the Sproutoria brand palette and world surface roles as tokens; extend the token test to
+- [x] 1.2 Add the Sproutoria brand palette and world surface roles as tokens; extend the token test to
   cover the new roles and assert no screen hard-codes a brand colour.
-- [ ] 1.3 Render the product name and tagline from the brand source in the app header and any splash or
+- [x] 1.3 Render the product name and tagline from the brand source in the app header and any splash or
   launch surface; add a test asserting no screen hard-codes a competing name.
-- [ ] 1.4 Update `README.md` and `AGENTS.md` to name Sproutoria as the visible product while keeping
+- [x] 1.4 Update `README.md` and `AGENTS.md` to name Sproutoria as the visible product while keeping
   `com.wondersprout.app`, `wondersprout-759a5`, and the storage prefix documented as unchanged.
+
+Notes: `brand.ts` is the single source; `BrandMark` renders it and uses the compact wordmark in narrow
+slots so no surface needs an ellipsis. The world roles are `placeDormant/placeGrowing/placeFlourished`,
+`growth/discovery/creation`, and `lockedSurface/gatedSurface`; `placeSurfaceColor` throws on an
+undeclared stage rather than resolving to nothing. `brand-sources.test.ts` scans bundle sources
+(ignoring comments) and fails on a hard-coded product name, a hard-coded brand hex, or drift in the
+package id, Firebase project id, or storage prefix. It found four real cases, now fixed: the parent
+gate title, the sign-in title, and the Gemini authoring prompt and response-schema descriptions.
 
 ## 2. Navigation shell to WORLD / DISCOVER / ME
 
@@ -108,7 +116,10 @@ No push, no merge, no release.
 - [ ] 9.1 `npm test` green, including the new suites.
 - [ ] 9.2 `npm run typecheck`, `npm run lint`, `npm run format:check` green.
 - [ ] 9.3 `npm run validate:env -- --env qa`, `npm run security:check`, `npx expo-doctor` green.
-- [ ] 9.4 `npm run openspec:validate` green and `npm run content:validate` green.
+- [ ] 9.4 `npm run openspec:validate` green, and the content pack validates through its real surface:
+  the `content-model` and `seed-games` suites in `npm test` plus a
+  `npm run content:levels -- --up-to 12 --dry-run` authoring pass. (There is no `content:validate`
+  script; the pack is validated at the provider boundary and by the authoring CLIs.)
 - [ ] 9.5 Commit each stage locally on `qa`. Do not push, merge, or release.
 - [ ] 9.6 Record device visual QA as an open item: the connected device has no child profile, so the
   child-facing flows remain unverified on hardware.

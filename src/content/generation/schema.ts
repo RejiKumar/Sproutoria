@@ -1,4 +1,5 @@
 import { QUESTION_KINDS } from '@/data/model/content';
+import { brand } from '@/theme/brand';
 
 /**
  * The structured-output schema sent as `generationConfig.responseSchema`. Using the schema (not
@@ -17,7 +18,7 @@ export const GENERATION_RESPONSE_SCHEMA = {
           kind: {
             type: 'string',
             enum: [...QUESTION_KINDS],
-            description: 'One of the existing WonderSprout question kinds.',
+            description: `One of the existing ${brand.name} question kinds.`,
           },
           prompt: { type: 'string', description: 'The question text shown to the child.' },
           options: {

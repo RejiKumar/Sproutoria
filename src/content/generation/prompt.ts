@@ -1,4 +1,5 @@
 import { QUESTION_KINDS } from '@/data/model/content';
+import { brand } from '@/theme/brand';
 import {
   MAX_DIFFICULTY,
   MAX_QUESTIONS_PER_REQUEST,
@@ -13,7 +14,7 @@ import {
  */
 
 const SYSTEM_INSTRUCTION = [
-  'You author educational questions for WonderSprout, a gentle learning game for young children.',
+  `You author educational questions for ${brand.name}, a gentle learning game for young children.`,
   'You return only data matching the provided JSON schema. No markdown, no code fences, no prose.',
   `Every question must use one of these kinds: ${QUESTION_KINDS.join(', ')}.`,
   'For kinds that present options, supply 2 to 6 short, distinct options and set correctAnswer to',

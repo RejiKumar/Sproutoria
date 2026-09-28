@@ -9,6 +9,7 @@ import { ErrorState, LoadingState } from '@/components/state-views';
 import { WorldMap } from '@/components/WorldMap';
 import { Text } from '@/design-system/Text';
 import { Screen } from '@/design-system/Screen';
+import { BrandMark } from '@/design-system/BrandMark';
 import { GameTopBar, RoundControl } from '@/game-ui/GameTopBar';
 import { ResourceBar } from '@/game-ui/ResourceBar';
 import { AdventurePath, type AdventureNode } from '@/game-ui/AdventurePath';
@@ -121,6 +122,7 @@ export default function WorldTab() {
     <Screen>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <GameTopBar progress={completionFraction(pack!, progress)} onBack={() => router.back()} />
+        <BrandMark tagline />
         <View style={styles.header}>
           <View style={styles.headings}>
             <Text variant="title" style={styles.worldName} testID="world-name">

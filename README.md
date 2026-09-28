@@ -1,4 +1,14 @@
-# WonderSprout
+# Sproutoria
+
+**Learn. Explore. Create. Grow.**
+
+> **Naming.** The product a child sees is **Sproutoria**. The internal identifiers are deliberately
+> _not_ renamed and keep their historical form: the Android package stays `com.wondersprout.app`, the
+> single Firebase project stays `wondersprout-759a5`, and persisted storage keys keep the
+> `wondersprout/` prefix. Each of those is load-bearing for installed builds and existing local data,
+> and none of them is visible to a child, so renaming them would be all risk and no user benefit. The
+> visible name is a single token source (`src/theme/brand.ts`); a screen that hard-codes a product name
+> fails `brand-sources.test.ts`.
 
 A safe, ad-free, COPPA-friendly learning app for children. Children's play account lives in the
 family device; remote play accounts arrive in a later stage. Stage 01 bootstrapped the app project;

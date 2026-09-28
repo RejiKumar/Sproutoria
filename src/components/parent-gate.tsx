@@ -6,6 +6,7 @@ import { useAuth } from '@/auth/hooks';
 import { Button } from '@/design-system/Button';
 import { Screen } from '@/design-system/Screen';
 import { Text } from '@/design-system/Text';
+import { brand } from '@/theme/brand';
 import { spacing } from '@/theme/spacing';
 
 function GateLoading() {
@@ -32,7 +33,7 @@ export function ParentGate({ children }: PropsWithChildren) {
     return (
       <Screen>
         <View style={styles.center}>
-          <Text variant="title">WonderSprout</Text>
+          <Text variant="title">{brand.name}</Text>
           <Text variant="caption" color="textMuted" style={styles.centered}>
             This area is for parents.
           </Text>

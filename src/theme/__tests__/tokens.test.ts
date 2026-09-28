@@ -1,7 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { theme, accentColor, pickAccent } from '@/theme';
-import { colors } from '@/theme/colors';
+import { colors, placeStageColors, placeStages, placeSurfaceColor } from '@/theme/colors';
+import type { PlaceStage } from '@/theme/colors';
 import { ACCENT_KEYS } from '@/theme/accent';
 
 const HEX_COLOR = /^#([0-9a-fA-F]{6})$/;
@@ -48,6 +49,14 @@ describe('design tokens', () => {
       'border',
       'danger',
       'onDanger',
+      'placeDormant',
+      'placeGrowing',
+      'placeFlourished',
+      'growth',
+      'discovery',
+      'creation',
+      'lockedSurface',
+      'gatedSurface',
     ];
     expect(Object.keys(colors).sort()).toEqual(expectedKeys.sort());
     for (const value of Object.values(colors)) {
@@ -113,5 +122,53 @@ describe('design tokens', () => {
       expect(pickAccent(seed)).toBe(pickAccent(seed));
       expect(accentColor(seed)).toBe(colors[pickAccent(seed)]);
     }
+  });
+});
+
+describe('Sproutoria world surface roles', () => {
+  const worldKeys = [
+    'placeDormant',
+    'placeGrowing',
+    'placeFlourished',
+    'growth',
+    'discovery',
+    'creation',
+    'lockedSurface',
+    'gatedSurface',
+  ] as const satisfies readonly (keyof typeof colors)[];
+
+  it('defines every world role as a hex colour', () => {
+    for (const key of worldKeys) {
+      expect(colors[key]).toMatch(HEX_COLOR);
+    }
+  });
+
+  it('resolves each place stage to its own token role', () => {
+    expect(placeStages).toEqual(['dormant', 'growing', 'flourished']);
+    const resolved = placeStages.map((stage) => placeSurfaceColor(stage));
+    expect(new Set(resolved).size).toBe(placeStages.length);
+    expect(resolved).toEqual(placeStages.map((stage) => placeStageColors[stage]));
+  });
+
+  it('keeps every place stage distinguishable from the background', () => {
+    for (const stage of placeStages) {
+      expect(contrast(placeSurfaceColor(stage), colors.background)).toBeGreaterThanOrEqual(1.4);
+    }
+  });
+
+  it('keeps loop accents readable on the dark atmosphere', () => {
+    expect(contrast(colors.growth, colors.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colors.discovery, colors.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colors.creation, colors.background)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('does not reuse the locked colour for an accessible place stage', () => {
+    for (const stage of placeStages) {
+      expect(placeSurfaceColor(stage)).not.toBe(colors.lockedSurface);
+    }
+  });
+
+  it('resolves only declared stages', () => {
+    expect(() => placeSurfaceColor('unknown' as PlaceStage)).toThrow();
   });
 });
