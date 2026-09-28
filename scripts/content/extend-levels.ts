@@ -28,6 +28,11 @@ Examples:
 New levels reuse the question ids the game already owns, so the pack stays valid
 and no previously authored question is dropped. Use "npm run content:generate"
 to author new question text for those levels, then "npm run content:publish".
+
+Levels appended past a game's last authored chapter are covered by new size-based
+chapters, because authored chapters are preferred over derived ones when reading a
+game. Renaming the titles of those generated chapters is a content edit, not a
+schema change.
 `;
 
 interface CliOptions {
@@ -93,17 +98,20 @@ function main(): number {
 
   const questionCountBefore = pack.questions.length;
   let addedLevelIds: string[] = [];
+  let addedChapterIds: string[] = [];
   try {
     if (options.gameIds.length > 0) {
       for (const gameId of options.gameIds) {
         const result = extendPackLevels(pack, options.upTo, gameId);
         pack = result.pack;
         addedLevelIds = [...addedLevelIds, ...result.addedLevelIds];
+        addedChapterIds = [...addedChapterIds, ...result.addedChapterIds];
       }
     } else {
       const result = extendPackLevels(pack, options.upTo);
       pack = result.pack;
       addedLevelIds = result.addedLevelIds;
+      addedChapterIds = result.addedChapterIds;
     }
   } catch (error) {
     process.stderr.write(`content:levels: FAILED -> ${(error as Error).message}\n`);
@@ -128,8 +136,12 @@ function main(): number {
   }
 
   const verb = options.dryRun ? 'would add' : 'added';
+  const chapterPart =
+    addedChapterIds.length > 0
+      ? ` chapters ${verb}=${addedChapterIds.length}`
+      : ' chapters added=0';
   process.stdout.write(
-    `content:levels -> levels=${pack.levels.length} upTo=${options.upTo} ${verb}=${addedLevelIds.length}` +
+    `content:levels -> levels=${pack.levels.length} upTo=${options.upTo} ${verb}=${addedLevelIds.length}${chapterPart}` +
       `${options.dryRun ? ' (dry run, nothing written)' : ''}\n`,
   );
 

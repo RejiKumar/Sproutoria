@@ -1,10 +1,12 @@
 import { describe, expect, it } from '@jest/globals';
 
+import bundled from '@/data/bundled/content-pack.json';
 import {
   extendPackLevels,
   difficultyForOrder,
   questionIdsForLevel,
 } from '@/data/model/extendLevels';
+import { chaptersForGame } from '@/data/model/locations';
 import { validateContentPack } from '@/data/model/validate';
 import type { ContentPack } from '@/data/model/content';
 
@@ -132,5 +134,87 @@ describe('extendPackLevels', () => {
       (level) => level.gameId === 'game-pattern' && level.order > 1,
     );
     expect(emptyGameLevels).toHaveLength(0);
+  });
+});
+
+describe('extending levels keeps authored chapters covering the game', () => {
+  function packWithChapters(): ContentPack {
+    const pack = packWithQuestionsPerGame(20);
+    pack.levels.push({
+      id: 'level-count-2',
+      gameId: 'game-count',
+      order: 2,
+      questionIds: pack.levels[0].questionIds,
+    });
+    pack.chapters = [
+      {
+        id: 'ch-1',
+        gameId: 'game-count',
+        order: 1,
+        title: 'One',
+        fromLevel: 1,
+        toLevel: 2,
+        isFinale: true,
+      },
+    ];
+    return pack;
+  }
+
+  it('appends size-based chapters for levels past the last authored chapter', () => {
+    const { pack: extended, addedChapterIds } = extendPackLevels(
+      packWithChapters(),
+      12,
+      'game-count',
+    );
+    expect(addedChapterIds).toHaveLength(1);
+    expect(extended.chapters).toHaveLength(2);
+    const appended = extended.chapters?.[1];
+    expect(appended).toMatchObject({ fromLevel: 3, toLevel: 12, isFinale: true });
+    expect(validateContentPack(extended)).toEqual({ ok: true, errors: [] });
+  });
+
+  it('moves an existing finale onto the last appended chapter', () => {
+    const { pack: extended } = extendPackLevels(packWithChapters(), 12, 'game-count');
+    const finales = (extended.chapters ?? []).filter((chapter) => chapter.isFinale === true);
+    expect(finales).toHaveLength(1);
+    expect(finales[0]?.toLevel).toBe(12);
+  });
+
+  it('adds nothing when the authored chapters already reach the new final order', () => {
+    const { pack: extended, addedChapterIds } = extendPackLevels(
+      packWithChapters(),
+      2,
+      'game-count',
+    );
+    expect(addedChapterIds).toEqual([]);
+    expect(extended.chapters).toHaveLength(1);
+    expect(extended.chapters?.[0]?.isFinale).toBe(true);
+  });
+
+  it('leaves a game that authored no chapters alone', () => {
+    const pack = packWithQuestionsPerGame(20);
+    delete pack.chapters;
+    const { pack: extended, addedChapterIds } = extendPackLevels(pack, 12, 'game-count');
+    expect(addedChapterIds).toEqual([]);
+    expect(extended.chapters).toBeUndefined();
+  });
+
+  it('does not mutate the caller pack', () => {
+    const pack = packWithChapters();
+    extendPackLevels(pack, 12, 'game-count');
+    expect(pack.chapters).toHaveLength(1);
+    expect(pack.levels).toHaveLength(2);
+  });
+
+  it('extends the bundled pack to 100 levels per game and stays valid', () => {
+    const { pack: extended } = extendPackLevels(bundled as ContentPack, 100);
+    expect(validateContentPack(extended)).toEqual({ ok: true, errors: [] });
+    expect(extended.questions).toHaveLength((bundled as ContentPack).questions.length);
+    for (const game of extended.games) {
+      const finalOrder = Math.max(
+        ...extended.levels.filter((level) => level.gameId === game.id).map((level) => level.order),
+      );
+      expect(chaptersForGame(extended, game.id).at(-1)?.toLevel).toBe(finalOrder);
+    }
   });
 });

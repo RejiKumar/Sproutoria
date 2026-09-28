@@ -3,6 +3,9 @@ import { join, relative, sep } from 'node:path';
 
 import { describe, expect, it } from '@jest/globals';
 
+import { NOTIFICATIONS_STORAGE_KEY } from '@/notifications/store';
+import { PRIVACY_STORAGE_KEY } from '@/privacy/store';
+import { STORAGE_KEY } from '@/state/preferencesStore';
 import { palette } from '@/theme/palette';
 
 const ROOT = process.cwd();
@@ -81,12 +84,20 @@ describe('brand is read from its single source', () => {
   });
 
   it('keeps the internal identifiers in their historical form', () => {
-    // The rebrand is presentation-only. These three must not drift, because each one invalidates
-    // installed builds, existing local data, or both.
+    // The rebrand is presentation-only. These must not drift, because each one invalidates installed
+    // builds, existing local data, or both.
     const appJson = readFileSync(join(ROOT, 'app.json'), 'utf8');
     expect(appJson).toContain('com.wondersprout.app');
     const env = readFileSync(join(ROOT, '.env.example'), 'utf8');
     expect(env).toContain('wondersprout-759a5');
+  });
+
+  it('keeps every persisted storage key under the historical prefix', () => {
+    // Renaming these orphans the data of every existing install, so the prefix is pinned here even
+    // though the visible product name changed.
+    expect(STORAGE_KEY.startsWith('wondersprout/')).toBe(true);
+    expect(PRIVACY_STORAGE_KEY.startsWith('wondersprout/')).toBe(true);
+    expect(NOTIFICATIONS_STORAGE_KEY.startsWith('wondersprout/')).toBe(true);
   });
 
   it('exposes every brand colour as a token role', () => {

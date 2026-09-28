@@ -11,20 +11,20 @@ describe('content store', () => {
   it('starts bundled with the bundled version and no remote', () => {
     const state = useContentStore.getState();
     expect(state.source).toBe('bundled');
-    expect(state.bundledVersion).toBe('0.4.0');
+    expect(state.bundledVersion).toBe('0.5.0');
     expect(state.installedVersion).toBeNull();
     expect(state.lastCheckedAt).toBeNull();
-    expect(state.pack.meta.version).toBe('0.4.0');
+    expect(state.pack.meta.version).toBe('0.5.0');
   });
 
   it('installs a remote pack and flips the effective source', () => {
     const remote = makePack({
-      meta: { schemaVersion: 1, version: '0.4.0', packName: 'remote', locale: 'en' },
+      meta: { schemaVersion: 1, version: '0.5.0', packName: 'remote', locale: 'en' },
     });
     useContentStore.getState().installRemotePack(remote, 10);
     const state = useContentStore.getState();
     expect(state.source).toBe('remote');
-    expect(state.installedVersion).toBe('0.4.0');
+    expect(state.installedVersion).toBe('0.5.0');
     expect(state.lastCheckedAt).toBe(10);
     expect(state.pack).toBe(remote);
   });
@@ -39,7 +39,7 @@ describe('content store', () => {
   it('resets back to bundled', () => {
     useContentStore.getState().installRemotePack(
       makePack({
-        meta: { schemaVersion: 1, version: '0.4.0', packName: 'remote', locale: 'en' },
+        meta: { schemaVersion: 1, version: '0.5.0', packName: 'remote', locale: 'en' },
       }),
       10,
     );

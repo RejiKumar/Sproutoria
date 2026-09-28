@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { getDoc } from '@react-native-firebase/firestore';
 
+import bundled from '@/data/bundled/content-pack.json';
 import { createRepositories } from '@/db';
 import { makeInMemoryDb } from '@/db/__tests__/inMemoryDb';
 import { buildContentDocument } from '@/content/publish';
@@ -10,9 +11,22 @@ import { reportConnectivitySuccess } from '@/parents/connectivity';
 
 import { makePack } from './fixtures';
 
+const BUNDLED_VERSION = (bundled as { meta: { version: string } }).meta.version;
+
+/**
+ * A version relative to the bundled pack, so these tests keep testing the *rule* (a cached or remote
+ * pack must be strictly newer) rather than a literal that a content bump silently invalidates.
+ */
+function aboveBundled(bump: number): string {
+  const [major, minor, patch] = BUNDLED_VERSION.split('.').map(Number);
+  return `${major}.${minor}.${patch + bump}`;
+}
+
 function cachedRecord() {
   const doc = buildContentDocument(
-    makePack({ meta: { schemaVersion: 1, version: '0.5.0', packName: 'remote', locale: 'en' } }),
+    makePack({
+      meta: { schemaVersion: 1, version: aboveBundled(1), packName: 'remote', locale: 'en' },
+    }),
   );
   return {
     doc,
@@ -46,7 +60,7 @@ describe('content service', () => {
 
     expect(await bootstrapContent(repos)).toBe(true);
     expect(useContentStore.getState().source).toBe('remote');
-    expect(useContentStore.getState().installedVersion).toBe('0.5.0');
+    expect(useContentStore.getState().installedVersion).toBe(aboveBundled(1));
   });
 
   it('stays bundled when there is no cache', async () => {
@@ -84,13 +98,14 @@ describe('content service', () => {
 
   it('refreshes from the Firestore aggregate document when signed in', async () => {
     const repos = createRepositories(await makeInMemoryDb());
+    const newer = aboveBundled(2);
     const doc = buildContentDocument(
-      makePack({ meta: { schemaVersion: 1, version: '0.6.0', packName: 'remote', locale: 'en' } }),
+      makePack({ meta: { schemaVersion: 1, version: newer, packName: 'remote', locale: 'en' } }),
     );
     mockGetDoc.mockResolvedValueOnce({ exists: true, data: () => doc });
 
     expect(await refreshAppContent(repos)).toBe(true);
-    expect(useContentStore.getState().installedVersion).toBe('0.6.0');
-    expect((await repos.contentPacks.get('en'))?.version).toBe('0.6.0');
+    expect(useContentStore.getState().installedVersion).toBe(newer);
+    expect((await repos.contentPacks.get('en'))?.version).toBe(newer);
   });
 });

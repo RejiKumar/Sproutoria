@@ -1,4 +1,5 @@
-import type { ContentPack, LevelDefinition } from '@/data/model/content';
+import type { ChapterDefinition, ContentPack, LevelDefinition } from '@/data/model/content';
+import { authoredChaptersForGame, chaptersCoveringBeyond } from '@/data/model/locations';
 
 /**
  * Appending levels to a game is authoring, not a schema change: there is no encoded maximum, so any
@@ -16,6 +17,8 @@ export const QUESTIONS_PER_LEVEL = 5;
 export interface ExtendLevelsResult {
   pack: ContentPack;
   addedLevelIds: string[];
+  /** Chapters appended so that a game with authored chapters still covers every one of its levels. */
+  addedChapterIds: string[];
 }
 
 function levelIdFor(gameId: string, order: number): string {
@@ -71,6 +74,7 @@ export function extendPackLevels(
   const targetGameIds = new Set(targetGames.map((game) => game.id));
 
   const addedLevelIds: string[] = [];
+  const extendedGameIds = new Set<string>();
   const levels: LevelDefinition[] = pack.levels.map((level) =>
     targetGameIds.has(level.gameId) && level.difficulty === undefined
       ? { ...level, difficulty: difficultyForOrder(level.order) }
@@ -101,7 +105,41 @@ export function extendPackLevels(
       });
       addedLevelIds.push(id);
     }
+
+    extendedGameIds.add(game.id);
   }
 
-  return { pack: { ...pack, levels }, addedLevelIds };
+  // Authored chapters are preferred over derived ones when reading a game's chapters, so any level
+  // appended past the last authored range would belong to no chapter. Cover the new orders, and move
+  // any existing finale onto the last appended chapter so the game still has exactly one.
+  const authored = (pack.chapters ?? []).map((chapter): ChapterDefinition => ({ ...chapter }));
+  const addedChapterIds: string[] = [];
+  for (const gameId of extendedGameIds) {
+    const appended = chaptersCoveringBeyond(
+      pack,
+      gameId,
+      Math.min(
+        upTo,
+        levels
+          .filter((level) => level.gameId === gameId)
+          .reduce((max, l) => Math.max(max, l.order), 0),
+      ),
+    );
+    if (appended.length === 0) continue;
+
+    const previous = authoredChaptersForGame(pack, gameId);
+    const last = appended[appended.length - 1]!;
+    last.isFinale = true;
+    const finaleId = previous.find((chapter) => chapter.isFinale === true)?.id;
+    if (finaleId !== undefined) {
+      const index = authored.findIndex((chapter) => chapter.id === finaleId);
+      if (index >= 0) delete authored[index]!.isFinale;
+    }
+    authored.push(...appended);
+    addedChapterIds.push(...appended.map((chapter) => chapter.id));
+  }
+
+  const result: ContentPack = { ...pack, levels };
+  if (addedChapterIds.length > 0) result.chapters = authored;
+  return { pack: result, addedLevelIds, addedChapterIds };
 }

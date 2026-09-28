@@ -1,10 +1,12 @@
 import {
   SUPPORTED_SCHEMA_VERSION,
   type AssetDefinition,
+  type ChapterDefinition,
   type CharacterDefinition,
   type ContentPackMeta,
   type GameDefinition,
   type LevelDefinition,
+  type LocationDefinition,
   type QuestionDefinition,
   type RewardDefinition,
   type SkillDefinition,
@@ -94,6 +96,37 @@ export function validateContentPack(pack: unknown): ContentPackValidationResult 
       }
       ids.add(id);
     }
+  }
+
+  // `locations` and `chapters` are optional, so they are only shape-checked when declared. A pack that
+  // omits them is a supported pack; a pack that declares one badly must fail loudly rather than have
+  // its malformed entries silently dropped, which would make the world's places quietly disappear.
+  const optionalSections: [string, unknown][] = [
+    ['locations', pack.locations],
+    ['chapters', pack.chapters],
+  ];
+
+  for (const [section, entries] of optionalSections) {
+    if (entries === undefined) {
+      continue;
+    }
+    if (!isIdEntityList(entries)) {
+      errors.push({
+        path: section,
+        message: `${section} must be an array of entities with string ids when present.`,
+      });
+      continue;
+    }
+    const declared = entries as RecordWithUnknown[];
+    for (const entry of declared) {
+      const id = entry.id as string;
+      if (ids.has(id)) {
+        errors.push({ path: `${section}.${id}`, message: `Duplicate id in ${section}: ${id}.` });
+      }
+      ids.add(id);
+    }
+    // A duplicate *within* the section is the same global id clash, so it is already reported above;
+    // no separate check is needed and reporting it twice would only add noise.
   }
 
   const skillIds = new Set(
@@ -254,6 +287,193 @@ export function validateContentPack(pack: unknown): ContentPackValidationResult 
             });
           }
         }
+      }
+    }
+  }
+
+  if (Array.isArray(pack.locations)) {
+    // One place per skill. Two locations for the same skill would make "which place does this
+    // practice develop" ambiguous, so it is rejected rather than resolved by array order.
+    const skillOwner = new Map<string, string>();
+    for (const location of pack.locations as Partial<LocationDefinition>[]) {
+      const locationId = String(location.id);
+      if (typeof location.skillId !== 'string' || !skillIds.has(location.skillId)) {
+        errors.push({
+          path: `locations.${locationId}.skillId`,
+          message: `Location ${locationId} references an unknown skill.`,
+        });
+        continue;
+      }
+      const owner = skillOwner.get(location.skillId);
+      if (owner !== undefined) {
+        errors.push({
+          path: `locations.${locationId}.skillId`,
+          message: `Skill ${location.skillId} is already mapped to location ${owner}.`,
+        });
+        continue;
+      }
+      skillOwner.set(location.skillId, locationId);
+      if (typeof location.name !== 'string' || location.name.length === 0) {
+        errors.push({
+          path: `locations.${locationId}.name`,
+          message: `Location ${locationId} requires a non-empty name.`,
+        });
+      }
+      if (
+        location.emblem !== undefined &&
+        (typeof location.emblem !== 'string' || location.emblem.length === 0)
+      ) {
+        errors.push({
+          path: `locations.${locationId}.emblem`,
+          message: `Location ${locationId} emblem must be a non-empty string when present.`,
+        });
+      }
+      if (
+        location.order !== undefined &&
+        (!Number.isInteger(location.order) || location.order < 0)
+      ) {
+        errors.push({
+          path: `locations.${locationId}.order`,
+          message: `Location ${locationId} order must be a non-negative integer when present.`,
+        });
+      }
+      if (location.assetId !== undefined && !assetIds.has(location.assetId)) {
+        errors.push({
+          path: `locations.${locationId}.assetId`,
+          message: `Location ${locationId} references an unknown asset ${String(location.assetId)}.`,
+        });
+      }
+    }
+  }
+
+  if (Array.isArray(pack.chapters)) {
+    const finalesByGame = new Map<string, string>();
+    const ordersByGame = new Map<string, Set<number>>();
+    const rangesByGame = new Map<string, { from: number; to: number; id: string }[]>();
+
+    // Level orders per game, used to reject a chapter range that can never match a real level. Built
+    // defensively: a pack with malformed levels still gets its chapter errors, it just loses the
+    // out-of-range check rather than crashing the validator.
+    const levelOrdersByGame = new Map<string, number[]>();
+    if (Array.isArray(pack.levels)) {
+      for (const level of pack.levels as Partial<LevelDefinition>[]) {
+        if (typeof level.gameId !== 'string' || !Number.isInteger(level.order)) continue;
+        const orders = levelOrdersByGame.get(level.gameId) ?? [];
+        orders.push(level.order as number);
+        levelOrdersByGame.set(level.gameId, orders);
+      }
+    }
+
+    for (const chapter of pack.chapters as Partial<ChapterDefinition>[]) {
+      const chapterId = String(chapter.id);
+      if (typeof chapter.gameId !== 'string' || !gameIds.has(chapter.gameId)) {
+        errors.push({
+          path: `chapters.${chapterId}.gameId`,
+          message: `Chapter ${chapterId} references an unknown game.`,
+        });
+        continue;
+      }
+      if (typeof chapter.title !== 'string' || chapter.title.length === 0) {
+        errors.push({
+          path: `chapters.${chapterId}.title`,
+          message: `Chapter ${chapterId} requires a non-empty title.`,
+        });
+      }
+      const from = chapter.fromLevel;
+      const to = chapter.toLevel;
+      if (!Number.isInteger(from) || !Number.isInteger(to) || (from as number) < 1) {
+        errors.push({
+          path: `chapters.${chapterId}`,
+          message: `Chapter ${chapterId} requires integer fromLevel and toLevel of at least 1.`,
+        });
+        continue;
+      }
+      // A descending or empty range would make the chapter match no level, or a level twice.
+      if ((to as number) < (from as number)) {
+        errors.push({
+          path: `chapters.${chapterId}`,
+          message: `Chapter ${chapterId} range is empty: fromLevel ${String(from)} exceeds toLevel ${String(to)}.`,
+        });
+        continue;
+      }
+
+      // Membership is an order range, so two chapters sharing a range would put one level in two
+      // chapters and make `chapterForLevel` depend on declaration order. Overlap is rejected.
+      const fromLevel = from as number;
+      const toLevel = to as number;
+      const siblings = rangesByGame.get(chapter.gameId) ?? [];
+      const clash = siblings.find((range) => fromLevel <= range.to && toLevel >= range.from);
+      if (clash) {
+        errors.push({
+          path: `chapters.${chapterId}`,
+          message: `Chapter ${chapterId} range ${String(fromLevel)}-${String(toLevel)} overlaps chapter ${clash.id} (${clash.from}-${clash.to}).`,
+        });
+      } else {
+        siblings.push({ from: fromLevel, to: toLevel, id: chapterId });
+        rangesByGame.set(chapter.gameId, siblings);
+      }
+
+      // A range that matches no real level is an authoring slip: the child would see an empty
+      // chapter they can never finish.
+      const gameOrders = levelOrdersByGame.get(chapter.gameId);
+      if (gameOrders && gameOrders.length > 0) {
+        const matches = gameOrders.some((order) => order >= fromLevel && order <= toLevel);
+        if (!matches) {
+          errors.push({
+            path: `chapters.${chapterId}`,
+            message: `Chapter ${chapterId} range ${String(fromLevel)}-${String(toLevel)} contains no level of game ${chapter.gameId}.`,
+          });
+        }
+      }
+
+      if (chapter.order !== undefined) {
+        if (!Number.isInteger(chapter.order) || (chapter.order as number) < 1) {
+          errors.push({
+            path: `chapters.${chapterId}.order`,
+            message: `Chapter ${chapterId} order must be a positive integer when present.`,
+          });
+        } else {
+          const seen = ordersByGame.get(chapter.gameId) ?? new Set<number>();
+          if (seen.has(chapter.order as number)) {
+            errors.push({
+              path: `chapters.${chapterId}.order`,
+              message: `Game ${chapter.gameId} has two chapters at order ${String(chapter.order)}.`,
+            });
+          }
+          seen.add(chapter.order as number);
+          ordersByGame.set(chapter.gameId, seen);
+        }
+      }
+      if (chapter.isFinale) {
+        const existing = finalesByGame.get(chapter.gameId);
+        if (existing !== undefined) {
+          errors.push({
+            path: `chapters.${chapterId}.isFinale`,
+            message: `Game ${chapter.gameId} already has finale chapter ${existing}.`,
+          });
+        } else {
+          finalesByGame.set(chapter.gameId, chapterId);
+        }
+      }
+    }
+
+    // A game that authors chapters must have them cover every one of its levels. `chaptersForGame`
+    // prefers authored chapters over derived ones, so a level the authored ranges miss would be
+    // invisible in the adventure path: the child would finish it and see no chapter to advance to.
+    // Games that author no chapters are exempt, since they fall back to size-based grouping.
+    for (const [gameId, ranges] of rangesByGame) {
+      const gameOrders = levelOrdersByGame.get(gameId);
+      if (!gameOrders || gameOrders.length === 0) continue;
+      const uncovered = gameOrders
+        .filter((order) => !ranges.some((range) => order >= range.from && order <= range.to))
+        .sort((a, b) => a - b);
+      if (uncovered.length > 0) {
+        errors.push({
+          path: `chapters`,
+          message:
+            `Game ${gameId} has ${uncovered.length} level(s) outside every authored chapter ` +
+            `(first: order ${String(uncovered[0])}).`,
+        });
       }
     }
   }

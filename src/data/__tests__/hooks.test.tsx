@@ -28,17 +28,17 @@ describe('useContentPack', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data?.meta.schemaVersion).toBe(1);
     expect(Array.isArray(result.current.data?.skills)).toBe(true);
-    expect(result.current.data?.meta.version).toBe('0.4.0');
+    expect(result.current.data?.meta.version).toBe('0.5.0');
   });
 
   it('serves an installed remote pack once the store updates', async () => {
     const { wrapper } = createWrapper();
     const remote = makePack({
-      meta: { schemaVersion: 1, version: '0.4.0', packName: 'remote', locale: 'en' },
+      meta: { schemaVersion: 1, version: '0.5.0', packName: 'remote', locale: 'en' },
     });
     useContentStore.getState().installRemotePack(remote, 1);
     const { result } = await renderHook(() => useContentPack(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(result.current.data?.meta.version).toBe('0.4.0');
+    expect(result.current.data?.meta.version).toBe('0.5.0');
   });
 });

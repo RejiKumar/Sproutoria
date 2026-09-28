@@ -349,7 +349,7 @@ the roadmap and closes the gaps addressable without a live GitHub/EAS/Play run:
   checksum, payload JSON, publishedAt, installedAt) served through `contentPackRepository`
   (`get`/`put` upsert).
 - **UI** (`src/components/content-status.tsx`): read-only `content-status` row in the parent area —
-  "Bundled content v0.4.0" or "Content updated to vX.Y.Z" — mounted at the foot of `app/parent.tsx`.
+  "Bundled content v0.5.0" or "Content updated to vX.Y.Z" — mounted at the foot of `app/parent.tsx`.
 - **Publish tooling** (`scripts/content/publish.ts` via `npm run content:publish`): `--pack <json>`,
   `--bump patch|minor|major`, `--out <path>`, `--json` builds and validates the aggregate document
   from a content pack and prints its version/checksum; exit 0 on success, 1 on any failure. Dev-only
@@ -441,6 +441,45 @@ questionId}`) is set on submit and cleared on start/done; a `FeedbackBanner` pul
   play counts + unlocked levels, achievements earned vs locked, per-skill practice, and an empty
   message before the first play; the Play tab shows each game's unlocked-levels count so unlock
   rules are observable.
+
+## Stage 3 (Sproutoria): world locations and chapters in the content model
+
+- **Optional collections, not a new schema version.** `LocationDefinition` and `ChapterDefinition` are
+  added to `ContentPack` as `locations?` and `chapters?`. `meta.schemaVersion` stays `1`; the pack
+  `version` records the shape, so the bundled pack moved `0.4.0` → `0.5.0`. Every existing 101 question
+  and all 60 levels are byte-identical between the two revisions — only the two new collections and
+  the version string changed. A pack without the collections still validates.
+- **Locations are bound to skills, never to game names.** A `LocationDefinition` carries a `skillId`;
+  `locationForGame` resolves through the game's _primary_ skill, and `skillKeyOf` reads the canonical
+  key out of `pack.skills` rather than pattern-matching an id. The five canonical places are
+  numeracy → Number Village, reading → Story Forest, science → Discovery Lab, logic → Puzzle Peaks,
+  creativity → Creation Garden. Pattern Builder declares `logic` then `creativity` and so resolves to
+  Puzzle Peaks; reversing the `locations` array does not change the answer.
+- **Pure derivations** live in `src/data/model/locations.ts` — `locationForGame`, `locationForSkill`,
+  `locationForSkillKey`, `gamesForLocation`, `chaptersForGame`, `chapterForLevel`. Nothing is cached or
+  stored: the world is recomputable from the pack plus progression. Ordering is always total
+  (authored `order` first, id as the tie-break), so a pack that omits `order` still renders stably.
+- **Chapters prefer authored ranges, then fall back to size-based grouping.** `chaptersForGame` returns
+  authored chapters when a game declares them and otherwise groups levels in tens. A game with no
+  levels returns no chapters even if it authored them — empty chapter lists would advertise progress
+  the child can never make. A 100-level game yields ten chapters and a partial trailing chapter is
+  marked as the finale.
+- **The validator rejects rather than ignores.** Declared-but-malformed `locations`/`chapters` fail
+  loudly so a bad authoring pass cannot make the world's places quietly disappear. Two locations may
+  not claim one skill; two chapters in a game may not share an `order`, overlap an order range, or
+  both be the finale; a range must contain at least one real level; and authored chapters must cover
+  every level of the game, because a level the authored ranges miss would be invisible in the
+  adventure path — finished, with nothing to advance to.
+- **Authoring keeps that invariant.** `npm run content:levels -- --up-to <n>` appends levels past a
+  game's last authored chapter and closes the gap with new size-based chapters, moving any existing
+  finale onto the last appended chapter. `--up-to 100` reports 440 levels and 45 chapters added and
+  the result validates.
+- **Tests** (`src/data/model/__tests__/locations.test.ts`, `validate-locations.test.ts`,
+  `extendLevels.test.ts`): mapping is order-independent, an unmapped skill has no location, chapter
+  listing and membership are exact, the 100-level path stays bounded, and pre-existing packs without
+  the collections still validate. Two suites that hard-coded `0.4.0`
+  (`src/content/__tests__/refresh.test.ts`, `service.test.ts`) now derive their versions relative to
+  the bundled pack, so the next content bump will not silently invalidate them.
 
 ## Stage 08: world building
 

@@ -44,17 +44,50 @@ stage 3, which is what gives it something to list.
 
 ## 3. Chapters and world locations in the content model
 
-- [ ] 3.1 Add optional `ChapterDefinition` and `LocationDefinition` types to `src/data/model/content.ts`.
-- [ ] 3.2 Add optional `locations` and `chapters` collections to `ContentPack` and record their presence
+- [x] 3.1 Add optional `ChapterDefinition` and `LocationDefinition` types to `src/data/model/content.ts`.
+- [x] 3.2 Add optional `locations` and `chapters` collections to `ContentPack` and record their presence
   in the pack version.
-- [ ] 3.3 Extend `src/data/model/validate.ts` to validate the new collections, reject malformed items and
+- [x] 3.3 Extend `src/data/model/validate.ts` to validate the new collections, reject malformed items and
   unresolvable references, and keep validating pre-existing packs unchanged.
-- [ ] 3.4 Add `chapterForLevel`, `chaptersForGame`, and `locationForGame` as pure derived functions over
+- [x] 3.4 Add `chapterForLevel`, `chaptersForGame`, and `locationForGame` as pure derived functions over
   existing level order; verify a 100-level game yields a bounded chapter list and a partial trailing
   chapter is marked as the finale.
-- [ ] 3.5 Add the five canonical locations to `src/data/bundled/content-pack.json` and map the five
+- [x] 3.5 Add the five canonical locations to `src/data/bundled/content-pack.json` and map the five
   existing games to them, preserving all 101 question ids.
-- [ ] 3.6 Add validation, derivation, and backward-compatibility tests.
+- [x] 3.6 Add validation, derivation, and backward-compatibility tests.
+
+Notes: **Locations are bound to skills, not to games**, per the resolved decision. `LocationDefinition`
+carries a `skillId`, and `locationForGame` resolves through the game's *primary* skill
+(`primarySkillKeyOf` reads `skills[].key` out of the pack rather than inferring a key from an id
+string). This matters for Pattern Builder, which declares `logic` then `creativity`: it resolves to
+Puzzle Peaks, and a test reverses the `locations` array to prove the answer cannot depend on array
+order. The canonical mapping is numeracy -> Number Village, reading -> Story Forest, science ->
+Discovery Lab, logic -> Puzzle Peaks, creativity -> Creation Garden.
+
+`chaptersForGame` prefers authored chapters and falls back to size-based grouping, so a game that
+declares no chapters still gets chapters. Two behaviours the tests pin down: a game with **no levels
+returns no chapters even if it authored them** (returning empty chapter lists would advertise progress
+the child can never make), and a chapter order tie breaks on id so the listing is always total.
+
+Validation rejects rather than ignores. `locations` and `chapters` are only shape-checked when declared,
+so a pre-existing pack still validates; but a declared-and-malformed collection fails, and two locations
+claiming one skill is an error because "which place does this practice develop" would otherwise be
+ambiguous. Duplicate ids across sections are reported once, not twice.
+
+`content-pack.json` moved to `0.5.0`. All 101 question ids, all 60 levels, and every other collection are
+**byte-identical** to `0.4.0`; only `meta.version` and the two new collections changed. Alongside the new
+tests, five existing suites that hard-coded `0.4.0` were corrected; two of them
+(`refresh.test.ts`, `service.test.ts`) now derive versions relative to the bundled pack, so a future
+content bump will not silently invalidate them again.
+
+**Chapter coverage is an enforced invariant, and the authoring tool upholds it.** Because
+`chaptersForGame` prefers authored chapters, a level the authored ranges miss would be invisible in the
+adventure path — finished, with nothing to advance to. The validator therefore rejects authored
+chapters that do not cover every level of their game, that overlap an order range, or whose range
+matches no real level. `--up-to 100` initially failed on all five games as a result, which is the check
+working: `extendPackLevels` now appends size-based chapters to close the gap past a game's last
+authored chapter and moves an existing `isFinale` onto the last appended chapter, since two finales in
+one game are invalid. The CLI reports the chapter count it added alongside the level count.
 
 ## 4. World state and level lifecycle
 

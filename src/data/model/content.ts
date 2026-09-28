@@ -47,6 +47,45 @@ export interface WorldDefinition {
   name: string;
 }
 
+/**
+ * A place in the living world. A location is bound to a **skill**, not to a game: the same skill is
+ * practised through several games, and all of them develop the same place. That binding is the reason
+ * a child's learning visibly grows a location rather than unlocking a list entry.
+ */
+export interface LocationDefinition {
+  id: string;
+  name: string;
+  /** The skill developed here. Resolves against `skills[].id`. */
+  skillId: string;
+  description?: string;
+  /** Emoji fallback used when no asset resolves. */
+  emblem?: string;
+  assetId?: string;
+  /** Authored presentation order. Ties break on id so ordering is always total. */
+  order?: number;
+}
+
+/**
+ * A named, contiguous run of a game's levels, identified by level **order** rather than by a nested
+ * list of level ids. Keeping membership as an order range means the level list stays the single
+ * source of truth: a level cannot belong to two chapters, and extending levels never requires
+ * rewriting chapter membership.
+ */
+export interface ChapterDefinition {
+  id: string;
+  gameId: string;
+  /** 1-based position of this chapter within its game. */
+  order: number;
+  title: string;
+  /** Inclusive first level order in this chapter. */
+  fromLevel: number;
+  /** Inclusive last level order in this chapter. */
+  toLevel: number;
+  /** Marks the chapter's concluding challenge. At most one per game. */
+  isFinale?: boolean;
+  description?: string;
+}
+
 export interface LevelDefinition {
   id: string;
   gameId: string;
@@ -132,4 +171,12 @@ export interface ContentPack {
   items: WorldItemDefinition[];
   achievements: AchievementDefinition[];
   assets: AssetDefinition[];
+  /**
+   * Sproutoria world places, keyed to skills. Optional: a pack written before this change omits the
+   * collection and behaves exactly as before, and every consumer has a defined fallback for its
+   * absence. Omitting it is a supported pack, not a broken one.
+   */
+  locations?: LocationDefinition[];
+  /** Level groupings. Optional, and consumed as a grouping view over `levels`, never as a nesting. */
+  chapters?: ChapterDefinition[];
 }

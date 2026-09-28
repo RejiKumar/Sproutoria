@@ -1,7 +1,7 @@
 {
   "meta": {
     "schemaVersion": 1,
-    "version": "0.4.0",
+    "version": "0.5.0",
     "packName": "wondersprout-seed-v4",
     "locale": "en"
   },
@@ -2131,6 +2131,135 @@
       "id": "asset-shapes-csc",
       "kind": "image",
       "path": "assets/questions/shapes-circle-square-circle.png"
+    }
+  ],
+  "locations": [
+    {
+      "id": "location-number-village",
+      "name": "Number Village",
+      "skillId": "skill-numeracy",
+      "description": "Counting homes where every number has a place to live.",
+      "emblem": "🏘️",
+      "order": 1
+    },
+    {
+      "id": "location-story-forest",
+      "name": "Story Forest",
+      "skillId": "skill-reading",
+      "description": "A forest of stories that grows taller with every page read.",
+      "emblem": "🌲",
+      "order": 2
+    },
+    {
+      "id": "location-discovery-lab",
+      "name": "Discovery Lab",
+      "skillId": "skill-science",
+      "description": "A lab where questions bubble up and answers light the room.",
+      "emblem": "🔬",
+      "order": 3
+    },
+    {
+      "id": "location-puzzle-peaks",
+      "name": "Puzzle Peaks",
+      "skillId": "skill-logic",
+      "description": "Peaks that only the patient can climb.",
+      "emblem": "⛰️",
+      "order": 4
+    },
+    {
+      "id": "location-creation-garden",
+      "name": "Creation Garden",
+      "skillId": "skill-creativity",
+      "description": "A garden where what you imagine is what grows.",
+      "emblem": "🌻",
+      "order": 5
+    }
+  ],
+  "chapters": [
+    {
+      "id": "game-monster-count-chapter-1",
+      "gameId": "game-monster-count",
+      "order": 1,
+      "title": "First Count",
+      "fromLevel": 1,
+      "toLevel": 10
+    },
+    {
+      "id": "game-monster-count-chapter-2",
+      "gameId": "game-monster-count",
+      "order": 2,
+      "title": "Monster Marathon",
+      "fromLevel": 11,
+      "toLevel": 12,
+      "isFinale": true
+    },
+    {
+      "id": "game-pattern-builder-chapter-1",
+      "gameId": "game-pattern-builder",
+      "order": 1,
+      "title": "Pattern Path",
+      "fromLevel": 1,
+      "toLevel": 10
+    },
+    {
+      "id": "game-pattern-builder-chapter-2",
+      "gameId": "game-pattern-builder",
+      "order": 2,
+      "title": "Pattern Peak",
+      "fromLevel": 11,
+      "toLevel": 12,
+      "isFinale": true
+    },
+    {
+      "id": "game-memory-garden-chapter-1",
+      "gameId": "game-memory-garden",
+      "order": 1,
+      "title": "Memory Meadow",
+      "fromLevel": 1,
+      "toLevel": 10
+    },
+    {
+      "id": "game-memory-garden-chapter-2",
+      "gameId": "game-memory-garden",
+      "order": 2,
+      "title": "Memory Summit",
+      "fromLevel": 11,
+      "toLevel": 12,
+      "isFinale": true
+    },
+    {
+      "id": "game-word-adventure-chapter-1",
+      "gameId": "game-word-adventure",
+      "order": 1,
+      "title": "Word Woods",
+      "fromLevel": 1,
+      "toLevel": 10
+    },
+    {
+      "id": "game-word-adventure-chapter-2",
+      "gameId": "game-word-adventure",
+      "order": 2,
+      "title": "Word Summit",
+      "fromLevel": 11,
+      "toLevel": 12,
+      "isFinale": true
+    },
+    {
+      "id": "game-science-lab-chapter-1",
+      "gameId": "game-science-lab",
+      "order": 1,
+      "title": "Lab Trail",
+      "fromLevel": 1,
+      "toLevel": 10
+    },
+    {
+      "id": "game-science-lab-chapter-2",
+      "gameId": "game-science-lab",
+      "order": 2,
+      "title": "Lab Summit",
+      "fromLevel": 11,
+      "toLevel": 12,
+      "isFinale": true
     }
   ]
 }
