@@ -53,6 +53,8 @@ export interface LevelDefinition {
   order: number;
   questionIds: string[];
   rewardIds?: string[];
+  /** Optional authored difficulty tier. Omitted means "use the default". */
+  difficulty?: number;
 }
 
 export interface QuestionVisualDefinition {
@@ -79,6 +81,11 @@ export interface RewardDefinition {
   id: string;
   kind: RewardKind;
   name: string;
+  /**
+   * How much of the resource this reward contributes. Used to compute diamonds
+   * (kind `currency`) and gifts (kind `collectible`). Defaults to 1 when absent.
+   */
+  value?: number;
 }
 
 export interface CharacterDefinition {

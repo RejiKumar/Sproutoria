@@ -19,7 +19,11 @@ const mockRequestAppSync = requestAppSync as jest.Mock<() => void>;
 
 const PACK = buildPack();
 
+/** Each default call is a distinct play session, so repeat calls both count. */
+let outcomeCounter = 0;
+
 function outcome(partial: Partial<SessionOutcome>): SessionOutcome {
+  outcomeCounter += 1;
   return {
     gameId: 'game-count',
     levelId: 'count-level-1',
@@ -30,6 +34,7 @@ function outcome(partial: Partial<SessionOutcome>): SessionOutcome {
     total: 5,
     rewardedIds: [],
     completedAt: 100,
+    sessionId: `store-session-${outcomeCounter}`,
     ...partial,
   };
 }
@@ -108,6 +113,7 @@ describe('progression store (transient, SQLite + outbox backed)', () => {
           gameName: 'Counting',
           levelId: 'count-level-1',
           levelOrder: 1,
+          sessionId: 'store-session-1',
           attempts: [],
           score: 10,
           accuracy: 1,

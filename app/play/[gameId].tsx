@@ -3,16 +3,15 @@ import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
-import { recommendLevel } from '@/adaptive';
 import { isPremiumGame, resolveAccess, useBillingStore } from '@/billing';
 import { GameScreen } from '@/components/GameScreen';
 import { Text } from '@/design-system/Text';
 import { useContentPack } from '@/data';
-import { findGame, firstLevel, levelsForGame, questionsForLevel } from '@/game';
+import { findGame, levelsForGame, questionsForLevel } from '@/game';
 import { shuffleEntries } from '@/game/display';
 import { resolveRewards } from '@/game/rewards';
 import { useActiveChild } from '@/parents';
-import { levelIsUnlocked } from '@/progression';
+import { levelIsAccessible, nextPlayableLevel } from '@/progression';
 import { usePlaySessionStore } from '@/state/playSessionStore';
 import { selectChildProgress, useProgressionStore } from '@/state/progressionStore';
 import { spacing } from '@/theme/spacing';
@@ -52,11 +51,12 @@ export default function PlayRoute() {
       level !== undefined && Number.isFinite(Number(level)) ? Math.trunc(Number(level)) : 0;
     const allLevels = levelsForGame(contentPack.data, gameId);
     const requested = allLevels.find((entry) => entry.order === requestLevel);
-    const fallback =
-      recommendLevel(contentPack.data, progress, gameId)?.level ??
-      firstLevel(contentPack.data, gameId);
+    // A requested level must be accessible: normal progression plus the free/gated split. Anything
+    // unavailable falls back to the next level the child can actually play, so a stale link cannot
+    // start a locked level, skip a reward gate, or send a finished child back to level 1.
     const target =
-      requested && levelIsUnlocked(contentPack.data, progress, requested) ? requested : fallback;
+      (requested && levelIsAccessible(contentPack.data, progress, requested) ? requested : null) ??
+      nextPlayableLevel(contentPack.data, progress, gameId);
     if (!target) {
       return;
     }

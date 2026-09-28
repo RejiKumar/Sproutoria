@@ -33,6 +33,7 @@ export interface AdventurePathProps {
 }
 
 const NODE = 62;
+const NODE_SLOT_WIDTH = 140;
 const STEP = 108;
 const AMPLITUDE = 0.28;
 
@@ -154,14 +155,15 @@ export function AdventurePath({
                 onPress={onPressNode ? () => onPressNode(node.id) : undefined}
               />
             </Pulse>
-            <Text variant="caption" style={styles.label} numberOfLines={1}>
+            {/* No `numberOfLines`: a game name is content and is always shown in full, wrapping
+                onto a second line inside the widened node slot. */}
+            <Text variant="caption" style={styles.label}>
               {node.label}
             </Text>
             {node.caption ? (
               <Text
                 variant="caption"
                 style={[styles.caption, isCurrent ? styles.captionCurrent : undefined]}
-                numberOfLines={1}
               >
                 {node.caption}
               </Text>
@@ -246,9 +248,10 @@ const styles = StyleSheet.create({
   },
   nodeSlot: {
     position: 'absolute',
-    width: NODE + 28,
+    // Wide enough for a full game name on up to two lines; the slot is centred on the node.
+    width: NODE_SLOT_WIDTH,
     alignItems: 'center',
-    marginLeft: -(NODE + 28) / 2 + NODE / 2,
+    marginLeft: -NODE_SLOT_WIDTH / 2 + NODE / 2,
     gap: spacing.xxs,
   },
   nodePress: {

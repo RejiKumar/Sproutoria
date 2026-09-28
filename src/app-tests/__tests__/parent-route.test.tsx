@@ -90,6 +90,7 @@ describe('ParentRoute', () => {
             correct: 3,
             total: 3,
             rewardedIds: ['reward-a'],
+            sessionId: 'session-test',
             completedAt: Date.UTC(2026, 8, 24, 9),
           },
           pack,

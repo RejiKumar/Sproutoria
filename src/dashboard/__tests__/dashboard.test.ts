@@ -14,7 +14,11 @@ import {
 } from '@/dashboard';
 import type { SessionOutcome } from '@/progression/types';
 
+/** Each default call is a distinct play session. */
+let outcomeCounter = 0;
+
 function outcome(partial: Partial<SessionOutcome>): SessionOutcome {
+  outcomeCounter += 1;
   return {
     gameId: 'game-count',
     levelId: 'count-level-1',
@@ -25,6 +29,7 @@ function outcome(partial: Partial<SessionOutcome>): SessionOutcome {
     total: 3,
     rewardedIds: ['reward-a'],
     completedAt: Date.UTC(2026, 8, 23, 12),
+    sessionId: `dashboard-session-${outcomeCounter}`,
     ...partial,
   };
 }

@@ -593,7 +593,11 @@ function QuestionOptions({
   );
 }
 
-/** Two-column answer tiles for short option sets, single column for long ones. */
+/**
+ * Two-column answer tiles for short option sets, single column for long ones. The cells are
+ * shrinkable and percentage-based, so a long option wraps inside its own cell rather than pushing
+ * the row past the container width.
+ */
 function AnswerGrid({
   options,
   children,
@@ -605,7 +609,7 @@ function AnswerGrid({
   return (
     <View style={columns === 2 ? styles.grid : styles.stack} testID="answer-grid">
       {options.map((option, index) => (
-        <View key={`${option}:${index}`} style={columns === 2 ? styles.gridCell : undefined}>
+        <View key={`${option}:${index}`} style={columns === 2 ? styles.gridCell : styles.stackCell}>
           {children(option, index)}
         </View>
       ))}
@@ -723,8 +727,16 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   gridCell: {
-    width: '48%',
+    // `flexBasis` in percent plus the gap divides the row cleanly; `width: '48%'` overflowed once a
+    // long label could not shrink. `minWidth: 0` + `flexShrink: 1` keep the cell inside the row.
+    flexBasis: '47%',
+    minWidth: 0,
+    flexShrink: 1,
     flexGrow: 1,
+  },
+  stackCell: {
+    minWidth: 0,
+    flexShrink: 1,
   },
   sceneMeta: {
     color: hexToRgba(palette.gameSnow, 0.6),

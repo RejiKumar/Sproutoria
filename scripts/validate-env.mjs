@@ -2,7 +2,28 @@
 import { readFileSync } from 'node:fs';
 import { existsSync } from 'node:fs';
 
-const EXPECTED_LABEL = process.argv[2] ?? 'qa';
+/**
+ * Accepts either `qa`/`prod` positionally or the explicit `--env qa` form:
+ *   npm run validate:env -- qa
+ *   npm run validate:env -- --env qa
+ */
+function parseExpectedLabel(argv) {
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '--env' || arg === '-e') {
+      return argv[i + 1] ?? null;
+    }
+    if (arg.startsWith('--env=')) {
+      return arg.slice('--env='.length);
+    }
+    if (!arg.startsWith('-')) {
+      return arg;
+    }
+  }
+  return 'qa';
+}
+
+const EXPECTED_LABEL = parseExpectedLabel(process.argv.slice(2));
 
 // There is exactly ONE Firebase backend for WonderSprout (the production project).
 // Both qa and prod builds resolve to this same project id.

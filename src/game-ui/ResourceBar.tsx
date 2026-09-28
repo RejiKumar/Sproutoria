@@ -35,12 +35,15 @@ export function ResourceChip({ emoji, value, label, tone, testID }: ResourceChip
 
 export interface ResourceBarProps {
   stars: number;
-  xp: number;
-  /** Uncollected reward items waiting to be planted in the world. */
-  pending: number;
+  /** Experience total. Labelled as points — it is the XP formula's output, not currency. */
+  points: number;
+  /** Currency reward total from the content pack. */
+  diamonds: number;
+  /** Collectible rewards held and not yet placed in the world. */
+  gifts: number;
 }
 
-export function ResourceBar({ stars, xp, pending }: ResourceBarProps) {
+export function ResourceBar({ stars, points, diamonds, gifts }: ResourceBarProps) {
   return (
     <View style={styles.bar} testID="world-resource-bar">
       <ResourceChip
@@ -51,18 +54,25 @@ export function ResourceBar({ stars, xp, pending }: ResourceBarProps) {
         testID="world-resource-stars"
       />
       <ResourceChip
-        emoji="💎"
-        value={String(xp)}
-        label="Gems"
+        emoji="🌟"
+        value={String(points)}
+        label="Points"
         tone={palette.gameCyan}
-        testID="world-resource-xp"
+        testID="world-resource-points"
+      />
+      <ResourceChip
+        emoji="💎"
+        value={String(diamonds)}
+        label="Diamonds"
+        tone={palette.gameCyan}
+        testID="world-resource-diamonds"
       />
       <ResourceChip
         emoji="🎁"
-        value={String(pending)}
-        label="Rewards to place"
+        value={String(gifts)}
+        label="Gifts to place"
         tone={palette.gameCoral}
-        testID="world-resource-pending"
+        testID="world-resource-gifts"
       />
     </View>
   );

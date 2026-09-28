@@ -14,7 +14,11 @@ import type { SessionOutcome } from '@/progression/types';
 
 import { buildPack } from './fixtures';
 
+/** Each default call is a distinct play session, so accumulation assertions still hold. */
+let outcomeCounter = 0;
+
 function outcome(partial: Partial<SessionOutcome>): SessionOutcome {
+  outcomeCounter += 1;
   return {
     gameId: 'game-count',
     levelId: 'count-level-1',
@@ -25,6 +29,7 @@ function outcome(partial: Partial<SessionOutcome>): SessionOutcome {
     total: 3,
     rewardedIds: ['reward-a'],
     completedAt: 1000,
+    sessionId: `test-session-${outcomeCounter}`,
     ...partial,
   };
 }
@@ -125,7 +130,14 @@ describe('applySessionOutcome sessions log', () => {
       pack,
     );
     expect(state.sessions).toEqual([
-      { gameId: 'game-count', gameName: 'Counting', stars: 3, xp: 330, completedAt: 5 },
+      {
+        gameId: 'game-count',
+        gameName: 'Counting',
+        stars: 3,
+        xp: 330,
+        completedAt: 5,
+        sessionId: expect.any(String) as unknown as string,
+      },
     ]);
   });
 

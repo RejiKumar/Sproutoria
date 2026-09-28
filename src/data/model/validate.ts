@@ -175,6 +175,27 @@ export function validateContentPack(pack: unknown): ContentPackValidationResult 
           }
         }
       }
+      if (
+        level.difficulty !== undefined &&
+        (!Number.isInteger(level.difficulty) || level.difficulty < 0)
+      ) {
+        errors.push({
+          path: `levels.${levelId}.difficulty`,
+          message: `Level ${levelId} difficulty must be a non-negative integer when present.`,
+        });
+      }
+    }
+  }
+
+  if (Array.isArray(pack.rewards)) {
+    for (const reward of pack.rewards as Partial<RewardDefinition>[]) {
+      const rewardId = String(reward.id);
+      if (reward.value !== undefined && (!Number.isInteger(reward.value) || reward.value < 0)) {
+        errors.push({
+          path: `rewards.${rewardId}.value`,
+          message: `Reward ${rewardId} value must be a non-negative integer when present.`,
+        });
+      }
     }
   }
 

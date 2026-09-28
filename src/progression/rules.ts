@@ -6,6 +6,13 @@ import type { ProgressionState, SessionOutcome } from '@/progression/types';
 
 export const MAX_SESSION_LOG = 20;
 
+/**
+ * How many completed session ids are remembered for idempotency. Bounded so the persisted blob
+ * cannot grow without limit; a session id older than this window is treated as new, which only
+ * matters for replays far outside a normal play session.
+ */
+export const MAX_PROCESSED_SESSIONS = 50;
+
 export function starsForAccuracy(accuracy: number): number {
   if (accuracy >= 0.9) {
     return 3;
@@ -32,14 +39,28 @@ export function outcomeFromResult(result: SessionResult, completedAt = Date.now(
     total: result.attempts.length,
     rewardedIds: result.rewarded.map((reward) => reward.id),
     completedAt,
+    sessionId: result.sessionId,
   };
 }
 
+export function hasProcessedSession(state: ProgressionState, sessionId: string): boolean {
+  return state.completedSessionIds.includes(sessionId);
+}
+
+/**
+ * Applies a completed session's rewards exactly once. Re-render, navigation, an app restart, an
+ * offline replay, or a sync retry that replays the same `sessionId` returns the state unchanged, so
+ * points, stars, diamonds, gifts, plays, collected rewards, achievements, and bests never double.
+ */
 export function applySessionOutcome(
   state: ProgressionState,
   outcome: SessionOutcome,
   pack: ContentPack,
 ): ProgressionState {
+  if (hasProcessedSession(state, outcome.sessionId)) {
+    return state;
+  }
+
   const stars = starsForAccuracy(outcome.accuracy);
   const xp = xpForOutcome(outcome);
 
@@ -100,6 +121,9 @@ export function applySessionOutcome(
     games: { ...state.games, [outcome.gameId]: nextGame },
     collectedRewardIds,
     skills,
+    completedSessionIds: [...state.completedSessionIds, outcome.sessionId].slice(
+      -MAX_PROCESSED_SESSIONS,
+    ),
     sessions: [
       ...state.sessions,
       {
@@ -109,6 +133,7 @@ export function applySessionOutcome(
         stars,
         xp,
         completedAt: outcome.completedAt,
+        sessionId: outcome.sessionId,
       },
     ].slice(-MAX_SESSION_LOG),
     updatedAt: outcome.completedAt,

@@ -2,7 +2,6 @@ import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
-import { recommendLevel } from '@/adaptive';
 import { characterForAvatar } from '@/character';
 import { selectedWorldFor } from '@/child';
 import { useContentPack } from '@/data';
@@ -15,7 +14,15 @@ import { ResourceBar } from '@/game-ui/ResourceBar';
 import { AdventurePath, type AdventureNode } from '@/game-ui/AdventurePath';
 import { gameGlyph, skillColor } from '@/game-ui/meta';
 import { useActiveChild } from '@/parents';
-import { hasPlayedGame, levelIsUnlocked, totalLevelCount, unlockedLevelCount } from '@/progression';
+import {
+  hasPlayedGame,
+  levelAccess,
+  recommendedLevel,
+  totalLevelCount,
+  unlockedLevelCount,
+  worldResources,
+  type LevelAccess,
+} from '@/progression';
 import { selectChildProgress, useProgressionStore } from '@/state/progressionStore';
 import { selectPreferences, usePreferencesStore } from '@/state/preferencesStore';
 import { glowStyle, hexToRgba } from '@/theme/glow';
@@ -71,43 +78,44 @@ export default function WorldTab() {
   const games = pack?.games ?? [];
   const mascot = pack && profile ? characterForAvatar(profile.avatarId, pack.characters) : null;
   const completed = games.filter((game) => hasPlayedGame(progress, game.id));
-  const currentGame =
-    games.find((game) => {
-      const recommendation = recommendLevel(pack!, progress, game.id);
-      return recommendation?.reason === 'next' || recommendation?.reason === 'first';
-    }) ??
-    games[0] ??
-    null;
+  const resources = worldResources(pack!, progress, world.id);
 
+  /**
+   * Every game gets its own level and its own primary action, derived from that game's access
+   * state. "Play now" used to be emitted for a single hardcoded current game, which is why exactly
+   * one node ever offered it; it is now simply the caption for the current accessible level.
+   */
   const nodes: AdventureNode[] = games.map((game) => {
-    const recommendation = recommendLevel(pack!, progress, game.id);
-    const level = recommendation?.level;
-    const played = hasPlayedGame(progress, game.id);
-    const unlocked = level ? levelIsUnlocked(pack!, progress, level) : false;
-    const isCurrent = game.id === currentGame?.id;
-    const state: AdventureNode['state'] = isCurrent
-      ? 'current'
-      : played
-        ? 'done'
-        : unlocked
+    const recommendation = recommendedLevel(pack!, progress, game.id);
+    const level = recommendation.level;
+    const access: LevelAccess = level ? levelAccess(pack!, progress, level) : 'locked';
+    const playable = access === 'free' || access === 'unlocked';
+    const levelNumber = level?.order ?? 1;
+    const state: AdventureNode['state'] = recommendation.isComplete
+      ? 'done'
+      : playable
+        ? 'current'
+        : access === 'gated'
           ? 'open'
           : 'locked';
-    const levelNumber = level?.order ?? 1;
     return {
       id: game.id,
       label: game.name,
       glyph: gameGlyph(game.kind),
-      caption: isCurrent
-        ? 'Play now'
-        : played
-          ? `${progress.games[game.id]?.levels[level?.id ?? '']?.bestStars ?? 0}/3 stars`
-          : unlocked
-            ? `Level ${levelNumber}`
-            : 'Locked',
+      caption: recommendation.isComplete
+        ? `All ${totalLevelCount(pack!, game.id)} levels done`
+        : playable
+          ? `Level ${levelNumber} · Play now`
+          : recommendation.needsReward
+            ? `Level ${levelNumber} · Unlock with a reward`
+            : `Level ${levelNumber} · Locked`,
       state,
       tone: skillColor(game.skillIds),
     };
   });
+
+  const accessibleGames = nodes.filter((node) => node.state === 'current').length;
+  const gatedGames = nodes.filter((node) => node.state === 'open').length;
 
   return (
     <Screen>
@@ -118,10 +126,10 @@ export default function WorldTab() {
             <Text variant="title" style={styles.worldName} testID="world-name">
               {world.name}
             </Text>
-            <Text variant="caption" style={styles.worldMeta}>
-              {unlockedLevelCount(pack!, progress, currentGame?.id ?? games[0]?.id ?? '')} of{' '}
-              {totalLevelCount(pack!, currentGame?.id ?? games[0]?.id ?? '')} levels ·{' '}
-              {completed.length}/{games.length} games explored
+            <Text variant="caption" style={styles.worldMeta} testID="world-level-meta">
+              {accessibleGames}/{games.length} games ready · {completed.length}/{games.length}{' '}
+              explored
+              {gatedGames > 0 ? ` · ${gatedGames} to unlock` : ''}
             </Text>
           </View>
           <RoundControl
@@ -133,9 +141,10 @@ export default function WorldTab() {
         </View>
 
         <ResourceBar
-          stars={progress.totalStars}
-          xp={progress.totalXp}
-          pending={worldState.totalCount - worldState.placedCount}
+          stars={resources.stars}
+          points={resources.points}
+          diamonds={resources.diamonds}
+          gifts={resources.gifts}
         />
 
         <View style={styles.mapShell} testID="world-map-shell">
@@ -149,7 +158,12 @@ export default function WorldTab() {
           <AdventurePath
             nodes={nodes}
             mascot={mascot && pack ? { character: mascot, pack } : null}
-            onPressNode={(id) => router.push(`/play/${id}`)}
+            onPressNode={(id) => {
+              // Start the level this node advertises, not always the first one.
+              const recommendation = recommendedLevel(pack!, progress, id);
+              const order = recommendation.level?.order;
+              router.push(order ? `/play/${id}?level=${order}` : `/play/${id}`);
+            }}
           />
         </View>
 

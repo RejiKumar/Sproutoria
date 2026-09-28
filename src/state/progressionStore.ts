@@ -5,7 +5,11 @@ import type { ContentPack } from '@/data/model/content';
 import { persistProgressAfterOutcome } from '@/db/persistence';
 import type { SessionResult } from '@/game/types';
 import { applySessionOutcome, emptyProgression, outcomeFromResult } from '@/progression';
-import type { ProgressionState, SessionOutcome } from '@/progression/types';
+import {
+  normaliseProgression,
+  type ProgressionState,
+  type SessionOutcome,
+} from '@/progression/types';
 
 /**
  * The in-memory progression cache. It is deliberately transient: every session
@@ -44,7 +48,8 @@ export const useProgressionStore = create<ProgressionStore>()((set) => ({
     set((state) => {
       const progressByChild = { ...state.progressByChild };
       for (const [childId, progress] of Object.entries(entries)) {
-        progressByChild[childId] = progress;
+        // Rows persisted by an older build may lack the newer additive fields.
+        progressByChild[childId] = normaliseProgression(progress);
       }
       return { progressByChild, isHydrated: true };
     }),
@@ -53,8 +58,17 @@ export const useProgressionStore = create<ProgressionStore>()((set) => ({
     if (!childId) {
       return;
     }
-    const current = useProgressionStore.getState().progressByChild[childId] ?? emptyProgression();
+    const current = normaliseProgression(
+      useProgressionStore.getState().progressByChild[childId] ?? emptyProgression(),
+    );
     const next = applySessionOutcome(current, outcome, pack);
+    if (next === current) {
+      // Already awarded for this session id: no write, no persistence, no double count.
+      return;
+    }
+    set((state) => ({
+      progressByChild: { ...state.progressByChild, [childId]: next },
+    }));
     void persistProgressAfterOutcome({
       parentUid: currentParentUid(),
       childId,
@@ -62,9 +76,6 @@ export const useProgressionStore = create<ProgressionStore>()((set) => ({
       outcome,
       gameName: gameNameFor(pack, outcome.gameId),
     }).catch(() => undefined);
-    set((state) => ({
-      progressByChild: { ...state.progressByChild, [childId]: next },
-    }));
   },
 
   recordResult: (result, pack, childId, completedAt = Date.now()) => {
@@ -72,8 +83,16 @@ export const useProgressionStore = create<ProgressionStore>()((set) => ({
       return;
     }
     const outcome = outcomeFromResult(result, completedAt);
-    const current = useProgressionStore.getState().progressByChild[childId] ?? emptyProgression();
+    const current = normaliseProgression(
+      useProgressionStore.getState().progressByChild[childId] ?? emptyProgression(),
+    );
     const next = applySessionOutcome(current, outcome, pack);
+    if (next === current) {
+      return;
+    }
+    set((state) => ({
+      progressByChild: { ...state.progressByChild, [childId]: next },
+    }));
     void persistProgressAfterOutcome({
       parentUid: currentParentUid(),
       childId,
@@ -81,9 +100,6 @@ export const useProgressionStore = create<ProgressionStore>()((set) => ({
       outcome,
       gameName: result.gameName,
     }).catch(() => undefined);
-    set((state) => ({
-      progressByChild: { ...state.progressByChild, [childId]: next },
-    }));
   },
 
   setHydrated: (hydrated) => set({ isHydrated: hydrated }),

@@ -1,6 +1,11 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { BundledContentProvider } from '@/data/providers/BundledContentProvider';
+import type { LevelDefinition } from '@/data/model/content';
+import { FREE_LEVEL_LIMIT } from '@/progression/levelGate';
+
+/** Levels shipped per game in the bundled pack. Reachable range must include the gated levels. */
+const BUNDLED_LEVELS_PER_GAME = 12;
 
 describe('BundledContentProvider', () => {
   const provider = new BundledContentProvider();
@@ -54,21 +59,60 @@ describe('BundledContentProvider', () => {
     expect(keys.sort()).toEqual(['first-play', 'first-reward', 'star-perfect', 'explorer'].sort());
   });
 
-  it('carries every game with five numbered levels and hints', () => {
+  it('carries every game with twelve numbered levels, difficulty, and hints', () => {
     const pack = provider.getContentPack();
-    const levelsByGame = new Map<string, number>();
+    const levelsByGame = new Map<string, LevelDefinition[]>();
     for (const level of pack.levels) {
-      levelsByGame.set(level.gameId, (levelsByGame.get(level.gameId) ?? 0) + 1);
+      const existing = levelsByGame.get(level.gameId) ?? [];
+      existing.push(level);
+      levelsByGame.set(level.gameId, existing);
     }
     expect(levelsByGame.size).toBe(pack.games.length);
     for (const game of pack.games) {
-      expect(levelsByGame.get(game.id)).toBe(5);
+      const levels = levelsByGame.get(game.id) ?? [];
+      // Twelve levels per game: enough to reach the gated range past FREE_LEVEL_LIMIT.
+      expect(levels).toHaveLength(BUNDLED_LEVELS_PER_GAME);
+      expect(levels.map((level) => level.order)).toEqual(
+        Array.from({ length: BUNDLED_LEVELS_PER_GAME }, (_, index) => index + 1),
+      );
+      for (const level of levels) {
+        expect(level.difficulty).toBeGreaterThanOrEqual(1);
+        expect(level.questionIds.length).toBeGreaterThan(0);
+      }
     }
     const withHint = pack.questions.filter((question) => question.hint !== undefined);
     expect(withHint.length).toBeGreaterThan(0);
     for (const question of withHint) {
       expect(question.hint!.trim().length).toBeGreaterThan(0);
     }
+  });
+
+  it('keeps the gated range reachable: every game has levels past FREE_LEVEL_LIMIT', () => {
+    const pack = provider.getContentPack();
+    for (const game of pack.games) {
+      const orders = pack.levels
+        .filter((level) => level.gameId === game.id)
+        .map((level) => level.order);
+      expect(Math.max(...orders)).toBeGreaterThan(FREE_LEVEL_LIMIT);
+    }
+  });
+
+  it('reuses existing questions only, never dropping or duplicating any question id', () => {
+    const pack = provider.getContentPack();
+    const referenced = new Set(pack.levels.flatMap((level) => level.questionIds));
+    // Every authored question is still referenced by at least one level.
+    for (const question of pack.questions) {
+      expect(referenced.has(question.id)).toBe(true);
+    }
+    // Question ids stay unique, and every level reference resolves.
+    expect(new Set(pack.questions.map((question) => question.id)).size).toBe(pack.questions.length);
+    const levelIds = new Set(pack.levels.map((level) => level.id));
+    for (const level of pack.levels) {
+      for (const questionId of level.questionIds) {
+        expect(pack.questions.some((question) => question.id === questionId)).toBe(true);
+      }
+    }
+    expect(levelIds.size).toBe(pack.levels.length);
   });
 
   it('reports the snapshot version', () => {

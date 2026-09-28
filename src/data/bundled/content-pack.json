@@ -6,13 +6,38 @@
     "locale": "en"
   },
   "skills": [
-    { "id": "skill-numeracy", "key": "numeracy", "name": "Numeracy" },
-    { "id": "skill-reading", "key": "reading", "name": "Reading & Language" },
-    { "id": "skill-logic", "key": "logic", "name": "Logic & Problem Solving" },
-    { "id": "skill-science", "key": "science", "name": "Science & Discovery" },
-    { "id": "skill-creativity", "key": "creativity", "name": "Creativity" }
+    {
+      "id": "skill-numeracy",
+      "key": "numeracy",
+      "name": "Numeracy"
+    },
+    {
+      "id": "skill-reading",
+      "key": "reading",
+      "name": "Reading & Language"
+    },
+    {
+      "id": "skill-logic",
+      "key": "logic",
+      "name": "Logic & Problem Solving"
+    },
+    {
+      "id": "skill-science",
+      "key": "science",
+      "name": "Science & Discovery"
+    },
+    {
+      "id": "skill-creativity",
+      "key": "creativity",
+      "name": "Creativity"
+    }
   ],
-  "worlds": [{ "id": "world-wondersprout", "name": "WonderSprout Grove" }],
+  "worlds": [
+    {
+      "id": "world-wondersprout",
+      "name": "WonderSprout Grove"
+    }
+  ],
   "games": [
     {
       "id": "game-monster-count",
@@ -57,7 +82,8 @@
         "q-monster-count-1-4",
         "q-monster-count-1-5"
       ],
-      "rewardIds": ["reward-counting-star", "reward-counting-badge"]
+      "rewardIds": ["reward-counting-star", "reward-counting-badge"],
+      "difficulty": 1
     },
     {
       "id": "level-monster-count-2",
@@ -70,7 +96,8 @@
         "q-monster-count-2-4",
         "q-monster-count-2-5"
       ],
-      "rewardIds": ["reward-counting-coin"]
+      "rewardIds": ["reward-counting-coin"],
+      "difficulty": 1
     },
     {
       "id": "level-monster-count-3",
@@ -83,7 +110,8 @@
         "q-monster-count-3-4",
         "q-monster-count-3-5"
       ],
-      "rewardIds": ["reward-counting-coin"]
+      "rewardIds": ["reward-counting-coin"],
+      "difficulty": 1
     },
     {
       "id": "level-monster-count-4",
@@ -96,7 +124,8 @@
         "q-monster-count-4-4",
         "q-monster-count-4-5"
       ],
-      "rewardIds": ["reward-counting-coin"]
+      "rewardIds": ["reward-counting-coin"],
+      "difficulty": 2
     },
     {
       "id": "level-monster-count-5",
@@ -109,7 +138,8 @@
         "q-monster-count-5-4",
         "q-monster-count-5-5"
       ],
-      "rewardIds": ["reward-counting-coin"]
+      "rewardIds": ["reward-counting-coin"],
+      "difficulty": 2
     },
     {
       "id": "level-pattern-builder-1",
@@ -121,7 +151,8 @@
         "q-pattern-builder-1-3",
         "q-pattern-builder-1-4"
       ],
-      "rewardIds": ["reward-pattern-badge"]
+      "rewardIds": ["reward-pattern-badge"],
+      "difficulty": 1
     },
     {
       "id": "level-pattern-builder-2",
@@ -133,7 +164,8 @@
         "q-pattern-builder-2-3",
         "q-pattern-builder-2-4"
       ],
-      "rewardIds": ["reward-pattern-coin"]
+      "rewardIds": ["reward-pattern-coin"],
+      "difficulty": 1
     },
     {
       "id": "level-pattern-builder-3",
@@ -146,7 +178,8 @@
         "q-pattern-builder-3-4",
         "q-pattern-builder-3-5"
       ],
-      "rewardIds": ["reward-pattern-coin"]
+      "rewardIds": ["reward-pattern-coin"],
+      "difficulty": 1
     },
     {
       "id": "level-pattern-builder-4",
@@ -159,7 +192,8 @@
         "q-pattern-builder-4-4",
         "q-pattern-builder-4-5"
       ],
-      "rewardIds": ["reward-pattern-coin"]
+      "rewardIds": ["reward-pattern-coin"],
+      "difficulty": 2
     },
     {
       "id": "level-pattern-builder-5",
@@ -172,7 +206,8 @@
         "q-pattern-builder-5-4",
         "q-pattern-builder-5-5"
       ],
-      "rewardIds": ["reward-pattern-coin"]
+      "rewardIds": ["reward-pattern-coin"],
+      "difficulty": 2
     },
     {
       "id": "level-memory-garden-1",
@@ -184,7 +219,8 @@
         "q-memory-garden-1-3",
         "q-memory-garden-1-4"
       ],
-      "rewardIds": ["reward-garden-badge"]
+      "rewardIds": ["reward-garden-badge"],
+      "difficulty": 1
     },
     {
       "id": "level-memory-garden-2",
@@ -196,7 +232,8 @@
         "q-memory-garden-2-3",
         "q-memory-garden-2-4"
       ],
-      "rewardIds": ["reward-garden-coin"]
+      "rewardIds": ["reward-garden-coin"],
+      "difficulty": 1
     },
     {
       "id": "level-memory-garden-3",
@@ -209,7 +246,8 @@
         "q-memory-garden-3-4",
         "q-memory-garden-3-5"
       ],
-      "rewardIds": ["reward-garden-coin"]
+      "rewardIds": ["reward-garden-coin"],
+      "difficulty": 1
     },
     {
       "id": "level-memory-garden-4",
@@ -222,7 +260,8 @@
         "q-memory-garden-4-4",
         "q-memory-garden-4-5"
       ],
-      "rewardIds": ["reward-garden-coin"]
+      "rewardIds": ["reward-garden-coin"],
+      "difficulty": 2
     },
     {
       "id": "level-memory-garden-5",
@@ -235,77 +274,578 @@
         "q-memory-garden-5-4",
         "q-memory-garden-5-5"
       ],
-      "rewardIds": ["reward-garden-coin"]
+      "rewardIds": ["reward-garden-coin"],
+      "difficulty": 2
     },
     {
       "id": "level-word-adventure-1",
       "gameId": "game-word-adventure",
       "order": 1,
       "questionIds": ["q-word-adventure-1-1", "q-word-adventure-1-2", "q-word-adventure-1-3"],
-      "rewardIds": ["reward-word-badge"]
+      "rewardIds": ["reward-word-badge"],
+      "difficulty": 1
     },
     {
       "id": "level-word-adventure-2",
       "gameId": "game-word-adventure",
       "order": 2,
       "questionIds": ["q-word-adventure-2-1", "q-word-adventure-2-2", "q-word-adventure-2-3"],
-      "rewardIds": ["reward-word-coin"]
+      "rewardIds": ["reward-word-coin"],
+      "difficulty": 1
     },
     {
       "id": "level-word-adventure-3",
       "gameId": "game-word-adventure",
       "order": 3,
       "questionIds": ["q-word-adventure-3-1", "q-word-adventure-3-2", "q-word-adventure-3-3"],
-      "rewardIds": ["reward-word-coin"]
+      "rewardIds": ["reward-word-coin"],
+      "difficulty": 1
     },
     {
       "id": "level-word-adventure-4",
       "gameId": "game-word-adventure",
       "order": 4,
       "questionIds": ["q-word-adventure-4-1", "q-word-adventure-4-2", "q-word-adventure-4-3"],
-      "rewardIds": ["reward-word-coin"]
+      "rewardIds": ["reward-word-coin"],
+      "difficulty": 2
     },
     {
       "id": "level-word-adventure-5",
       "gameId": "game-word-adventure",
       "order": 5,
       "questionIds": ["q-word-adventure-5-1", "q-word-adventure-5-2", "q-word-adventure-5-3"],
-      "rewardIds": ["reward-word-coin"]
+      "rewardIds": ["reward-word-coin"],
+      "difficulty": 2
     },
     {
       "id": "level-science-lab-1",
       "gameId": "game-science-lab",
       "order": 1,
       "questionIds": ["q-science-lab-1-1", "q-science-lab-1-2", "q-science-lab-1-3"],
-      "rewardIds": ["reward-science-badge"]
+      "rewardIds": ["reward-science-badge"],
+      "difficulty": 1
     },
     {
       "id": "level-science-lab-2",
       "gameId": "game-science-lab",
       "order": 2,
       "questionIds": ["q-science-lab-2-1", "q-science-lab-2-2", "q-science-lab-2-3"],
-      "rewardIds": ["reward-science-coin"]
+      "rewardIds": ["reward-science-coin"],
+      "difficulty": 1
     },
     {
       "id": "level-science-lab-3",
       "gameId": "game-science-lab",
       "order": 3,
       "questionIds": ["q-science-lab-3-1", "q-science-lab-3-2", "q-science-lab-3-3"],
-      "rewardIds": ["reward-science-coin"]
+      "rewardIds": ["reward-science-coin"],
+      "difficulty": 1
     },
     {
       "id": "level-science-lab-4",
       "gameId": "game-science-lab",
       "order": 4,
       "questionIds": ["q-science-lab-4-1", "q-science-lab-4-2", "q-science-lab-4-3"],
-      "rewardIds": ["reward-science-coin"]
+      "rewardIds": ["reward-science-coin"],
+      "difficulty": 2
     },
     {
       "id": "level-science-lab-5",
       "gameId": "game-science-lab",
       "order": 5,
       "questionIds": ["q-science-lab-5-1", "q-science-lab-5-2", "q-science-lab-5-3"],
-      "rewardIds": ["reward-science-coin"]
+      "rewardIds": ["reward-science-coin"],
+      "difficulty": 2
+    },
+    {
+      "id": "level-monster-count-6",
+      "gameId": "game-monster-count",
+      "order": 6,
+      "questionIds": [
+        "q-monster-count-1-1",
+        "q-monster-count-2-1",
+        "q-monster-count-3-1",
+        "q-monster-count-4-1",
+        "q-monster-count-5-1"
+      ],
+      "rewardIds": ["reward-counting-coin"],
+      "difficulty": 2
+    },
+    {
+      "id": "level-monster-count-7",
+      "gameId": "game-monster-count",
+      "order": 7,
+      "questionIds": [
+        "q-monster-count-1-2",
+        "q-monster-count-2-2",
+        "q-monster-count-3-2",
+        "q-monster-count-4-2",
+        "q-monster-count-5-2"
+      ],
+      "rewardIds": ["reward-counting-coin"],
+      "difficulty": 3
+    },
+    {
+      "id": "level-monster-count-8",
+      "gameId": "game-monster-count",
+      "order": 8,
+      "questionIds": [
+        "q-monster-count-1-3",
+        "q-monster-count-2-3",
+        "q-monster-count-3-3",
+        "q-monster-count-4-3",
+        "q-monster-count-5-3"
+      ],
+      "rewardIds": ["reward-counting-coin"],
+      "difficulty": 3
+    },
+    {
+      "id": "level-monster-count-9",
+      "gameId": "game-monster-count",
+      "order": 9,
+      "questionIds": [
+        "q-monster-count-1-4",
+        "q-monster-count-2-4",
+        "q-monster-count-3-4",
+        "q-monster-count-4-4",
+        "q-monster-count-5-4"
+      ],
+      "rewardIds": ["reward-counting-coin"],
+      "difficulty": 3
+    },
+    {
+      "id": "level-monster-count-10",
+      "gameId": "game-monster-count",
+      "order": 10,
+      "questionIds": [
+        "q-monster-count-1-5",
+        "q-monster-count-2-5",
+        "q-monster-count-3-5",
+        "q-monster-count-4-5",
+        "q-monster-count-5-5"
+      ],
+      "rewardIds": ["reward-counting-coin"],
+      "difficulty": 3
+    },
+    {
+      "id": "level-monster-count-11",
+      "gameId": "game-monster-count",
+      "order": 11,
+      "questionIds": [
+        "q-monster-count-1-1",
+        "q-monster-count-2-1",
+        "q-monster-count-3-1",
+        "q-monster-count-4-1",
+        "q-monster-count-5-1"
+      ],
+      "rewardIds": ["reward-counting-coin"],
+      "difficulty": 4
+    },
+    {
+      "id": "level-monster-count-12",
+      "gameId": "game-monster-count",
+      "order": 12,
+      "questionIds": [
+        "q-monster-count-1-2",
+        "q-monster-count-2-2",
+        "q-monster-count-3-2",
+        "q-monster-count-4-2",
+        "q-monster-count-5-2"
+      ],
+      "rewardIds": ["reward-counting-coin"],
+      "difficulty": 4
+    },
+    {
+      "id": "level-pattern-builder-6",
+      "gameId": "game-pattern-builder",
+      "order": 6,
+      "questionIds": [
+        "q-pattern-builder-3-1",
+        "q-pattern-builder-4-1",
+        "q-pattern-builder-5-1",
+        "q-pattern-builder-1-2",
+        "q-pattern-builder-2-2"
+      ],
+      "rewardIds": ["reward-pattern-coin"],
+      "difficulty": 2
+    },
+    {
+      "id": "level-pattern-builder-7",
+      "gameId": "game-pattern-builder",
+      "order": 7,
+      "questionIds": [
+        "q-pattern-builder-3-2",
+        "q-pattern-builder-4-2",
+        "q-pattern-builder-5-2",
+        "q-pattern-builder-1-3",
+        "q-pattern-builder-2-3"
+      ],
+      "rewardIds": ["reward-pattern-coin"],
+      "difficulty": 3
+    },
+    {
+      "id": "level-pattern-builder-8",
+      "gameId": "game-pattern-builder",
+      "order": 8,
+      "questionIds": [
+        "q-pattern-builder-3-3",
+        "q-pattern-builder-4-3",
+        "q-pattern-builder-5-3",
+        "q-pattern-builder-1-4",
+        "q-pattern-builder-2-4"
+      ],
+      "rewardIds": ["reward-pattern-coin"],
+      "difficulty": 3
+    },
+    {
+      "id": "level-pattern-builder-9",
+      "gameId": "game-pattern-builder",
+      "order": 9,
+      "questionIds": [
+        "q-pattern-builder-3-4",
+        "q-pattern-builder-4-4",
+        "q-pattern-builder-5-4",
+        "q-pattern-builder-3-5",
+        "q-pattern-builder-4-5"
+      ],
+      "rewardIds": ["reward-pattern-coin"],
+      "difficulty": 3
+    },
+    {
+      "id": "level-pattern-builder-10",
+      "gameId": "game-pattern-builder",
+      "order": 10,
+      "questionIds": [
+        "q-pattern-builder-5-5",
+        "q-pattern-builder-1-1",
+        "q-pattern-builder-2-1",
+        "q-pattern-builder-3-1",
+        "q-pattern-builder-4-1"
+      ],
+      "rewardIds": ["reward-pattern-coin"],
+      "difficulty": 3
+    },
+    {
+      "id": "level-pattern-builder-11",
+      "gameId": "game-pattern-builder",
+      "order": 11,
+      "questionIds": [
+        "q-pattern-builder-5-1",
+        "q-pattern-builder-1-2",
+        "q-pattern-builder-2-2",
+        "q-pattern-builder-3-2",
+        "q-pattern-builder-4-2"
+      ],
+      "rewardIds": ["reward-pattern-coin"],
+      "difficulty": 4
+    },
+    {
+      "id": "level-pattern-builder-12",
+      "gameId": "game-pattern-builder",
+      "order": 12,
+      "questionIds": [
+        "q-pattern-builder-5-2",
+        "q-pattern-builder-1-3",
+        "q-pattern-builder-2-3",
+        "q-pattern-builder-3-3",
+        "q-pattern-builder-4-3"
+      ],
+      "rewardIds": ["reward-pattern-coin"],
+      "difficulty": 4
+    },
+    {
+      "id": "level-memory-garden-6",
+      "gameId": "game-memory-garden",
+      "order": 6,
+      "questionIds": [
+        "q-memory-garden-3-1",
+        "q-memory-garden-4-1",
+        "q-memory-garden-5-1",
+        "q-memory-garden-1-2",
+        "q-memory-garden-2-2"
+      ],
+      "rewardIds": ["reward-garden-coin"],
+      "difficulty": 2
+    },
+    {
+      "id": "level-memory-garden-7",
+      "gameId": "game-memory-garden",
+      "order": 7,
+      "questionIds": [
+        "q-memory-garden-3-2",
+        "q-memory-garden-4-2",
+        "q-memory-garden-5-2",
+        "q-memory-garden-1-3",
+        "q-memory-garden-2-3"
+      ],
+      "rewardIds": ["reward-garden-coin"],
+      "difficulty": 3
+    },
+    {
+      "id": "level-memory-garden-8",
+      "gameId": "game-memory-garden",
+      "order": 8,
+      "questionIds": [
+        "q-memory-garden-3-3",
+        "q-memory-garden-4-3",
+        "q-memory-garden-5-3",
+        "q-memory-garden-1-4",
+        "q-memory-garden-2-4"
+      ],
+      "rewardIds": ["reward-garden-coin"],
+      "difficulty": 3
+    },
+    {
+      "id": "level-memory-garden-9",
+      "gameId": "game-memory-garden",
+      "order": 9,
+      "questionIds": [
+        "q-memory-garden-3-4",
+        "q-memory-garden-4-4",
+        "q-memory-garden-5-4",
+        "q-memory-garden-3-5",
+        "q-memory-garden-4-5"
+      ],
+      "rewardIds": ["reward-garden-coin"],
+      "difficulty": 3
+    },
+    {
+      "id": "level-memory-garden-10",
+      "gameId": "game-memory-garden",
+      "order": 10,
+      "questionIds": [
+        "q-memory-garden-5-5",
+        "q-memory-garden-1-1",
+        "q-memory-garden-2-1",
+        "q-memory-garden-3-1",
+        "q-memory-garden-4-1"
+      ],
+      "rewardIds": ["reward-garden-coin"],
+      "difficulty": 3
+    },
+    {
+      "id": "level-memory-garden-11",
+      "gameId": "game-memory-garden",
+      "order": 11,
+      "questionIds": [
+        "q-memory-garden-5-1",
+        "q-memory-garden-1-2",
+        "q-memory-garden-2-2",
+        "q-memory-garden-3-2",
+        "q-memory-garden-4-2"
+      ],
+      "rewardIds": ["reward-garden-coin"],
+      "difficulty": 4
+    },
+    {
+      "id": "level-memory-garden-12",
+      "gameId": "game-memory-garden",
+      "order": 12,
+      "questionIds": [
+        "q-memory-garden-5-2",
+        "q-memory-garden-1-3",
+        "q-memory-garden-2-3",
+        "q-memory-garden-3-3",
+        "q-memory-garden-4-3"
+      ],
+      "rewardIds": ["reward-garden-coin"],
+      "difficulty": 4
+    },
+    {
+      "id": "level-word-adventure-6",
+      "gameId": "game-word-adventure",
+      "order": 6,
+      "questionIds": [
+        "q-word-adventure-1-3",
+        "q-word-adventure-2-3",
+        "q-word-adventure-3-3",
+        "q-word-adventure-4-3",
+        "q-word-adventure-5-3"
+      ],
+      "rewardIds": ["reward-word-coin"],
+      "difficulty": 2
+    },
+    {
+      "id": "level-word-adventure-7",
+      "gameId": "game-word-adventure",
+      "order": 7,
+      "questionIds": [
+        "q-word-adventure-1-1",
+        "q-word-adventure-2-1",
+        "q-word-adventure-3-1",
+        "q-word-adventure-4-1",
+        "q-word-adventure-5-1"
+      ],
+      "rewardIds": ["reward-word-coin"],
+      "difficulty": 3
+    },
+    {
+      "id": "level-word-adventure-8",
+      "gameId": "game-word-adventure",
+      "order": 8,
+      "questionIds": [
+        "q-word-adventure-1-2",
+        "q-word-adventure-2-2",
+        "q-word-adventure-3-2",
+        "q-word-adventure-4-2",
+        "q-word-adventure-5-2"
+      ],
+      "rewardIds": ["reward-word-coin"],
+      "difficulty": 3
+    },
+    {
+      "id": "level-word-adventure-9",
+      "gameId": "game-word-adventure",
+      "order": 9,
+      "questionIds": [
+        "q-word-adventure-1-3",
+        "q-word-adventure-2-3",
+        "q-word-adventure-3-3",
+        "q-word-adventure-4-3",
+        "q-word-adventure-5-3"
+      ],
+      "rewardIds": ["reward-word-coin"],
+      "difficulty": 3
+    },
+    {
+      "id": "level-word-adventure-10",
+      "gameId": "game-word-adventure",
+      "order": 10,
+      "questionIds": [
+        "q-word-adventure-1-1",
+        "q-word-adventure-2-1",
+        "q-word-adventure-3-1",
+        "q-word-adventure-4-1",
+        "q-word-adventure-5-1"
+      ],
+      "rewardIds": ["reward-word-coin"],
+      "difficulty": 3
+    },
+    {
+      "id": "level-word-adventure-11",
+      "gameId": "game-word-adventure",
+      "order": 11,
+      "questionIds": [
+        "q-word-adventure-1-2",
+        "q-word-adventure-2-2",
+        "q-word-adventure-3-2",
+        "q-word-adventure-4-2",
+        "q-word-adventure-5-2"
+      ],
+      "rewardIds": ["reward-word-coin"],
+      "difficulty": 4
+    },
+    {
+      "id": "level-word-adventure-12",
+      "gameId": "game-word-adventure",
+      "order": 12,
+      "questionIds": [
+        "q-word-adventure-1-3",
+        "q-word-adventure-2-3",
+        "q-word-adventure-3-3",
+        "q-word-adventure-4-3",
+        "q-word-adventure-5-3"
+      ],
+      "rewardIds": ["reward-word-coin"],
+      "difficulty": 4
+    },
+    {
+      "id": "level-science-lab-6",
+      "gameId": "game-science-lab",
+      "order": 6,
+      "questionIds": [
+        "q-science-lab-1-3",
+        "q-science-lab-2-3",
+        "q-science-lab-3-3",
+        "q-science-lab-4-3",
+        "q-science-lab-5-3"
+      ],
+      "rewardIds": ["reward-science-coin"],
+      "difficulty": 2
+    },
+    {
+      "id": "level-science-lab-7",
+      "gameId": "game-science-lab",
+      "order": 7,
+      "questionIds": [
+        "q-science-lab-1-1",
+        "q-science-lab-2-1",
+        "q-science-lab-3-1",
+        "q-science-lab-4-1",
+        "q-science-lab-5-1"
+      ],
+      "rewardIds": ["reward-science-coin"],
+      "difficulty": 3
+    },
+    {
+      "id": "level-science-lab-8",
+      "gameId": "game-science-lab",
+      "order": 8,
+      "questionIds": [
+        "q-science-lab-1-2",
+        "q-science-lab-2-2",
+        "q-science-lab-3-2",
+        "q-science-lab-4-2",
+        "q-science-lab-5-2"
+      ],
+      "rewardIds": ["reward-science-coin"],
+      "difficulty": 3
+    },
+    {
+      "id": "level-science-lab-9",
+      "gameId": "game-science-lab",
+      "order": 9,
+      "questionIds": [
+        "q-science-lab-1-3",
+        "q-science-lab-2-3",
+        "q-science-lab-3-3",
+        "q-science-lab-4-3",
+        "q-science-lab-5-3"
+      ],
+      "rewardIds": ["reward-science-coin"],
+      "difficulty": 3
+    },
+    {
+      "id": "level-science-lab-10",
+      "gameId": "game-science-lab",
+      "order": 10,
+      "questionIds": [
+        "q-science-lab-1-1",
+        "q-science-lab-2-1",
+        "q-science-lab-3-1",
+        "q-science-lab-4-1",
+        "q-science-lab-5-1"
+      ],
+      "rewardIds": ["reward-science-coin"],
+      "difficulty": 3
+    },
+    {
+      "id": "level-science-lab-11",
+      "gameId": "game-science-lab",
+      "order": 11,
+      "questionIds": [
+        "q-science-lab-1-2",
+        "q-science-lab-2-2",
+        "q-science-lab-3-2",
+        "q-science-lab-4-2",
+        "q-science-lab-5-2"
+      ],
+      "rewardIds": ["reward-science-coin"],
+      "difficulty": 4
+    },
+    {
+      "id": "level-science-lab-12",
+      "gameId": "game-science-lab",
+      "order": 12,
+      "questionIds": [
+        "q-science-lab-1-3",
+        "q-science-lab-2-3",
+        "q-science-lab-3-3",
+        "q-science-lab-4-3",
+        "q-science-lab-5-3"
+      ],
+      "rewardIds": ["reward-science-coin"],
+      "difficulty": 4
     }
   ],
   "questions": [
@@ -317,7 +857,9 @@
       "kind": "pick-one",
       "prompt": "Count the berries. How many berries are there?",
       "options": ["three", "two", "four"],
-      "visual": { "assetId": "asset-berries-3" },
+      "visual": {
+        "assetId": "asset-berries-3"
+      },
       "hint": "Count one by one: one, two, three."
     },
     {
@@ -338,7 +880,9 @@
       "kind": "pick-one",
       "prompt": "How many eyes does a one-eyed monster have?",
       "options": ["1", "2", "3"],
-      "visual": { "assetId": "asset-monster-eye" },
+      "visual": {
+        "assetId": "asset-monster-eye"
+      },
       "hint": "It has just ONE eye."
     },
     {
@@ -349,7 +893,9 @@
       "kind": "pick-one",
       "prompt": "Count the stars: one, two, and one more. How many stars?",
       "options": ["3", "2", "1"],
-      "visual": { "assetId": "asset-stars-3" },
+      "visual": {
+        "assetId": "asset-stars-3"
+      },
       "hint": "Count one, two, three out loud."
     },
     {
@@ -370,7 +916,9 @@
       "kind": "pick-one",
       "prompt": "Count to five. What number comes after four?",
       "options": ["5", "3", "6"],
-      "visual": { "assetId": "asset-numbers-1-5" },
+      "visual": {
+        "assetId": "asset-numbers-1-5"
+      },
       "hint": "Count the numbers: 1, 2, 3, 4, 5."
     },
     {
@@ -381,7 +929,9 @@
       "kind": "pick-one",
       "prompt": "A monster has 2 horns and grows 1 more. How many horns now?",
       "options": ["3", "2", "4"],
-      "visual": { "assetId": "asset-horns-3" },
+      "visual": {
+        "assetId": "asset-horns-3"
+      },
       "hint": "Add the horns together: 2 plus 1."
     },
     {
@@ -392,7 +942,9 @@
       "kind": "pick-one",
       "prompt": "You have 3 stars and find 2 more. How many stars in all?",
       "options": ["5", "4", "6"],
-      "visual": { "assetId": "asset-stars-5" },
+      "visual": {
+        "assetId": "asset-stars-5"
+      },
       "hint": "Add 3 stars plus 2 more."
     },
     {
@@ -403,7 +955,9 @@
       "kind": "pick-one",
       "prompt": "Five monsters sit in a row and 1 walks away. How many stay?",
       "options": ["4", "5", "6"],
-      "visual": { "assetId": "asset-monsters-4" },
+      "visual": {
+        "assetId": "asset-monsters-4"
+      },
       "hint": "Take one away from five."
     },
     {
@@ -424,7 +978,9 @@
       "kind": "pick-one",
       "prompt": "Count the fireflies: four and two more. How many fireflies?",
       "options": ["6", "5", "7"],
-      "visual": { "emoji": "✨" },
+      "visual": {
+        "emoji": "✨"
+      },
       "hint": "Count up from four: 4, 5, 6."
     },
     {
@@ -455,7 +1011,9 @@
       "kind": "pick-one",
       "prompt": "Six stars, and 2 fly away. How many are left?",
       "options": ["4", "3", "5"],
-      "visual": { "emoji": "⭐" },
+      "visual": {
+        "emoji": "⭐"
+      },
       "hint": "Take 2 away from 6."
     },
     {
@@ -556,7 +1114,9 @@
       "kind": "pick-one",
       "prompt": "8 stars in the sky and 2 more appear. How many stars?",
       "options": ["10", "9", "8"],
-      "visual": { "emoji": "🌌" },
+      "visual": {
+        "emoji": "🌌"
+      },
       "hint": "Keep counting after 8: 9, 10."
     },
     {
@@ -607,7 +1167,9 @@
       "kind": "pick-one",
       "prompt": "The pattern goes circle, square, circle. What comes next?",
       "options": ["square", "circle", "triangle"],
-      "visual": { "assetId": "asset-shapes-csc" },
+      "visual": {
+        "assetId": "asset-shapes-csc"
+      },
       "hint": "The shapes swap, one after the other."
     },
     {
@@ -878,7 +1440,9 @@
       "kind": "pick-one",
       "prompt": "Which season is sunny and hot?",
       "options": ["summer", "winter", "spring"],
-      "visual": { "emoji": "☀️" },
+      "visual": {
+        "emoji": "☀️"
+      },
       "hint": "You play outside and eat cool treats."
     },
     {
@@ -1039,7 +1603,9 @@
       "kind": "pick-one",
       "prompt": "Which word rhymes with cat?",
       "options": ["hat", "dog", "sun"],
-      "visual": { "emoji": "🐱" },
+      "visual": {
+        "emoji": "🐱"
+      },
       "hint": "Hat ends the same way as cat."
     },
     {
@@ -1334,25 +1900,93 @@
     }
   ],
   "rewards": [
-    { "id": "reward-counting-star", "kind": "currency", "name": "Star Coins" },
-    { "id": "reward-counting-badge", "kind": "badge", "name": "Counting Buddy" },
-    { "id": "reward-counting-coin", "kind": "collectible", "name": "Shiny Number Coin" },
-    { "id": "reward-pattern-badge", "kind": "badge", "name": "Pattern Maker" },
-    { "id": "reward-pattern-coin", "kind": "collectible", "name": "Rainbow Pattern Coin" },
-    { "id": "reward-garden-badge", "kind": "badge", "name": "Garden Keeper" },
-    { "id": "reward-garden-coin", "kind": "collectible", "name": "Golden Bloom" },
-    { "id": "reward-word-badge", "kind": "badge", "name": "Word Wizard" },
-    { "id": "reward-word-coin", "kind": "collectible", "name": "Letter Gem" },
-    { "id": "reward-science-badge", "kind": "badge", "name": "Little Scientist" },
-    { "id": "reward-science-coin", "kind": "collectible", "name": "Sparkling Drop" }
+    {
+      "id": "reward-counting-star",
+      "kind": "currency",
+      "name": "Star Coins"
+    },
+    {
+      "id": "reward-counting-badge",
+      "kind": "badge",
+      "name": "Counting Buddy"
+    },
+    {
+      "id": "reward-counting-coin",
+      "kind": "collectible",
+      "name": "Shiny Number Coin"
+    },
+    {
+      "id": "reward-pattern-badge",
+      "kind": "badge",
+      "name": "Pattern Maker"
+    },
+    {
+      "id": "reward-pattern-coin",
+      "kind": "collectible",
+      "name": "Rainbow Pattern Coin"
+    },
+    {
+      "id": "reward-garden-badge",
+      "kind": "badge",
+      "name": "Garden Keeper"
+    },
+    {
+      "id": "reward-garden-coin",
+      "kind": "collectible",
+      "name": "Golden Bloom"
+    },
+    {
+      "id": "reward-word-badge",
+      "kind": "badge",
+      "name": "Word Wizard"
+    },
+    {
+      "id": "reward-word-coin",
+      "kind": "collectible",
+      "name": "Letter Gem"
+    },
+    {
+      "id": "reward-science-badge",
+      "kind": "badge",
+      "name": "Little Scientist"
+    },
+    {
+      "id": "reward-science-coin",
+      "kind": "collectible",
+      "name": "Sparkling Drop"
+    }
   ],
   "characters": [
-    { "id": "sprout-flower", "name": "Flower", "emblem": "🌸" },
-    { "id": "sprout-ladybug", "name": "Ladybug", "emblem": "🐞" },
-    { "id": "sprout-sun", "name": "Sun", "emblem": "☀️" },
-    { "id": "sprout-caterpillar", "name": "Caterpillar", "emblem": "🐛" },
-    { "id": "sprout-leaf", "name": "Leaf", "emblem": "🍃" },
-    { "id": "sprout-raindrop", "name": "Raindrop", "emblem": "💧" }
+    {
+      "id": "sprout-flower",
+      "name": "Flower",
+      "emblem": "🌸"
+    },
+    {
+      "id": "sprout-ladybug",
+      "name": "Ladybug",
+      "emblem": "🐞"
+    },
+    {
+      "id": "sprout-sun",
+      "name": "Sun",
+      "emblem": "☀️"
+    },
+    {
+      "id": "sprout-caterpillar",
+      "name": "Caterpillar",
+      "emblem": "🐛"
+    },
+    {
+      "id": "sprout-leaf",
+      "name": "Leaf",
+      "emblem": "🍃"
+    },
+    {
+      "id": "sprout-raindrop",
+      "name": "Raindrop",
+      "emblem": "💧"
+    }
   ],
   "items": [
     {
@@ -1458,13 +2092,41 @@
     }
   ],
   "assets": [
-    { "id": "asset-berries-3", "kind": "image", "path": "assets/questions/berries-3.png" },
-    { "id": "asset-monster-eye", "kind": "image", "path": "assets/questions/monster-eye.png" },
-    { "id": "asset-stars-3", "kind": "image", "path": "assets/questions/stars-3.png" },
-    { "id": "asset-stars-5", "kind": "image", "path": "assets/questions/stars-5.png" },
-    { "id": "asset-monsters-4", "kind": "image", "path": "assets/questions/monsters-4.png" },
-    { "id": "asset-horns-3", "kind": "image", "path": "assets/questions/horns-3.png" },
-    { "id": "asset-numbers-1-5", "kind": "image", "path": "assets/questions/numbers-1-5.png" },
+    {
+      "id": "asset-berries-3",
+      "kind": "image",
+      "path": "assets/questions/berries-3.png"
+    },
+    {
+      "id": "asset-monster-eye",
+      "kind": "image",
+      "path": "assets/questions/monster-eye.png"
+    },
+    {
+      "id": "asset-stars-3",
+      "kind": "image",
+      "path": "assets/questions/stars-3.png"
+    },
+    {
+      "id": "asset-stars-5",
+      "kind": "image",
+      "path": "assets/questions/stars-5.png"
+    },
+    {
+      "id": "asset-monsters-4",
+      "kind": "image",
+      "path": "assets/questions/monsters-4.png"
+    },
+    {
+      "id": "asset-horns-3",
+      "kind": "image",
+      "path": "assets/questions/horns-3.png"
+    },
+    {
+      "id": "asset-numbers-1-5",
+      "kind": "image",
+      "path": "assets/questions/numbers-1-5.png"
+    },
     {
       "id": "asset-shapes-csc",
       "kind": "image",

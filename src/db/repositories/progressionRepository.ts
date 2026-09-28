@@ -1,5 +1,5 @@
 import type { SqlDatabase } from '@/db/types';
-import type { ProgressionState } from '@/progression/types';
+import { normaliseProgression, type ProgressionState } from '@/progression/types';
 
 export interface StoredProgression {
   state: ProgressionState;
@@ -32,7 +32,9 @@ export function createProgressionRepository(db: SqlDatabase) {
     }
     try {
       return {
-        state: JSON.parse(row.stateJson) as ProgressionState,
+        // Normalised so a row written before `rewardedUnlocks` / `completedSessionIds` existed
+        // hydrates with those arrays repaired instead of crashing on undefined access.
+        state: normaliseProgression(JSON.parse(row.stateJson)),
         revision: row.revision,
         updatedAt: row.updatedAt,
       };

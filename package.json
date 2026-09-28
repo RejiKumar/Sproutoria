@@ -14,7 +14,10 @@
     "validate:env": "node ./scripts/validate-env.mjs",
     "security:check": "node ./scripts/security-audit.mjs",
     "version:bump": "node ./scripts/bump-version.mjs",
-    "content:publish": "tsx ./scripts/content/publish.ts"
+    "content:publish": "tsx ./scripts/content/publish.ts",
+    "content:levels": "tsx ./scripts/content/extend-levels.ts",
+    "content:generate": "tsx ./scripts/content/generate.ts",
+    "openspec:validate": "openspec validate --all"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -55,6 +58,7 @@
     "eslint-config-expo": "^57.0.2",
     "jest": "~29.7.0",
     "jest-expo": "~57.0.5",
+    "@fission-ai/openspec": "1.7.0",
     "prettier": "^3.9.8",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3"

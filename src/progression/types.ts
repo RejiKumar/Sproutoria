@@ -26,6 +26,8 @@ export interface PrSession {
   stars: number;
   xp: number;
   completedAt: number;
+  /** Stable session id; the idempotency key that makes the award apply exactly once. */
+  sessionId: string;
 }
 
 export interface ProgressionState {
@@ -38,6 +40,16 @@ export interface ProgressionState {
   skills: Record<string, PrSkillPractice>;
   sessions: PrSession[];
   updatedAt: number | null;
+  /**
+   * Level ids unlocked through the reward provider. Levels beyond `FREE_LEVEL_LIMIT` are gated
+   * until their own id appears here, so one rewarded view never opens future levels.
+   */
+  rewardedUnlocks: string[];
+  /**
+   * Session ids already awarded, most recent last, bounded to `MAX_PROCESSED_SESSIONS`. Replaying
+   * the same completed session (re-render, navigation, restart, offline sync retry) is a no-op.
+   */
+  completedSessionIds: string[];
 }
 
 export interface SessionOutcome {
@@ -50,6 +62,8 @@ export interface SessionOutcome {
   total: number;
   rewardedIds: string[];
   completedAt: number;
+  /** Stable id of the play session; the key that makes the award idempotent. */
+  sessionId: string;
 }
 
 export function emptyProgression(): ProgressionState {
@@ -63,6 +77,39 @@ export function emptyProgression(): ProgressionState {
     skills: {},
     sessions: [],
     updatedAt: null,
+    rewardedUnlocks: [],
+    completedSessionIds: [],
+  };
+}
+
+/**
+ * Normalises a persisted blob that may predate `rewardedUnlocks` / `completedSessionIds`, or that
+ * came back with them missing or malformed. Totals and every other field are preserved as-is; only
+ * the two additive arrays are repaired, so an older row hydrates instead of crashing.
+ */
+export function normaliseProgression(raw: unknown): ProgressionState {
+  const base = emptyProgression();
+  if (typeof raw !== 'object' || raw === null) {
+    return base;
+  }
+  const value = raw as Partial<ProgressionState>;
+  const stringArray = (input: unknown): string[] =>
+    Array.isArray(input) ? input.filter((entry): entry is string => typeof entry === 'string') : [];
+
+  return {
+    ...base,
+    ...value,
+    version: 1,
+    totalXp: typeof value.totalXp === 'number' ? value.totalXp : base.totalXp,
+    totalStars: typeof value.totalStars === 'number' ? value.totalStars : base.totalStars,
+    games: value.games && typeof value.games === 'object' ? value.games : base.games,
+    collectedRewardIds: stringArray(value.collectedRewardIds),
+    achievedKeys: stringArray(value.achievedKeys),
+    skills: value.skills && typeof value.skills === 'object' ? value.skills : base.skills,
+    sessions: Array.isArray(value.sessions) ? value.sessions : base.sessions,
+    updatedAt: typeof value.updatedAt === 'number' ? value.updatedAt : null,
+    rewardedUnlocks: stringArray(value.rewardedUnlocks),
+    completedSessionIds: stringArray(value.completedSessionIds),
   };
 }
 

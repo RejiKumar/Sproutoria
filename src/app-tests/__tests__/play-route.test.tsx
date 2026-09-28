@@ -200,6 +200,8 @@ describe('PlayRoute', () => {
           skills: {},
           sessions: [],
           updatedAt: null,
+          rewardedUnlocks: [],
+          completedSessionIds: [],
         },
       },
     });

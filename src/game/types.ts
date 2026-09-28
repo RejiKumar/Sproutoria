@@ -53,6 +53,8 @@ export interface SessionResult {
   gameName: string;
   levelId: string;
   levelOrder: number;
+  /** Stable id of the play session that produced this result; the idempotency key for rewards. */
+  sessionId: string;
   attempts: AttemptSummary[];
   score: number;
   accuracy: number;

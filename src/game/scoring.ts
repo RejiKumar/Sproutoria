@@ -23,6 +23,7 @@ export function computeSessionResult(session: {
   gameName: string;
   levelId: string;
   levelOrder: number;
+  sessionId: string;
   attempts: QuestionAttempt[];
   rewarded: SessionResult['rewarded'];
 }): SessionResult {
@@ -36,6 +37,7 @@ export function computeSessionResult(session: {
     gameName: session.gameName,
     levelId: session.levelId,
     levelOrder: session.levelOrder,
+    sessionId: session.sessionId,
     attempts: session.attempts.map((attempt) => ({
       questionId: attempt.question.id,
       correct: attempt.evaluation.correct,

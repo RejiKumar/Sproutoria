@@ -73,11 +73,7 @@ export function AnswerButton({
             <RNText style={styles.badgeText}>{badge}</RNText>
           </View>
         ) : null}
-        <Text
-          variant="heading"
-          style={[styles.label, selected ? styles.labelSelected : undefined]}
-          numberOfLines={2}
-        >
+        <Text variant="heading" style={[styles.label, selected ? styles.labelSelected : undefined]}>
           {label}
         </Text>
         {trailing ? (
@@ -96,6 +92,10 @@ export function AnswerButton({
 const styles = StyleSheet.create({
   pressable: {
     flex: 1,
+    // `minWidth: 0` + `flexShrink: 1` let a long label wrap inside its cell instead of pushing the
+    // row past the screen edge. Without them the intrinsic text width wins and the grid overflows.
+    minWidth: 0,
+    flexShrink: 1,
     borderRadius: radii.lg,
   },
   tile: {
@@ -105,7 +105,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.md,
     flexDirection: 'row',
-    alignItems: 'center',
+    // `stretch` so the tile grows with a multi-line label instead of clipping it against the badge.
+    alignItems: 'stretch',
     gap: spacing.sm,
   },
   /** Solid layered fills keep the game look without a Skia surface per button. */
@@ -123,6 +124,8 @@ const styles = StyleSheet.create({
     borderColor: hexToRgba(palette.gameSnow, 0.35),
     alignItems: 'center',
     justifyContent: 'center',
+    // Stays vertically centred next to a label that wraps onto several lines.
+    alignSelf: 'center',
   },
   badgeText: {
     color: palette.gameSnow,
@@ -131,6 +134,9 @@ const styles = StyleSheet.create({
   },
   label: {
     flex: 1,
+    // Required for wrapping: a flex child keeps its min-content width unless this is cleared.
+    minWidth: 0,
+    flexShrink: 1,
     color: palette.gameSnow,
   },
   labelSelected: {
@@ -142,6 +148,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
+    alignSelf: 'center',
   },
   trailingText: {
     color: palette.gamePurple,

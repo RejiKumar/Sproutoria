@@ -68,6 +68,13 @@ const SECRET_PATTERNS = [
     pattern:
       /EXPO_PUBLIC_GOOGLE_CLIENT_ID\s*=\s*[0-9]+-[a-zA-Z0-9_]+\.apps\.googleusercontent\.com/,
   },
+  {
+    // The Gemini key is build-time tooling only: it must never be committed outside the
+    // allowlisted `.env.example` placeholder. It carries no EXPO_PUBLIC_ prefix, so a
+    // populated value here means a real key leaked into the repo.
+    name: 'gemini-api-key-populated',
+    pattern: /GEMINI_API_KEY\s*[=:]\s*["']?(?!["']?\s*$|["']?#|["']?\$|<)[A-Za-z0-9_-]{20,}/,
+  },
 ];
 
 const SECRET_FILENAMES = [

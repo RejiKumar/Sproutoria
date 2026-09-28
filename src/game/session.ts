@@ -114,6 +114,7 @@ export function answerCurrentQuestion(
     gameName: next.gameName,
     levelId: next.levelId,
     levelOrder: next.levelOrder,
+    sessionId: next.id,
     attempts: next.attempts,
     rewarded: next.rewarded,
   });

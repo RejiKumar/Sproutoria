@@ -657,7 +657,79 @@ there is **no automated rules deploy in CI**.
 | `npm test`                                | Jest + jest-expo + Testing Library              |
 | `npm run validate:env -- qa`              | Validate the resolved QA env (fail-safe)        |
 | `npm run validate:env -- prod`            | Validate a PROD env (fail-safe)                 |
+| `npm run validate:env -- --env qa`        | Same validator, explicit `--env` form           |
+| `npm run content:levels`                  | Extend bundled levels (see below)               |
+| `npm run content:generate`                | Author questions with Gemini (see below)        |
+| `npm run openspec:validate`               | Validate every OpenSpec change and spec         |
+| `npm run security:check`                  | Fail if a secret is committed                   |
 | `npm run version:bump -- patch`           | Bump `app.json` version + `android.versionCode` |
+
+## Levels: free 1–10, rewarded 11+
+
+Level access is a single rule in `src/progression/levelGate.ts`, not a per-screen decision:
+
+- Levels **1–10** are free and follow normal progression: play one, unlock the next.
+- Levels **11 and beyond** each need _their own_ unlock. One rewarded view opens exactly one level
+  and never opens the ones after it.
+- A level past the limit still requires its predecessor to be played. A reward alone is not enough.
+
+`FREE_LEVEL_LIMIT = 10` is a named constant. **100 levels is authoring, not a rule change:**
+
+```bash
+# any game to level 100
+npm run content:levels -- --game game-monster-count --up-to 100 --dry-run
+# drop --dry-run to write src/data/bundled/content-pack.json
+```
+
+`content:levels` appends levels by deterministically rotating that game's existing question ids, so it
+never invents, drops, or duplicates a question. `--dry-run` writes nothing. The bundled pack is
+currently 60 levels (12 per game) over 101 questions.
+
+Rewards carry an optional `value` (default `1`), so diamond and gift totals come from content rather
+than from a hardcoded number. `src/progression/resources.ts` is the only place World and Progress read
+those totals, so the two screens cannot disagree.
+
+## Content authoring with Gemini (Node-only, never in the app)
+
+`content:generate` is a **development-time authoring tool**. It runs in Node via `tsx` and is
+deliberately unreachable from the React Native bundle:
+
+- Nothing under `src/` or `app/` imports `src/content/generation`, and no app file references the
+  Gemini endpoint or a key. `scripts/__tests__/authoring.test.ts` asserts this on every test run.
+- Requests carry **authoring parameters only** (skill, game, age band, difficulty, level, kind, count).
+  There is no field for a child's name, profile, progress, or device id, so personal data cannot enter
+  a request even by mistake.
+- The key is read from the Node environment as `GEMINI_API_KEY`. It is never an `EXPO_PUBLIC_`
+  variable, because those are inlined into the shipped bundle and are public.
+
+```bash
+# .env: GEMINI_API_KEY=<your key>       (server-side, git-ignored)
+npm run content:generate -- --game game-monster-count --level 11 --count 5
+npm run content:generate -- --game game-monster-count --level 11 --count 5 --dry-run
+```
+
+- Default model is `gemini-2.5-flash-lite`; override with `GEMINI_MODEL`.
+- `--count` is capped at 20 and the pack's own game/level/kind/age-band are validated _before_ the key
+  is even read, so a typo is reported offline.
+- Every generated question is validated: required fields, known kind, known game, level in range, prompt
+  and option length bounds, option count per kind, duplicate options, and the correct answer present in
+  the options. **One invalid question fails the whole batch** — a partially-valid batch is never
+  written, so nothing unvalidated can reach the content publish path.
+- Safety blocks, rate limits, invalid keys, empty responses, and network errors are reported as typed
+  failures. There is no automatic retry, so a failure is never mistaken for a partial success.
+
+`npm run security:check` fails if a populated `GEMINI_API_KEY` is ever committed.
+
+## Rewards are off by default
+
+Level unlocks go through `src/rewards`, modelled on the existing parent-only billing seam. It is not a
+purchase path and a child cannot buy anything through it.
+
+- **Production is disabled unconditionally**, whatever the flag says.
+- QA additionally needs the exact opt-in `EXPO_PUBLIC_REWARDED_ADS_ENABLED=true`; without it the app
+  has no reward path at all.
+- The only implementation shipped is a development mock labelled "test reward (dev only)". A real ad SDK
+  belongs behind this seam in a later, credentials-gated release.
 
 ## Android dev build (custom dev build — required)
 

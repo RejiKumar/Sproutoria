@@ -32,6 +32,7 @@ describe('levelIsUnlocked', () => {
         total: 1,
         rewardedIds: [],
         completedAt: 1,
+        sessionId: 'session-test',
       },
       pack,
     );
@@ -57,6 +58,7 @@ describe('unlockedLevelCount / totalLevelCount', () => {
         total: 1,
         rewardedIds: [],
         completedAt: 1,
+        sessionId: 'session-test',
       },
       pack,
     );
