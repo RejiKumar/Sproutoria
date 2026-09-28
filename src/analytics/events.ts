@@ -7,7 +7,14 @@ export type AnalyticsEventName =
   | 'child_removed'
   | 'reminder_toggled'
   | 'privacy_option_changed'
-  | 'local_data_erased';
+  | 'local_data_erased'
+  | 'adventure_started'
+  | 'adventure_completed'
+  | 'stage_completed'
+  | 'chapter_completed'
+  | 'discovery_unlocked'
+  | 'creation_completed'
+  | 'reward_unlocked';
 
 export const EVENT_ALLOWLIST: readonly AnalyticsEventName[] = [
   'app_start',
@@ -19,6 +26,13 @@ export const EVENT_ALLOWLIST: readonly AnalyticsEventName[] = [
   'reminder_toggled',
   'privacy_option_changed',
   'local_data_erased',
+  'adventure_started',
+  'adventure_completed',
+  'stage_completed',
+  'chapter_completed',
+  'discovery_unlocked',
+  'creation_completed',
+  'reward_unlocked',
 ];
 
 export type AnalyticsParamValue = string | number | boolean;

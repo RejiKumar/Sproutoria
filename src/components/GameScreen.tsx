@@ -58,6 +58,12 @@ export interface GameScreenProps {
   onSubmitAnswer: (answer: unknown) => void;
   onDone: () => void;
   onBack?: () => void;
+  /**
+   * Optional narrative strip rendered under the top bar but above the game content. Used by
+   * adventures to keep the story context on screen while the child answers; never changes a gameplay
+   * prop, so plain games are unaffected.
+   */
+  header?: React.ReactNode;
 }
 
 const QUESTION_TONES = {
@@ -75,6 +81,7 @@ export function GameScreen({
   onSubmitAnswer,
   onDone,
   onBack,
+  header,
 }: GameScreenProps) {
   const [visit, setVisit] = useState(0);
   const [celebratedSessionId, setCelebratedSessionId] = useState<string | null>(null);
@@ -172,6 +179,7 @@ export function GameScreen({
           showsVerticalScrollIndicator={false}
         >
           <GameTopBar progress={0} onBack={onBack} progressTestID="completion-progress" />
+          {header}
           {session ? (
             <Card id={session.gameId}>
               <View style={styles.completionHeader}>
@@ -268,6 +276,7 @@ export function GameScreen({
               onBack={onBack}
               progressTestID="question-progress"
             />
+            {header}
             <Reveal>
               <QuestionScene
                 visual={heldQuestion.visual}
@@ -320,6 +329,7 @@ export function GameScreen({
           hintVisible={hintOpen}
           onHint={question.hint ? toggleHint : undefined}
         />
+        {header}
         <Reveal retriggerId={question.id}>
           <QuestionScene
             visual={question.visual}

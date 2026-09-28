@@ -162,6 +162,14 @@ Remaining gaps carried forward:
   route; add a test proving the two selectors diverge for an unmastered child.
 - [x] 5.5 Add interruption handling: resume from persisted state or explicit restart, and never report an
   abandoned adventure complete.
+- [x] 5b Runtime integration: wire the runner into the WORLD / DISCOVER entry points with an adventure
+  picker, an `AdventureScreen` that mirrors the runner phases, a sessionless store that mints stage
+  session ids from `(child, adventure, stage)` and persists snapshots to the local parent-scoped
+  `adventure_runs` table, and one bundled authored adventure (The Wobbly Bridge, 3 stages) kept at pack
+  version `0.5.0`. Stage outcomes flow through the same idempotent progression pipeline as `/play`, and
+  completion grants rewards exactly once via the content-derived rewards resolution. Includes an
+  end-to-end route test that begins, plays, and finishes the adventure, plus tests for restore-from-
+  the-finale (a finale snapshot must resume so the child can finish, never bounce back to not-started).
 
 Implementation notes for this stage:
 
@@ -181,8 +189,13 @@ Implementation notes for this stage:
   they are re-read from the pack on resume, keeping the session id and idempotency key intact.
   `restoreAdventure` returns `null` for a snapshot that no longer matches the authored content rather
   than silently cold-starting mid-adventure.
-- The `adventures` collection is optional. The bundled pack is unchanged, so all 101 question ids, 60
-  levels, and pack version `0.5.0` are untouched, and an adventure screen is later-stage work.
+- The `adventures` collection is optional. The bundled pack gained exactly one authored adventure but stays
+  at version `0.5.0`, and all 101 question ids, 60 levels, and existing game packs remain untouched.
+- Adventure runs are pure runner snapshots: `restoreAdventure` always re-reads questions from the pack,
+  so a run interrupted anywhere — including during the finale — resumes at the exact question it stopped
+  at; a finale-phase snapshot restores the finale (never a cold restart) so the child can still finish.
+- Completion grants rewards via `resolveAdventureRewards(pack, adventure)` — content-derived, not read back
+  from storage — through the idempotent `applyAdventureCompletion` seam keyed on `completedAdventureIds`.
 
 ## 6. Deterministic learning engine
 

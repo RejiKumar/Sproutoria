@@ -4,7 +4,7 @@ import type { SqlDatabase } from '@/db/types';
  * The current schema version. Each applied migration advances `PRAGMA
  * user_version` by exactly one so re-running `runMigrations` is a no-op.
  */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 const MIGRATIONS: string[] = [
   // v1: local-first stone set — children, per-child progression blob, bounded
@@ -80,6 +80,20 @@ const MIGRATIONS: string[] = [
     published_at INTEGER NOT NULL,
     installed_at INTEGER NOT NULL
   );
+  `,
+  // v3: local, non-synced adventure snapshots — see AdventureRunsRepository. The
+  // durable completed-adventure record stays in the progression blob, so this
+  // table can be wiped without ever threatening a granted reward.
+  `
+  CREATE TABLE IF NOT EXISTS adventure_runs (
+    parent_uid TEXT NOT NULL DEFAULT '',
+    child_id TEXT NOT NULL,
+    adventure_id TEXT NOT NULL,
+    state_json TEXT NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (parent_uid, child_id, adventure_id)
+  );
+  CREATE INDEX IF NOT EXISTS idx_adventure_runs_child ON adventure_runs (child_id, updated_at DESC);
   `,
 ];
 

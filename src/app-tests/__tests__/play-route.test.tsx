@@ -203,6 +203,7 @@ describe('PlayRoute', () => {
           rewardedUnlocks: [],
           completedSessionIds: [],
           startedLevelIds: [],
+          completedAdventureIds: [],
         },
       },
     });

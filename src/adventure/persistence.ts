@@ -92,15 +92,18 @@ export function restoreAdventure(
   if (persisted.adventureId !== adventure.id || persisted.stageCount !== adventure.stages.length) {
     return null;
   }
-  // A finished or abandoned run is not resumed. The child is offered a fresh start instead, which is
-  // the only way an abandoned adventure could ever come back — never a silent grant of its rewards.
+  // A finished or abandoned run is not resumed — the child is offered a fresh start instead, which is
+  // the only way an abandoned adventure could ever come back — never a silent grant of its rewards. A
+  // run sitting in the finale *is* restored, though: every stage is already complete and the child
+  // only needs to press the finish action, so bouncing them back to not-started would strand them.
   if (!isAdventureResumable({ ...persisted, rewards: [] } as AdventureState)) {
-    return persisted.phase === 'complete' || persisted.phase === 'abandoned'
-      ? { ...(persisted as AdventureState), rewards: [] }
-      : null;
-  }
-  if (persisted.phase === 'finale') {
-    return { ...(persisted as AdventureState), rewards: [], current: null };
+    if (persisted.phase === 'complete' || persisted.phase === 'abandoned') {
+      return { ...(persisted as AdventureState), rewards: [] };
+    }
+    if (persisted.phase === 'finale') {
+      return { ...(persisted as AdventureState), rewards: [], current: null };
+    }
+    return null;
   }
 
   const authored = adventure.stages[persisted.stageIndex];

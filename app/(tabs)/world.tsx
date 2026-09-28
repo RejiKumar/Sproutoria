@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
+import { AdventureCard } from '@/components/AdventureCard';
 import { characterForAvatar } from '@/character';
 import { selectedWorldFor } from '@/child';
 import { useContentPack } from '@/data';
@@ -29,6 +30,7 @@ import {
   type LevelAccess,
   type RecommendedLevel,
 } from '@/progression';
+import { useAdventureJournal } from '@/state/adventureHooks';
 import { selectChildProgress, useProgressionStore } from '@/state/progressionStore';
 import { selectPreferences, usePreferencesStore } from '@/state/preferencesStore';
 import { glowStyle, hexToRgba } from '@/theme/glow';
@@ -56,6 +58,7 @@ export default function WorldTab() {
   const progress = useProgressionStore(
     useShallow((state) => selectChildProgress(state, activeChildId)),
   );
+  const journal = useAdventureJournal();
 
   if (contentPack.isPending) {
     return (
@@ -273,6 +276,27 @@ export default function WorldTab() {
             ))
           )}
         </View>
+
+        {journal.length > 0 ? (
+          <View style={styles.adventures} testID="world-adventures">
+            <Text variant="label" style={styles.locationsHeading}>
+              Story adventures
+            </Text>
+            {journal.map((entry) => (
+              <AdventureCard
+                key={entry.adventure.id}
+                entry={entry}
+                onPress={() =>
+                  router.push({
+                    pathname: '/adventure/[adventureId]',
+                    params: { adventureId: entry.adventure.id },
+                  })
+                }
+                testID={`world-adventure-${entry.adventure.id}`}
+              />
+            ))}
+          </View>
+        ) : null}
       </ScrollView>
     </Screen>
   );
@@ -386,6 +410,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   locations: { gap: spacing.sm },
+  adventures: { gap: spacing.sm, marginTop: spacing.xs },
   gateNotice: {
     flexDirection: 'row',
     alignItems: 'center',

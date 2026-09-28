@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
+import { AdventureCard } from '@/components/AdventureCard';
 import { explainRecommendation, recommendLevel } from '@/adaptive';
 import { isPremiumGame, isEntitled, useBillingStore } from '@/billing';
 import { EmptyState, LoadingState } from '@/components/state-views';
@@ -16,6 +17,7 @@ import { gameGlyph, skillColor, skillOf } from '@/game-ui/meta';
 import { totalLevelCount, unlockedLevelCount } from '@/progression';
 import { levelsForGame } from '@/game';
 import { useActiveChild } from '@/parents';
+import { useAdventureJournal } from '@/state/adventureHooks';
 import { selectChildProgress, useProgressionStore } from '@/state/progressionStore';
 import { colors } from '@/theme/colors';
 import { palette } from '@/theme/palette';
@@ -30,6 +32,7 @@ export default function DiscoverTab() {
     useShallow((state) => selectChildProgress(state, activeChildId)),
   );
   const owned = useBillingStore((state) => state.owned);
+  const journal = useAdventureJournal();
 
   if (contentPack.isPending) {
     return (
@@ -74,10 +77,30 @@ export default function DiscoverTab() {
               Discover
             </Text>
             <Text variant="caption" style={styles.subtitle}>
-              Browse every adventure, then jump straight to any level you have unlocked.
+              Your story adventures, then every level you have unlocked.
             </Text>
           </View>
         </View>
+        {journal.length > 0 ? (
+          <View style={styles.storySection} testID="discover-adventures">
+            <Text variant="label" style={styles.storyHeading}>
+              Story adventures
+            </Text>
+            {journal.map((entry) => (
+              <AdventureCard
+                key={entry.adventure.id}
+                entry={entry}
+                onPress={() =>
+                  router.push({
+                    pathname: '/adventure/[adventureId]',
+                    params: { adventureId: entry.adventure.id },
+                  })
+                }
+                testID={`discover-adventure-${entry.adventure.id}`}
+              />
+            ))}
+          </View>
+        ) : null}
         {contentPack.data.games.map((game) => {
           const unlocked = unlockedLevelCount(contentPack.data, progress, game.id);
           const total = totalLevelCount(contentPack.data, game.id);
@@ -170,6 +193,12 @@ const styles = StyleSheet.create({
     color: palette.gameSnow,
   },
   subtitle: {
+    color: colors.textMuted,
+  },
+  storySection: {
+    gap: spacing.md,
+  },
+  storyHeading: {
     color: colors.textMuted,
   },
   topRow: {

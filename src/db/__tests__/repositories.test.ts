@@ -285,3 +285,43 @@ describe('syncRepository', () => {
     expect(await repos.sync.getSyncMeta('lastConflict')).toEqual({ at: 1 });
   });
 });
+
+describe('adventureRunsRepository', () => {
+  it('upserts, lists by parent, and scopes runs per child and adventure', async () => {
+    const repos = createRepositories(await makeInMemoryDb());
+    await repos.adventureRuns.upsert('uid-1', 'slot0', 'adventure-a', '{"phase":"stage-start"}', 1);
+    await repos.adventureRuns.upsert('uid-1', 'slot1', 'adventure-a', '{"phase":"stage-start"}', 1);
+    await repos.adventureRuns.upsert('uid-1', 'slot0', 'adventure-b', '{"phase":"stage-start"}', 1);
+
+    const rows = await repos.adventureRuns.listByParent('uid-1');
+    expect(rows).toHaveLength(3);
+    const a = await repos.adventureRuns.get('uid-1', 'slot0', 'adventure-a');
+    expect(a?.stateJson).toBe('{"phase":"stage-start"}');
+    expect(await repos.adventureRuns.get('uid-1', 'slot0', 'adventure-nope')).toBeNull();
+  });
+
+  it('re-writing the same (parent, child, adventure) updates in place', async () => {
+    const repos = createRepositories(await makeInMemoryDb());
+    await repos.adventureRuns.upsert('uid-1', 'slot0', 'adventure-a', '{"phase":"stage-start"}', 1);
+    await repos.adventureRuns.upsert(
+      'uid-1',
+      'slot0',
+      'adventure-a',
+      '{"phase":"awaiting-answers"}',
+      2,
+    );
+    const rows = await repos.adventureRuns.listByParent('uid-1');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.stateJson).toBe('{"phase":"awaiting-answers"}');
+    expect(rows[0]?.updatedAt).toBe(2);
+  });
+
+  it('removes a run within its parent scope', async () => {
+    const repos = createRepositories(await makeInMemoryDb());
+    await repos.adventureRuns.upsert('uid-1', 'slot0', 'adventure-a', '{}', 1);
+    await repos.adventureRuns.upsert('uid-2', 'slot0', 'adventure-a', '{}', 1);
+    await repos.adventureRuns.remove('uid-1', 'slot0', 'adventure-a');
+    expect(await repos.adventureRuns.get('uid-1', 'slot0', 'adventure-a')).toBeNull();
+    expect(await repos.adventureRuns.get('uid-2', 'slot0', 'adventure-a')).not.toBeNull();
+  });
+});

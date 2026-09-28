@@ -2261,5 +2261,39 @@
       "toLevel": 12,
       "isFinale": true
     }
+  ],
+  "adventures": [
+    {
+      "id": "adventure-number-village-bridge",
+      "title": "The Wobbly Bridge",
+      "framing": "The far bank of Number Village is cut off — the bridge wobbles with every unkind word it hears. Count the planks, fix the sneaky step, then walk the gusty wind trail to the other side.",
+      "order": 1,
+      "locationId": "location-number-village",
+      "rewardIds": ["reward-counting-badge"],
+      "stages": [
+        {
+          "id": "stage-count-planks",
+          "gameId": "game-monster-count",
+          "levelId": "level-monster-count-1",
+          "title": "Count the Planks",
+          "narrative": "Plank by plank, the bridge only holds when the count is exactly right. Count them together to put the first boards down."
+        },
+        {
+          "id": "stage-count-sneaky-step",
+          "gameId": "game-monster-count",
+          "levelId": "level-monster-count-2",
+          "title": "The Sneaky Step",
+          "narrative": "One step hides a second count. The bridge only trusts children who check twice."
+        },
+        {
+          "id": "stage-gusty-winds",
+          "gameId": "game-monster-count",
+          "levelId": "level-monster-count-3",
+          "useRecommendedLevel": true,
+          "title": "The Gusty Winds",
+          "narrative": "The wind flips the numbers as they land. Count as far as you have grown — the bridge matches your level, never leaves you behind."
+        }
+      ]
+    }
   ]
 }

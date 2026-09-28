@@ -1,4 +1,5 @@
 export { achievementsEarned } from '@/progression/achievements';
+export { applyAdventureCompletion, hasCompletedAdventure } from '@/progression/adventures';
 export {
   applySessionOutcome,
   hasProcessedSession,

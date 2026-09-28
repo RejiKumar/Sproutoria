@@ -716,6 +716,27 @@ describe('interruption', () => {
     expect(reopenedAbandoned?.rewards).toEqual([]);
   });
 
+  it('restores a run left sitting in the finale, so the child can still finish it', () => {
+    // The finale is not "resumable" in the stage sense — every stage is done — but the child who put
+    // the phone down during the reward screen must not land back on not-started. Restoring the finale
+    // keeps the finished-stage summaries (which `complete-finale` requires) intact.
+    const finaleStored = toPersistedAdventure(
+      run([{ type: 'enter-finale' }], playThroughBothStages()),
+    );
+    expect(finaleStored.phase).toBe('finale');
+
+    const reopened = restoreAdventure(PACK, emptyProgression(), ADVENTURE, finaleStored);
+    expect(reopened?.phase).toBe('finale');
+    expect(reopened?.stages).toHaveLength(2);
+    expect(reopened?.rewards).toEqual([]);
+    expect(reopened?.current).toBeNull();
+
+    // Finishing still grants only the declared rewards, once the finale is closed.
+    const completed = run([{ type: 'complete-finale', now: 900 }], reopened!);
+    expect(completed.phase).toBe('complete');
+    expect(completed.rewards.map((reward) => reward.id)).toEqual(['reward-badge']);
+  });
+
   it('restarts explicitly: the same entry point, with no progress carried over', () => {
     const interrupted = startFirstStage([{ type: 'submit-answer', answer: 'three', now: 20 }]);
     const restarted = run(

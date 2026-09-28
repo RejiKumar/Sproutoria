@@ -5,6 +5,7 @@ import type { ContentPack } from '@/data/model/content';
 import { persistProgressAfterOutcome, persistProgressState } from '@/db/persistence';
 import type { SessionResult } from '@/game/types';
 import {
+  applyAdventureCompletion,
   applySessionOutcome,
   emptyProgression,
   markLevelStarted,
@@ -33,6 +34,18 @@ export interface ProgressionStore {
   recordResult: (
     result: SessionResult,
     pack: ContentPack,
+    childId: string | null,
+    completedAt?: number,
+  ) => void;
+  /**
+   * Marks an adventure completed and grants its rewards. Durable and idempotent: the grant is keyed
+   * on `completedAdventureIds`, and no session row is written because an adventure has no level.
+   * `persistProgressState` is the same writer `recordUnlock` uses, so the completed story and its
+   * rewards survive a restart exactly once.
+   */
+  recordAdventureCompletion: (
+    adventureId: string,
+    rewardIds: readonly string[],
     childId: string | null,
     completedAt?: number,
   ) => void;
@@ -169,6 +182,29 @@ export const useProgressionStore = create<ProgressionStore>()((set) => ({
   },
 
   setHydrated: (hydrated) => set({ isHydrated: hydrated }),
+
+  recordAdventureCompletion: (adventureId, rewardIds, childId, completedAt = Date.now()) => {
+    if (!childId) {
+      return;
+    }
+    const current = normaliseProgression(
+      useProgressionStore.getState().progressByChild[childId] ?? emptyProgression(),
+    );
+    const next = applyAdventureCompletion(current, adventureId, rewardIds, completedAt);
+    if (next === current) {
+      // Adventure already completed: no write, no persistence, no second grant.
+      return;
+    }
+    set((state) => ({
+      progressByChild: { ...state.progressByChild, [childId]: next },
+    }));
+    void persistProgressState({
+      parentUid: currentParentUid(),
+      childId,
+      nextState: next,
+      changedAt: completedAt,
+    }).catch(() => undefined);
+  },
 }));
 
 const EMPTY_CHILD_PROGRESSION: ProgressionState = emptyProgression();

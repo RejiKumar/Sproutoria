@@ -53,4 +53,20 @@ describe('runMigrations', () => {
     });
     expect((await repos.contentPacks.get('en'))?.version).toBe('0.4.0');
   });
+
+  it('creates the v3 adventure_runs table', async () => {
+    const db = await makeInMemoryDb();
+    await runMigrations(db);
+    const repos = createRepositories(db);
+    await repos.adventureRuns.upsert(
+      'uid-1',
+      'slot0',
+      'adventure-a',
+      '{"adventureId":"adventure-a"}',
+      1,
+    );
+    const row = await repos.adventureRuns.get('uid-1', 'slot0', 'adventure-a');
+    expect(row?.updatedAt).toBe(1);
+    expect(JSON.parse(row?.stateJson ?? '')).toEqual({ adventureId: 'adventure-a' });
+  });
 });

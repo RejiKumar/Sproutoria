@@ -6,6 +6,18 @@ export {
   toPersistedAdventure,
 } from '@/adventure/persistence';
 export type { PersistedAdventure, PersistedStageRun } from '@/adventure/persistence';
+export { adventureStageSessionId } from '@/adventure/ids';
+export {
+  adventureById,
+  adventureCanStart,
+  adventureJournal,
+  adventureJournalEntry,
+  adventureLocation,
+  adventuresByLocation,
+  adventuresForLocation,
+  authoredAdventures,
+} from '@/adventure/selection';
+export type { AdventureJournalEntry, AdventureJournalStatus } from '@/adventure/selection';
 export {
   adventureCurrentQuestion,
   adventureStageAttempts,

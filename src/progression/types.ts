@@ -57,6 +57,12 @@ export interface ProgressionState {
    * it is listed, which is why this is an enhancement and never a gate.
    */
   startedLevelIds: string[];
+  /**
+   * Adventure ids completed, most recent last. A completed adventure is a real, durable decision a
+   * child earned; losing it on restart would re-offer the adventure's rewards as if they had never
+   * been given. It is the idempotency key for `applyAdventureCompletion`.
+   */
+  completedAdventureIds: string[];
 }
 
 export interface SessionOutcome {
@@ -87,6 +93,7 @@ export function emptyProgression(): ProgressionState {
     rewardedUnlocks: [],
     completedSessionIds: [],
     startedLevelIds: [],
+    completedAdventureIds: [],
   };
 }
 
@@ -120,6 +127,7 @@ export function normaliseProgression(raw: unknown): ProgressionState {
     rewardedUnlocks: stringArray(value.rewardedUnlocks),
     completedSessionIds: stringArray(value.completedSessionIds),
     startedLevelIds: stringArray(value.startedLevelIds),
+    completedAdventureIds: stringArray(value.completedAdventureIds),
   };
 }
 

@@ -4,8 +4,10 @@ import { AppState } from 'react-native';
 import { useAuthStore } from '@/auth/store';
 import { bootstrapContent, refreshAppContent } from '@/content/service';
 import type { Repositories } from '@/db';
+import { loadAdventureRunsForParent } from '@/adventure/storePersistence';
 import { loadProgressionForParent } from '@/db/persistence';
 import { hydrateProgressStore } from '@/state/progressionStore';
+import { hydrateAdventureStore } from '@/state/adventureStore';
 import { getRepositories, pullAppChildren } from '@/sync/runtime';
 
 /**
@@ -45,6 +47,8 @@ export function useLocalFirstBootstrap(): void {
         return;
       }
       hydrateProgressStore(await loadProgressionForParent(uid));
+      if (!active) return;
+      hydrateAdventureStore(await loadAdventureRunsForParent(uid));
       if (!active) return;
       void pullAppChildren(uid);
       maybeRefreshContent(repos, uid);
