@@ -22,7 +22,7 @@ describe('content:publish CLI', () => {
     const result = validateContentDocument(JSON.parse(out) as unknown);
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.document.pack.meta.version).toBe('0.6.1');
+      expect(result.document.pack.meta.version).toBe('0.6.2');
       expect(result.document.checksum).toMatch(/^sha-fnv1a:[0-9a-f]{8}$/);
     }
   });
@@ -30,7 +30,7 @@ describe('content:publish CLI', () => {
   it('prints the summary line with version and checksum by default', () => {
     const out = runCli('--pack', BUNDLED_PACK);
     expect(out).toMatch(
-      /content:publish -> pack="wondersprout-seed-v4" locale=en version=0\.6\.0 checksum=sha-fnv1a:[0-9a-f]{8}/,
+      /content:publish -> pack="wondersprout-seed-v4" locale=en version=0\.6\.1 checksum=sha-fnv1a:[0-9a-f]{8}/,
     );
   });
 });

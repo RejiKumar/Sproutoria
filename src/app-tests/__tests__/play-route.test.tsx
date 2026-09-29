@@ -204,6 +204,8 @@ describe('PlayRoute', () => {
           completedSessionIds: [],
           startedLevelIds: [],
           completedAdventureIds: [],
+          completedQuestIds: [],
+          taughtPromptIds: [],
           demonstratedMisconceptionTags: [],
         },
       },

@@ -10,11 +10,13 @@ import {
   type LevelDefinition,
   type LocationDefinition,
   type QuestionDefinition,
+  type QuestDefinition,
   type RewardDefinition,
   type SkillDefinition,
   type WorldDefinition,
   type WorldItemDefinition,
 } from '@/data/model/content';
+import { reviewQuestCopy } from '@/safety/contentSafety';
 
 export interface ContentPackError {
   path: string;
@@ -152,6 +154,7 @@ export function validateContentPack(pack: unknown): ContentPackValidationResult 
     ['locations', pack.locations],
     ['chapters', pack.chapters],
     ['adventures', pack.adventures],
+    ['quests', pack.quests],
   ];
 
   for (const [section, entries] of optionalSections) {
@@ -749,6 +752,54 @@ export function validateContentPack(pack: unknown): ContentPackValidationResult 
           message:
             `Game ${gameId} has ${uncovered.length} level(s) outside every authored chapter ` +
             `(first: order ${String(uncovered[0])}).`,
+        });
+      }
+    }
+  }
+
+  if (Array.isArray(pack.quests)) {
+    // A quest is a real-world task, so its words were already written to be shown to a child and
+    // parent together. Title, task, scope, and rewards are all checked here at authoring time, and
+    // the child-safety review runs on the copy so an unsafe quest is rejected rather than shipped.
+    const questScopes = new Set(['child', 'family']);
+    for (const quest of pack.quests as Partial<QuestDefinition>[]) {
+      const questId = String(quest.id);
+      if (typeof quest.title !== 'string' || quest.title.trim().length === 0) {
+        errors.push({
+          path: `quests.${questId}.title`,
+          message: `Quest ${questId} requires a non-empty title.`,
+        });
+      }
+      if (typeof quest.task !== 'string' || quest.task.trim().length === 0) {
+        errors.push({
+          path: `quests.${questId}.task`,
+          message: `Quest ${questId} requires a non-empty task.`,
+        });
+      }
+      if (quest.scope !== undefined && !questScopes.has(quest.scope)) {
+        errors.push({
+          path: `quests.${questId}.scope`,
+          message: `Quest ${questId} scope must be one of child, family when present.`,
+        });
+      }
+      if (
+        !Array.isArray(quest.rewardIds) ||
+        quest.rewardIds.length === 0 ||
+        !quest.rewardIds.every((id) => rewardIds.has(id as string))
+      ) {
+        errors.push({
+          path: `quests.${questId}.rewardIds`,
+          message: `Quest ${questId} must declare at least one reward id that exists in this pack.`,
+        });
+      }
+      for (const finding of reviewQuestCopy({
+        id: questId,
+        title: quest.title ?? '',
+        task: quest.task ?? '',
+      })) {
+        errors.push({
+          path: finding.field,
+          message: `Quest ${questId} ${finding.reason} in ${finding.field}: "${finding.value}".`,
         });
       }
     }

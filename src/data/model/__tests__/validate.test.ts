@@ -572,4 +572,80 @@ describe('validateContentPack', () => {
       expect(result.errors.some((e) => e.path === 'questions.question-1.explanation')).toBe(true);
     }
   });
+
+  it('accepts a child quest that lists real rewards', () => {
+    const pack = basePack();
+    pack.rewards = [{ id: 'reward-1', kind: 'badge', name: 'Star' }];
+    pack.quests = [
+      {
+        id: 'quest-1',
+        title: 'Read to a grown-up',
+        task: 'Read a book out loud for five whole minutes.',
+        rewardIds: ['reward-1'],
+        scope: 'child',
+      },
+    ];
+    expect(validateContentPack(pack)).toEqual({ ok: true, errors: [] });
+  });
+
+  it('rejects a quest with no title, no task, or no real rewards', () => {
+    const pack = basePack();
+    pack.quests = [
+      { id: 'quest-1', title: '', task: 'Do it.', rewardIds: ['reward-missing'] },
+      { id: 'quest-2', title: 'Tidy up', task: '', rewardIds: [] },
+      {
+        id: 'quest-3',
+        title: 'Tidy up',
+        task: 'Tidy your corner.',
+        rewardIds: 'reward-1' as never,
+      },
+    ];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'quests.quest-1.title')).toBe(true);
+      expect(result.errors.some((e) => e.path === 'quests.quest-1.rewardIds')).toBe(true);
+      expect(result.errors.some((e) => e.path === 'quests.quest-2.task')).toBe(true);
+      expect(result.errors.some((e) => e.path === 'quests.quest-2.rewardIds')).toBe(true);
+      expect(result.errors.some((e) => e.path === 'quests.quest-3.rewardIds')).toBe(true);
+    }
+  });
+
+  it('rejects a quest scope outside the closed child/family vocabulary', () => {
+    const pack = basePack();
+    pack.rewards = [{ id: 'reward-1', kind: 'badge', name: 'Star' }];
+    pack.quests = [
+      {
+        id: 'quest-1',
+        title: 'Share a game',
+        task: 'Play with a friend.',
+        rewardIds: ['reward-1'],
+        scope: 'solo' as never,
+      },
+    ];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'quests.quest-1.scope')).toBe(true);
+    }
+  });
+
+  it('rejects an unsafe quest at authoring time, with the review field path', () => {
+    const pack = basePack();
+    pack.rewards = [{ id: 'reward-1', kind: 'badge', name: 'Star' }];
+    pack.quests = [
+      {
+        id: 'quest-1',
+        title: 'Open an account',
+        task: 'Visit https://example.com and subscribe for a gift.',
+        rewardIds: ['reward-1'],
+      },
+    ];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      // The title is benign; the task carries both a URL and a monetization word.
+      expect(result.errors.some((e) => e.path === 'quests.quest-1.task')).toBe(true);
+    }
+  });
 });

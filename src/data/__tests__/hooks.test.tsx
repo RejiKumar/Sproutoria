@@ -6,6 +6,9 @@ import type { PropsWithChildren } from 'react';
 import { makePack } from '@/content/__tests__/fixtures';
 import { resetContentStore, useContentStore } from '@/content/store';
 import { useContentPack } from '@/data/hooks';
+import bundled from '@/data/bundled/content-pack.json';
+
+const BUNDLED_VERSION = (bundled as { meta: { version: string } }).meta.version;
 
 function createWrapper() {
   const client = new QueryClient({
@@ -28,7 +31,7 @@ describe('useContentPack', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data?.meta.schemaVersion).toBe(1);
     expect(Array.isArray(result.current.data?.skills)).toBe(true);
-    expect(result.current.data?.meta.version).toBe('0.6.0');
+    expect(result.current.data?.meta.version).toBe(BUNDLED_VERSION);
   });
 
   it('serves an installed remote pack once the store updates', async () => {

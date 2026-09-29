@@ -4,6 +4,9 @@ import { render, screen } from '@testing-library/react-native';
 import { ContentStatus } from '@/components/content-status';
 import { makePack } from '@/content/__tests__/fixtures';
 import { resetContentStore, useContentStore } from '@/content/store';
+import bundled from '@/data/bundled/content-pack.json';
+
+const BUNDLED_VERSION = (bundled as { meta: { version: string } }).meta.version;
 
 describe('ContentStatus', () => {
   afterEach(() => {
@@ -13,7 +16,7 @@ describe('ContentStatus', () => {
   it('shows the bundled version by default', async () => {
     await render(<ContentStatus />);
     expect(screen.getByTestId('content-status')).toBeTruthy();
-    expect(screen.getByText('Bundled content v0.6.0')).toBeTruthy();
+    expect(screen.getByText(`Bundled content v${BUNDLED_VERSION}`)).toBeTruthy();
   });
 
   it('shows the installed remote version after an update', async () => {

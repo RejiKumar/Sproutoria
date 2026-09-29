@@ -8,6 +8,14 @@ import { useContentPack } from '@/data';
 import { EmptyState, ErrorState, LoadingState } from '@/components/state-views';
 import { Button } from '@/design-system/Button';
 import { museumArtifacts } from '@/museum';
+import {
+  achievementsEarned,
+  hasTaughtPromptSet,
+  totalLevelCount,
+  unlockedLevelCount,
+  worldResources,
+} from '@/progression';
+import { TEACH_PROMPT_SETS } from '@/teachSprout';
 import { Screen } from '@/design-system/Screen';
 import { Text } from '@/design-system/Text';
 import { GlowCard } from '@/game-ui/GlowCard';
@@ -17,12 +25,6 @@ import { SkillPill } from '@/game-ui/SkillPill';
 import { gameGlyph } from '@/game-ui/meta';
 import { useActiveChild } from '@/parents';
 import type { AgeBand } from '@/parents/types/profile';
-import {
-  achievementsEarned,
-  totalLevelCount,
-  unlockedLevelCount,
-  worldResources,
-} from '@/progression';
 import { selectChildProgress, useProgressionStore } from '@/state/progressionStore';
 import { colors } from '@/theme/colors';
 import { palette } from '@/theme/palette';
@@ -230,6 +232,34 @@ export default function MeTab() {
         </View>
         <View style={styles.section}>
           <Text variant="label" color="textMuted">
+            Quests
+          </Text>
+          <Button label="Real-world quests" onPress={() => router.push('/quests')} />
+        </View>
+
+        <View style={styles.section}>
+          <Text variant="label" color="textMuted">
+            Teach a sprout back
+          </Text>
+          {TEACH_PROMPT_SETS.map((set) => (
+            <GlowCard key={set.id} tone={colors.surfaceMuted}>
+              <View style={styles.teachRow}>
+                <View style={styles.teachInfo}>
+                  <Text variant="label">{set.title}</Text>
+                  <Text variant="caption" color="textMuted">
+                    {hasTaughtPromptSet(progress, set.id)
+                      ? 'Taught back — brilliant!'
+                      : 'Teach what you learned to someone you know.'}
+                  </Text>
+                </View>
+                <Button label="Teach" variant="secondary" onPress={() => router.push('/teach')} />
+              </View>
+            </GlowCard>
+          ))}
+        </View>
+
+        <View style={styles.section}>
+          <Text variant="label" color="textMuted">
             Made by you
           </Text>
           {creations.length === 0 ? (
@@ -338,5 +368,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
+  },
+  teachRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  teachInfo: {
+    flex: 1,
+    gap: spacing.xxs,
   },
 });

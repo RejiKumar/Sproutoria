@@ -239,10 +239,10 @@ Implementation notes for this stage:
   input, with no network call.
 - [x] 7.3 Add knowledge artifacts derived from persisted collected rewards, granted idempotently, and a
   Knowledge Museum that browses at scale with a bounded list.
-- [ ] 7.4 Add real-world quests with a pending state, parent-only confirmation as the sole path to
+- [x] 7.4 Add real-world quests with a pending state, parent-only confirmation as the sole path to
   crediting rewards, and child-safety validation of quest copy.
-- [ ] 7.5 Add optional family quests with parent initiation and child completion.
-- [ ] 7.6 Add the non-AI Teach Sprout prompt sequence; record only completion, never the child's words.
+- [x] 7.5 Add optional family quests with parent initiation and child completion.
+- [x] 7.6 Add the non-AI Teach Sprout prompt sequence; record only completion, never the child's words.
 - [x] 7.7 Add tests for scoping, idempotency, defensive hydration, and the copy-safety boundary; parent
   gating (7.4) and the no-model boundary (7.6) tests land with their own items. (4.1–4.3, 4.5, 5.2,
   5.4, 5.5 inherited.)
@@ -267,6 +267,40 @@ Implementation notes for this stage:
 
 Slice B (7.4–7.6): quests (child + family), parent confirmation as the sole reward path, quest copy
 child-safety validation, and the non-AI Teach Sprout sequence — next commit.
+
+### Group 7, slice B — quests + Teach Sprout (committed)
+
+- Quest "record" model: only `(parent_uid, child_id, quest_id)` per quest. A child tap moves a quest to
+  `awaiting-confirmation` without touching rewards (7.4); a family quest starts `proposed` from the
+  parent area, becomes `awaiting-confirmation` once the child marks it done, and only then can be
+  confirmed (7.5). Confirmation is the single reward moment and is idempotent via
+  `completedQuestIds`, so a replay can never double-grant (spec: parent confirmation is the sole path).
+- `src/quest/`: `types.ts` (closed `child|family` scope + `proposed|awaiting-confirmation|completed`
+  state vocab), `rules.ts` (mark/propose/confirm state machine), `normalise.ts` (defensive hydration),
+  `persistence.ts` (local-only, no sync enqueue like creations), `store.ts` (child-scoped), `index.ts`.
+- Progression gained `completedQuestIds` + `taughtPromptIds` (`emptyProgression`, `normaliseProgression`)
+  and pure grants `applyQuestCompletion` / `applyTeachCompletion` (both idempotent). Forwarded as
+  `recordQuestCompletion` / `recordTeachCompletion` actions on the progression store.
+- Teach Sprout (7.6): `src/teachSprout/sequences.ts` fixes an authored 4-step count-together set —
+  no model call, no text input, nothing leaves the device; `TeachScreen` records only `sequenceId`.
+  The no-model boundary is enforced structurally by `scripts/__tests__/authoring.test.ts` (any Gemini
+  /AI reference under `src/` or `app/` fails).
+- Copy safety: `src/safety/contentSafety.ts` gained `reviewQuestCopy` (title + task, same scanned
+  terms) and `reviewContentForChildSafety` now reviews `pack.quests`; `validate.ts` rejects unsafe or
+  incomplete quests at authoring time (real-world quests reach a child, so words are checked like all
+  child-facing text).
+- SQLite: migration v5 adds `quest_records` (+ `SCHEMA_VERSION = 5`), `createQuestsRepository`
+  registered; `src/db/bootstrap.ts` hydrates the quest store after creations.
+- Bundled pack now authors three quests ("Read to a grown-up", "Count the groceries", family
+  "Water a garden together") referencing existing rewards; `meta.version` bumped `0.6.0 → 0.6.1`.
+- UI: `app/quests.tsx` + `QuestScreen` (child claims quests; proposed family quests are actionable the
+  same way), `app/teach.tsx` + `TeachScreen` (step walkthrough, "I taught it!" on the last step),
+  `ParentQuests` section wired into `app/parent.tsx` (confirm pending + propose family), ME tab gained
+  "Quests" and "Teach a sprout back" sections.
+- Tests: `src/quest/__tests__/{rules,normalise,store,persistence}.test.ts`,
+  `src/progression/__tests__/{quests,teach}.test.ts`, `src/safety/__tests__/contentSafety.test.ts`
+  (quest copy), `src/data/model/__tests__/validate.test.ts` (quest validation + a UI regression fix:
+  proposed family quests originally rendered no "I did it!" button). Suite count 122 → 130.
 
 ## 8. Accessibility, performance, and visual polish
 

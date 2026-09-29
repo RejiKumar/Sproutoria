@@ -72,6 +72,18 @@ export interface ProgressionState {
    * limit and replayed sessions never double it.
    */
   demonstratedMisconceptionTags: string[];
+  /**
+   * Quest ids whose rewards have already been granted through the parent-confirmation path. A quest
+   * completes only when a parent confirms it, so it is the same kind of durable decision as an
+   * adventure completion — the grant is keyed here so a repeated confirmation can never double-award.
+   */
+  completedQuestIds: string[];
+  /**
+   * Authored Teach prompt-set ids the child has taught back, in first-seen order, de-duplicated. Only
+   * completion is ever recorded — never the child's own words — and the list is bounded by the
+   * authored prompt sets, so it cannot grow without limit.
+   */
+  taughtPromptIds: string[];
 }
 
 export interface SessionOutcome {
@@ -104,6 +116,8 @@ export function emptyProgression(): ProgressionState {
     startedLevelIds: [],
     completedAdventureIds: [],
     demonstratedMisconceptionTags: [],
+    completedQuestIds: [],
+    taughtPromptIds: [],
   };
 }
 
@@ -139,6 +153,8 @@ export function normaliseProgression(raw: unknown): ProgressionState {
     startedLevelIds: stringArray(value.startedLevelIds),
     completedAdventureIds: stringArray(value.completedAdventureIds),
     demonstratedMisconceptionTags: stringArray(value.demonstratedMisconceptionTags),
+    completedQuestIds: stringArray(value.completedQuestIds),
+    taughtPromptIds: stringArray(value.taughtPromptIds),
   };
 }
 

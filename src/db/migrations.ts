@@ -4,7 +4,7 @@ import type { SqlDatabase } from '@/db/types';
  * The current schema version. Each applied migration advances `PRAGMA
  * user_version` by exactly one so re-running `runMigrations` is a no-op.
  */
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 const MIGRATIONS: string[] = [
   // v1: local-first stone set — children, per-child progression blob, bounded
@@ -113,6 +113,23 @@ const MIGRATIONS: string[] = [
     PRIMARY KEY (parent_uid, child_id, creation_id)
   );
   CREATE INDEX IF NOT EXISTS idx_creations_child ON creations (child_id, created_at DESC);
+  `,
+  // v5: real-world quest lifecycle, one record per child+quest. Like creations it is local-only: the
+  // record's meaning lives on the device, and the reward grant it ultimately triggers lands in
+  // progression (which already syncs). The row is a state-machine snapshot, so the same upsert that
+  // writes a request also writes its confirmation — there is no second table to keep in step.
+  `
+  CREATE TABLE IF NOT EXISTS quest_records (
+    parent_uid TEXT NOT NULL DEFAULT '',
+    child_id TEXT NOT NULL,
+    quest_id TEXT NOT NULL,
+    scope TEXT NOT NULL,
+    state TEXT NOT NULL,
+    requested_at INTEGER,
+    confirmed_at INTEGER,
+    PRIMARY KEY (parent_uid, child_id, quest_id)
+  );
+  CREATE INDEX IF NOT EXISTS idx_quest_records_child ON quest_records (child_id, state);
   `,
 ];
 

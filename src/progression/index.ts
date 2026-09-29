@@ -1,5 +1,7 @@
 export { achievementsEarned } from '@/progression/achievements';
 export { applyAdventureCompletion, hasCompletedAdventure } from '@/progression/adventures';
+export { applyQuestCompletion, hasCompletedQuest } from '@/progression/quests';
+export { applyTeachCompletion, hasTaughtPromptSet } from '@/progression/teach';
 export {
   applySessionOutcome,
   hasProcessedSession,

@@ -7,7 +7,9 @@ import { persistProgressAfterOutcome, persistProgressState } from '@/db/persiste
 import type { SessionResult } from '@/game/types';
 import {
   applyAdventureCompletion,
+  applyQuestCompletion,
   applySessionOutcome,
+  applyTeachCompletion,
   emptyProgression,
   markLevelStarted,
   markRewardUnlock,
@@ -47,6 +49,27 @@ export interface ProgressionStore {
   recordAdventureCompletion: (
     adventureId: string,
     rewardIds: readonly string[],
+    childId: string | null,
+    completedAt?: number,
+  ) => void;
+  /**
+   * Grants a quest's rewards through the parent-confirmation path. The quest store drives the
+   * child→pending→confirmed lifecycle; this action is the one moment progression gets touched, so the
+   * "only a parent can credit a quest" rule is enforced by where this is called from, and the grant
+   * itself is idempotent on `completedQuestIds` like the adventure grant.
+   */
+  recordQuestCompletion: (
+    questId: string,
+    rewardIds: readonly string[],
+    childId: string | null,
+    completedAt?: number,
+  ) => void;
+  /**
+   * Records that the child finished a Teach Sprout prompt set. Only the authored prompt-set id is
+   * stored — never the child's words — keyed idempotently on `taughtPromptIds`.
+   */
+  recordTeachCompletion: (
+    promptSetId: string,
     childId: string | null,
     completedAt?: number,
   ) => void;
@@ -195,6 +218,52 @@ export const useProgressionStore = create<ProgressionStore>()((set) => ({
     const next = applyAdventureCompletion(current, adventureId, rewardIds, completedAt);
     if (next === current) {
       // Adventure already completed: no write, no persistence, no second grant.
+      return;
+    }
+    set((state) => ({
+      progressByChild: { ...state.progressByChild, [childId]: next },
+    }));
+    void persistProgressState({
+      parentUid: currentParentUid(),
+      childId,
+      nextState: next,
+      changedAt: completedAt,
+    }).catch(() => undefined);
+  },
+
+  recordQuestCompletion: (questId, rewardIds, childId, completedAt = Date.now()) => {
+    if (!childId) {
+      return;
+    }
+    const current = normaliseProgression(
+      useProgressionStore.getState().progressByChild[childId] ?? emptyProgression(),
+    );
+    const next = applyQuestCompletion(current, questId, rewardIds, completedAt);
+    if (next === current) {
+      // Quest already credited: no write, no persistence, no second grant.
+      return;
+    }
+    set((state) => ({
+      progressByChild: { ...state.progressByChild, [childId]: next },
+    }));
+    void persistProgressState({
+      parentUid: currentParentUid(),
+      childId,
+      nextState: next,
+      changedAt: completedAt,
+    }).catch(() => undefined);
+  },
+
+  recordTeachCompletion: (promptSetId, childId, completedAt = Date.now()) => {
+    if (!childId) {
+      return;
+    }
+    const current = normaliseProgression(
+      useProgressionStore.getState().progressByChild[childId] ?? emptyProgression(),
+    );
+    const next = applyTeachCompletion(current, promptSetId, completedAt);
+    if (next === current) {
+      // Already taught back: no write, no persistence, no duplicate record.
       return;
     }
     set((state) => ({

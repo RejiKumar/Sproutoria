@@ -17,6 +17,7 @@ import { ContentStatus } from '@/components/content-status';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { ParentDashboard } from '@/components/ParentDashboard';
 import { ParentGate } from '@/components/parent-gate';
+import { ParentQuests } from '@/components/parent-quests';
 import { ParentReminders } from '@/components/parent-reminders';
 import { ParentShop } from '@/components/parent-shop';
 import { PrivacyCenter } from '@/components/privacy-center';
@@ -349,6 +350,7 @@ export default function ParentHomeScreen() {
           <AddChildForm />
           <DashboardSection />
           <RewardLevelsSection />
+          <ParentQuests />
           <ContentStatus />
           <ContentSafetySummary />
           <ParentShop />

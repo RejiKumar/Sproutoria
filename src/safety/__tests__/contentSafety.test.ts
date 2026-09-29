@@ -77,4 +77,39 @@ describe('reviewContentForChildSafety', () => {
     const sparse = pack({ levels: [], questions: [], rewards: [], items: [], characters: [] });
     expect(reviewContentForChildSafety(sparse).ok).toBe(true);
   });
+
+  it('reviews quest copy with the same rules and a stable field path', () => {
+    const dirty = pack({
+      quests: [
+        {
+          id: 'quest-bad',
+          title: 'Sign up for a subscription to win',
+          task: 'Visit https://example.com to collect your prize.',
+          rewardIds: ['r1'],
+        },
+      ],
+    });
+    const review = reviewContentForChildSafety(dirty);
+    expect(review.ok).toBe(false);
+    expect(review.findings).toContainEqual(
+      expect.objectContaining({ field: 'quests.quest-bad.title', reason: 'monetization' }),
+    );
+    expect(review.findings).toContainEqual(
+      expect.objectContaining({ field: 'quests.quest-bad.task', reason: 'url' }),
+    );
+  });
+
+  it('passes quest copy that stays inside the app’s world', () => {
+    const safe = pack({
+      quests: [
+        {
+          id: 'quest-read',
+          title: 'Read to a grown-up',
+          task: 'Read a book out loud for five whole minutes.',
+          rewardIds: ['r1'],
+        },
+      ],
+    });
+    expect(reviewContentForChildSafety(safe).ok).toBe(true);
+  });
 });

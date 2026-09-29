@@ -147,6 +147,25 @@ export interface AdventureDefinition {
   order?: number;
 }
 
+/**
+ * A real-world quest: a task the child completes outside the app. Rewards are never granted to the
+ * child directly — a quest is recorded done, then a parent confirms it, and only that confirmation
+ * credits the quest's rewards (exactly once). `scope` decides who can start it: `child` quests are
+ * visible to the child right away, while `family` quests are proposed by a parent and completed by
+ * the child together with them.
+ */
+export interface QuestDefinition {
+  id: string;
+  /** Short title shown in the quest list. */
+  title: string;
+  /** The real-world task described in words a child and parent both understand. */
+  task: string;
+  /** Rewards credited on parent confirmation, by authored id. */
+  rewardIds: string[];
+  /** Who starts the quest. Defaults to `child` when omitted. */
+  scope?: 'child' | 'family';
+}
+
 export interface LevelDefinition {
   id: string;
   gameId: string;
@@ -262,4 +281,9 @@ export interface ContentPack {
    * declares one badly is rejected rather than silently ignored.
    */
   adventures?: AdventureDefinition[];
+  /**
+   * Real-world quests. Optional and consumed only as an authored, parent-confirmed list: a quest is
+   * never initiated by code and its rewards are granted solely by a parent's confirmation.
+   */
+  quests?: QuestDefinition[];
 }

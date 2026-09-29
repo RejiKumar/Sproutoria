@@ -5,6 +5,7 @@ import { createContentPackRepository } from '@/db/repositories/contentPackReposi
 import { createContentRepository } from '@/db/repositories/contentRepository';
 import { createCreationsRepository } from '@/db/repositories/creationsRepository';
 import { createProgressionRepository } from '@/db/repositories/progressionRepository';
+import { createQuestsRepository } from '@/db/repositories/questsRepository';
 import { createSessionsRepository } from '@/db/repositories/sessionsRepository';
 import { createSyncRepository } from '@/db/repositories/syncRepository';
 
@@ -15,6 +16,7 @@ export interface Repositories {
   contentPacks: ReturnType<typeof createContentPackRepository>;
   creations: ReturnType<typeof createCreationsRepository>;
   progression: ReturnType<typeof createProgressionRepository>;
+  quests: ReturnType<typeof createQuestsRepository>;
   sessions: ReturnType<typeof createSessionsRepository>;
   sync: ReturnType<typeof createSyncRepository>;
 }
@@ -27,6 +29,7 @@ export function createRepositories(db: SqlDatabase): Repositories {
     contentPacks: createContentPackRepository(db),
     creations: createCreationsRepository(db),
     progression: createProgressionRepository(db),
+    quests: createQuestsRepository(db),
     sessions: createSessionsRepository(db),
     sync: createSyncRepository(db),
   };

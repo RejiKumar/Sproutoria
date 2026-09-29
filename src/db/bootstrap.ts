@@ -10,6 +10,8 @@ import { loadAdventureRunsForParent } from '@/adventure/storePersistence';
 import { loadProgressionForParent } from '@/db/persistence';
 import { hydrateProgressStore } from '@/state/progressionStore';
 import { hydrateAdventureStore } from '@/state/adventureStore';
+import { loadQuestRecordsForParent } from '@/quest/persistence';
+import { hydrateQuestStore } from '@/quest/store';
 import { getRepositories, pullAppChildren } from '@/sync/runtime';
 
 /**
@@ -53,6 +55,8 @@ export function useLocalFirstBootstrap(): void {
       hydrateAdventureStore(await loadAdventureRunsForParent(uid));
       if (!active) return;
       hydrateCreationStore(await loadCreationsForParent(uid));
+      if (!active) return;
+      hydrateQuestStore(await loadQuestRecordsForParent(uid));
       if (!active) return;
       void pullAppChildren(uid);
       maybeRefreshContent(repos, uid);

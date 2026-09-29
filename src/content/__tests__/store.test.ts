@@ -2,6 +2,9 @@ import { afterEach, describe, expect, it } from '@jest/globals';
 
 import { makePack } from '@/content/__tests__/fixtures';
 import { resetContentStore, useContentStore } from '@/content/store';
+import bundled from '@/data/bundled/content-pack.json';
+
+const BUNDLED_VERSION = (bundled as { meta: { version: string } }).meta.version;
 
 describe('content store', () => {
   afterEach(() => {
@@ -11,10 +14,10 @@ describe('content store', () => {
   it('starts bundled with the bundled version and no remote', () => {
     const state = useContentStore.getState();
     expect(state.source).toBe('bundled');
-    expect(state.bundledVersion).toBe('0.6.0');
+    expect(state.bundledVersion).toBe(BUNDLED_VERSION);
     expect(state.installedVersion).toBeNull();
     expect(state.lastCheckedAt).toBeNull();
-    expect(state.pack.meta.version).toBe('0.6.0');
+    expect(state.pack.meta.version).toBe(BUNDLED_VERSION);
   });
 
   it('installs a remote pack and flips the effective source', () => {

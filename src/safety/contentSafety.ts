@@ -60,6 +60,28 @@ function scanText(findings: SafetyFinding[], field: string, value: string): void
   }
 }
 
+/**
+ * Reviews a quest's copy without touching its rewards. A real-world quest points children and parents
+ * outside the app, so its words get the same scrutiny as everything else: no banned term, no external
+ * URL, no monetization or purchasing language. Purely symbolic — quest fields that fail are rejected
+ * by the validator rather than silently filtered, because a quest with a slot or payment word is an
+ * authoring error, not a flag.
+ */
+export function reviewQuestCopy(quest: {
+  id: string;
+  title: string;
+  task: string;
+}): SafetyFinding[] {
+  const findings: SafetyFinding[] = [];
+  if (typeof quest.title === 'string') {
+    scanText(findings, `quests.${quest.id}.title`, quest.title);
+  }
+  if (typeof quest.task === 'string') {
+    scanText(findings, `quests.${quest.id}.task`, quest.task);
+  }
+  return findings;
+}
+
 export function reviewContentForChildSafety(pack: ContentPack): ContentSafetyReview {
   const findings: SafetyFinding[] = [];
 
@@ -86,6 +108,9 @@ export function reviewContentForChildSafety(pack: ContentPack): ContentSafetyRev
     (question.options ?? []).forEach((option, index) => {
       scanText(findings, `questions.${question.id}.options[${index}]`, option);
     });
+  }
+  for (const quest of pack.quests ?? []) {
+    findings.push(...reviewQuestCopy(quest));
   }
 
   return { ok: findings.length === 0, findings };

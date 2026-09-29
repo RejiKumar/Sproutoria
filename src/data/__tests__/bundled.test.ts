@@ -2,10 +2,12 @@ import { describe, expect, it } from '@jest/globals';
 
 import { BundledContentProvider } from '@/data/providers/BundledContentProvider';
 import type { LevelDefinition } from '@/data/model/content';
+import bundled from '@/data/bundled/content-pack.json';
 import { FREE_LEVEL_LIMIT } from '@/progression/levelGate';
 
 /** Levels shipped per game in the bundled pack. Reachable range must include the gated levels. */
 const BUNDLED_LEVELS_PER_GAME = 12;
+const BUNDLED_VERSION = (bundled as { meta: { version: string } }).meta.version;
 
 describe('BundledContentProvider', () => {
   const provider = new BundledContentProvider();
@@ -13,7 +15,7 @@ describe('BundledContentProvider', () => {
   it('reads the bundled pack synchronously (offline, no fetch)', () => {
     const pack = provider.getContentPack();
     expect(pack.meta.schemaVersion).toBe(1);
-    expect(pack.meta.version).toBe('0.6.0');
+    expect(pack.meta.version).toBe(BUNDLED_VERSION);
     expect(pack.meta.locale).toBe('en');
     expect(pack.meta.packName).toBe('wondersprout-seed-v4');
     expect(Array.isArray(pack.skills)).toBe(true);
@@ -116,6 +118,6 @@ describe('BundledContentProvider', () => {
   });
 
   it('reports the snapshot version', () => {
-    expect(provider.version).toBe('0.6.0');
+    expect(provider.version).toBe(BUNDLED_VERSION);
   });
 });

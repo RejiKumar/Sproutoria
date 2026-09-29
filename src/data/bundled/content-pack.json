@@ -1,7 +1,7 @@
 {
   "meta": {
     "schemaVersion": 1,
-    "version": "0.6.0",
+    "version": "0.6.1",
     "packName": "wondersprout-seed-v4",
     "locale": "en"
   },
@@ -2320,6 +2320,29 @@
           "narrative": "The wind flips the numbers as they land. Count as far as you have grown — the bridge matches your level, never leaves you behind."
         }
       ]
+    }
+  ],
+  "quests": [
+    {
+      "id": "quest-read-a-book",
+      "title": "Read to a grown-up",
+      "task": "Read a book out loud to a grown-up for five whole minutes. Point at every word as you read it.",
+      "rewardIds": ["reward-word-badge"],
+      "scope": "child"
+    },
+    {
+      "id": "quest-grocery-count",
+      "title": "Count the groceries",
+      "task": "Next time you visit a shop, count three things out loud as they go in the basket. Say the number each time.",
+      "rewardIds": ["reward-counting-star"],
+      "scope": "child"
+    },
+    {
+      "id": "quest-garden-together",
+      "title": "Water a garden together",
+      "task": "Find a plant you can look after together — water it or clear away the weeds. Let your grown-up hold the can first.",
+      "rewardIds": ["reward-garden-coin"],
+      "scope": "family"
     }
   ]
 }
