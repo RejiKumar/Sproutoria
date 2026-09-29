@@ -28,7 +28,7 @@ describe('useContentPack', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data?.meta.schemaVersion).toBe(1);
     expect(Array.isArray(result.current.data?.skills)).toBe(true);
-    expect(result.current.data?.meta.version).toBe('0.5.0');
+    expect(result.current.data?.meta.version).toBe('0.6.0');
   });
 
   it('serves an installed remote pack once the store updates', async () => {

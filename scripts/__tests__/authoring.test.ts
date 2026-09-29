@@ -65,6 +65,34 @@ describe('generation module stays outside the app bundle', () => {
     expect(offenders).toEqual([]);
   });
 
+  it('keeps the learning engine on a narrow offline import surface', () => {
+    // The deterministic learning engine lives in src/adaptive and is reachable from the game loop.
+    // Its own files may only reach core derivation modules; anything else (generation, Gemini,
+    // firebase, storage) would drag the authoring or network stack into the child experience.
+    const learningEngine = ['index.ts', 'mastery.ts', 'review.ts', 'demonstrated.ts'].map((name) =>
+      join(SRC, 'adaptive', name),
+    );
+    const allowedPrefixes = ['@/adaptive', '@/data/model', '@/game/', '@/progression'];
+    const forbiddenTokens = ['content/generation', 'gemini', 'firebase'];
+    const offenders: string[] = [];
+    for (const file of learningEngine) {
+      for (const specifier of importSpecifiers(readFileSync(file, 'utf8'))) {
+        if (
+          specifier.startsWith('@/') &&
+          !allowedPrefixes.some((prefix) => specifier.startsWith(prefix))
+        ) {
+          offenders.push(`${relative(ROOT, file).split(sep).join('/')} -> ${specifier}`);
+        }
+        for (const token of forbiddenTokens) {
+          if (specifier.includes(token)) {
+            offenders.push(`${relative(ROOT, file).split(sep).join('/')} -> ${specifier}`);
+          }
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
   it('never imports the Gemini client from the content store or app shell', () => {
     // The runtime content path must not grow a dependency on the authoring tool.
     for (const file of [join(SRC, 'content', 'store.ts'), join(SRC, 'data', 'index.ts')]) {

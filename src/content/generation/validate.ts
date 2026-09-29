@@ -113,6 +113,14 @@ function validateShape(raw: unknown, context: ValidationContext, seenIds: Set<st
     add(reasons, 'empty_string', 'hint');
   }
 
+  if (raw.explanation !== undefined && !isNonEmptyString(raw.explanation)) {
+    add(reasons, 'empty_string', 'explanation');
+  }
+
+  if (raw.misconceptionTag !== undefined && !isNonEmptyString(raw.misconceptionTag)) {
+    add(reasons, 'empty_string', 'misconceptionTag');
+  }
+
   if (raw.gameId !== undefined && !isNonEmptyString(raw.gameId)) {
     add(reasons, 'empty_string', 'gameId');
   } else if (typeof raw.gameId === 'string' && !context.knownGameIds.includes(raw.gameId)) {
@@ -289,6 +297,13 @@ export function toQuestionFragments(
         : {}),
       ...(typeof question.hint === 'string' && question.hint.trim().length > 0
         ? { hint: question.hint }
+        : {}),
+      ...(typeof question.explanation === 'string' && question.explanation.trim().length > 0
+        ? { explanation: question.explanation }
+        : {}),
+      ...(typeof question.misconceptionTag === 'string' &&
+      question.misconceptionTag.trim().length > 0
+        ? { misconceptionTags: [question.misconceptionTag] }
         : {}),
     };
   });

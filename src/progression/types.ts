@@ -63,6 +63,15 @@ export interface ProgressionState {
    * been given. It is the idempotency key for `applyAdventureCompletion`.
    */
   completedAdventureIds: string[];
+  /**
+   * Misconception tags the child has actually demonstrated in completed sessions, in first-seen
+   * order, de-duplicated. Tags come only from the canonical vocabulary authored in skill DNA — an
+   * engine can never invent one — and `targetedReview` uses them to favour recovery content that
+   * re-teaches exactly the mistake the child showed. Like every additive list here it is bounded by
+   * construction: it holds at most the pack's entire canonical tag set, so it cannot grow without
+   * limit and replayed sessions never double it.
+   */
+  demonstratedMisconceptionTags: string[];
 }
 
 export interface SessionOutcome {
@@ -94,6 +103,7 @@ export function emptyProgression(): ProgressionState {
     completedSessionIds: [],
     startedLevelIds: [],
     completedAdventureIds: [],
+    demonstratedMisconceptionTags: [],
   };
 }
 
@@ -128,6 +138,7 @@ export function normaliseProgression(raw: unknown): ProgressionState {
     completedSessionIds: stringArray(value.completedSessionIds),
     startedLevelIds: stringArray(value.startedLevelIds),
     completedAdventureIds: stringArray(value.completedAdventureIds),
+    demonstratedMisconceptionTags: stringArray(value.demonstratedMisconceptionTags),
   };
 }
 

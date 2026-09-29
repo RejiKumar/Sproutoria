@@ -181,3 +181,49 @@ describe('outcomeFromResult', () => {
     });
   });
 });
+
+describe('applySessionOutcome demonstrated misconception tags', () => {
+  const pack = buildPack();
+
+  function stateWith(tags: string[]) {
+    const state = emptyProgression();
+    state.demonstratedMisconceptionTags = [...tags];
+    return state;
+  }
+
+  it('accumulates demonstrated tags in first-seen order', () => {
+    const state = applySessionOutcome(
+      stateWith([]),
+      outcome({ sessionId: 'tag-session-1' }),
+      pack,
+      ['off-by-one', 'counted-twice'],
+    );
+    expect(state.demonstratedMisconceptionTags).toEqual(['off-by-one', 'counted-twice']);
+  });
+
+  it('appends to tags already recorded, preserving order and uniqueness', () => {
+    const state = applySessionOutcome(
+      stateWith(['off-by-one']),
+      outcome({ sessionId: 'tag-session-2' }),
+      pack,
+      ['counted-twice', 'off-by-one'],
+    );
+    expect(state.demonstratedMisconceptionTags).toEqual(['off-by-one', 'counted-twice']);
+  });
+
+  it('never double-records a tag when the same session replays', () => {
+    const once = applySessionOutcome(stateWith([]), outcome({ sessionId: 'tag-session-3' }), pack, [
+      'off-by-one',
+    ]);
+    const twice = applySessionOutcome(once, outcome({ sessionId: 'tag-session-3' }), pack, [
+      'off-by-one',
+    ]);
+    expect(twice).toBe(once);
+    expect(twice.demonstratedMisconceptionTags).toEqual(['off-by-one']);
+  });
+
+  it('records nothing when the outcome is supplied without tags', () => {
+    const state = applySessionOutcome(stateWith([]), outcome({ sessionId: 'tag-session-4' }), pack);
+    expect(state.demonstratedMisconceptionTags).toEqual([]);
+  });
+});

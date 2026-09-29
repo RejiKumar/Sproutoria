@@ -13,7 +13,7 @@ describe('BundledContentProvider', () => {
   it('reads the bundled pack synchronously (offline, no fetch)', () => {
     const pack = provider.getContentPack();
     expect(pack.meta.schemaVersion).toBe(1);
-    expect(pack.meta.version).toBe('0.5.0');
+    expect(pack.meta.version).toBe('0.6.0');
     expect(pack.meta.locale).toBe('en');
     expect(pack.meta.packName).toBe('wondersprout-seed-v4');
     expect(Array.isArray(pack.skills)).toBe(true);
@@ -116,6 +116,6 @@ describe('BundledContentProvider', () => {
   });
 
   it('reports the snapshot version', () => {
-    expect(provider.version).toBe('0.5.0');
+    expect(provider.version).toBe('0.6.0');
   });
 });

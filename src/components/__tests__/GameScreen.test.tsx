@@ -667,3 +667,104 @@ describe('GameScreen pattern-builder sequence, hints, and level strip', () => {
     expect(screen.getByText('Circle comes first, then square.')).toBeTruthy();
   });
 });
+
+describe('GameScreen why explanation', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  const explainedSession = () =>
+    ({
+      ...activeSession,
+      currentIndex: 1,
+      questions: [
+        {
+          ...activeSession.questions[0],
+          explanation: 'The last number you counted is the answer.',
+        },
+        {
+          id: 'q2',
+          gameId: 'game-1',
+          order: 2,
+          kind: 'pick-one',
+          prompt: 'Pick one more',
+          options: ['pear', 'grape'],
+        },
+      ],
+    }) as unknown as PlaySession;
+
+  const withoutExplanationSession = () =>
+    ({
+      ...activeSession,
+      currentIndex: 1,
+      questions: [
+        activeSession.questions[0],
+        {
+          id: 'q2',
+          gameId: 'game-1',
+          order: 2,
+          kind: 'pick-one',
+          prompt: 'Pick one more',
+          options: ['pear', 'grape'],
+        },
+      ],
+    }) as unknown as PlaySession;
+
+  it('reveals the authored explanation behind a correct answer on demand', async () => {
+    const user = userEvent.setup();
+    await render(
+      <GameScreen
+        session={explainedSession()}
+        {...pendingProps}
+        feedback={{ correct: true, questionId: 'q1' }}
+      />,
+      { wrapper: SafeAreaWrapper },
+    );
+    expect(screen.getByTestId('why-button')).toBeTruthy();
+    expect(screen.queryByTestId('why-explanation')).toBeNull();
+    expect(screen.queryByText('The last number you counted is the answer.')).toBeNull();
+    await user.press(screen.getByLabelText('Why'));
+    expect(screen.getByTestId('why-explanation')).toBeTruthy();
+    expect(screen.getByText('The last number you counted is the answer.')).toBeTruthy();
+  });
+
+  it('dismisses the explanation when the why button is pressed again', async () => {
+    const user = userEvent.setup();
+    await render(
+      <GameScreen
+        session={explainedSession()}
+        {...pendingProps}
+        feedback={{ correct: true, questionId: 'q1' }}
+      />,
+      { wrapper: SafeAreaWrapper },
+    );
+    await user.press(screen.getByLabelText('Why'));
+    expect(screen.getByTestId('why-explanation')).toBeTruthy();
+    await user.press(screen.getByLabelText('Hide explanation'));
+    expect(screen.queryByTestId('why-explanation')).toBeNull();
+  });
+
+  it('omits the why button when the question carries no explanation', async () => {
+    await render(
+      <GameScreen
+        session={withoutExplanationSession()}
+        {...pendingProps}
+        feedback={{ correct: true, questionId: 'q1' }}
+      />,
+      { wrapper: SafeAreaWrapper },
+    );
+    expect(screen.queryByTestId('why-button')).toBeNull();
+  });
+
+  it('omits the why button for an incorrect answer even when an explanation is authored', async () => {
+    await render(
+      <GameScreen
+        session={explainedSession()}
+        {...pendingProps}
+        feedback={{ correct: false, questionId: 'q1' }}
+      />,
+      { wrapper: SafeAreaWrapper },
+    );
+    expect(screen.queryByTestId('why-button')).toBeNull();
+  });
+});

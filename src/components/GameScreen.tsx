@@ -102,6 +102,14 @@ export function GameScreen({
   const isHeldResult = Boolean(
     isGradedResult && feedbackQuestionId && releasedFeedbackId !== feedbackQuestionId,
   );
+  /**
+   * Which question's "why?" explanation is open. Keyed by question id so a new question starts
+   * collapsed and an old open explanation never leaks onto the next feedback.
+   */
+  const [whyOpenFor, setWhyOpenFor] = useState<string | null>(null);
+  const whyOpen = whyOpenFor === feedbackQuestionId && Boolean(feedbackQuestionId);
+  const toggleWhy = () =>
+    setWhyOpenFor((current) => (current === feedbackQuestionId ? null : feedbackQuestionId));
   /** Hint state is keyed by question id so a new question starts collapsed. */
   const hintOpen = hintState.open && hintState.id === questionId;
   const toggleHint = () =>
@@ -129,7 +137,9 @@ export function GameScreen({
   }, [session]);
 
   useEffect(() => {
-    if (!isHeldResult || !feedback) {
+    // An open explanation holds the screen so the child can finish reading: the auto-advance timer
+    // is cancelled and restarted only once the explanation is closed.
+    if (!isHeldResult || !feedback || whyOpen) {
       return;
     }
     autoAdvanceTimer.current = setTimeout(() => {
@@ -140,7 +150,7 @@ export function GameScreen({
         clearTimeout(autoAdvanceTimer.current);
       }
     };
-  }, [isHeldResult, feedback, releasedFeedbackId]);
+  }, [isHeldResult, feedback, releasedFeedbackId, whyOpen]);
 
   if (pending) {
     return (
@@ -295,7 +305,14 @@ export function GameScreen({
                 onSubmit={() => {}}
                 disabled
               />
-              <FeedbackBanner correct={feedback.correct} questionId={feedback.questionId} />
+              <FeedbackBanner
+                key={feedback.questionId}
+                correct={feedback.correct}
+                questionId={feedback.questionId}
+                explanation={heldQuestion.explanation}
+                whyOpen={whyOpen}
+                onToggleWhy={toggleWhy}
+              />
             </Reveal>
           </ScrollView>
           {showBurst ? (
@@ -450,7 +467,20 @@ function QuestionVisual({ visual }: { visual?: QuestionVisualDefinition }) {
   return null;
 }
 
-function FeedbackBanner({ correct, questionId }: { correct: boolean; questionId: string }) {
+function FeedbackBanner({
+  correct,
+  questionId,
+  explanation,
+  whyOpen = false,
+  onToggleWhy,
+}: {
+  correct: boolean;
+  questionId: string;
+  /** Authored reasoning behind the correct answer, shown on demand and only for a correct answer. */
+  explanation?: string;
+  whyOpen?: boolean;
+  onToggleWhy?: () => void;
+}) {
   const label = correct ? praisePhraseFor(questionId) : 'Not quite — keep going!';
   const color = correct ? colors.accentLeaf : colors.danger;
 
@@ -474,6 +504,26 @@ function FeedbackBanner({ correct, questionId }: { correct: boolean; questionId:
               {label}
             </Text>
           </View>
+          {explanation ? (
+            <View style={styles.whySection}>
+              <Pressable
+                onPress={onToggleWhy}
+                disabled={!onToggleWhy}
+                role="button"
+                accessibilityLabel={whyOpen ? 'Hide explanation' : 'Why'}
+                testID="why-button"
+              >
+                <Text variant="body" color="accentLeaf" testID="why-toggle-label">
+                  {whyOpen ? 'Why? (hide)' : 'Why?'}
+                </Text>
+              </Pressable>
+              {whyOpen ? (
+                <Text variant="body" color="text" testID="why-explanation">
+                  {explanation}
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
         </View>
       </Pulse>
     );
@@ -826,6 +876,11 @@ const styles = StyleSheet.create({
   },
   flowerBadge: {
     fontSize: 20,
+  },
+  whySection: {
+    marginTop: spacing.xs,
+    gap: spacing.xs,
+    alignSelf: 'flex-start',
   },
   spacer: {
     marginTop: spacing.lg,

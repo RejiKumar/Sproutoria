@@ -199,16 +199,37 @@ Implementation notes for this stage:
 
 ## 6. Deterministic learning engine
 
-- [ ] 6.1 Add optional Skill DNA to skills: subskills and misconception tags, validated and optional.
-- [ ] 6.2 Add `skillMastery` as a pure function with per-subskill fallback to whole-level outcomes and an
+- [x] 6.1 Add optional Skill DNA to skills: subskills and misconception tags, validated and optional.
+- [x] 6.2 Add `skillMastery` as a pure function with per-subskill fallback to whole-level outcomes and an
   explainable result; add a determinism test.
-- [ ] 6.3 Add `targetedReview` preferring content tagged for a demonstrated misconception; add a
+- [x] 6.3 Add `targetedReview` preferring content tagged for a demonstrated misconception; add a
   stability test and a no-tag-invention test.
-- [ ] 6.4 Add authored "why?" explanations surfaced after a correct answer, dismissible, readable from
+- [x] 6.4 Add authored "why?" explanations surfaced after a correct answer, dismissible, readable from
   validated content with no runtime generation.
-- [ ] 6.5 Assert adaptation never selects a `locked` or `gated` level and never mutates access states.
-- [ ] 6.6 Extend the authoring import-graph test to assert no app file reaches the generation module or
+- [x] 6.5 Assert adaptation never selects a `locked` or `gated` level and never mutates access states.
+- [x] 6.6 Extend the authoring import-graph test to assert no app file reaches the generation module or
   the Gemini endpoint.
+- Skill DNA is authored, not derived: `SkillDna.subskills` / `misconceptionTags` and `LevelDefinition
+  .subskill` / `QuestionDefinition.misconceptionTags` are optional, so every existing pack still validates.
+  The pack validator is the fail-closed boundary — an unknown subskill or tag is rejected at publish
+  rather than silently ignored, which is what makes "the engine can never invent a tag" true by
+  construction instead of by convention.
+- No per-question attempt history is persisted. `demonstratedMisconceptionTags` accumulates on
+  `ProgressionState` from the wrong attempts of a completed session, so the set is bounded by the pack's
+  whole canonical vocabulary, de-duplicated in first-seen order, and idempotent under a replayed session.
+- `skillMastery` aggregates `plays` (sum) and a plays-weighted mean of `bestAccuracy`, then compares
+  against pooled thresholds (`MASTERY_PLAYS` x level count, `MASTERY_ACCURACY`). A sub-skill with no
+  levels of its own can never report mastered, and a whole skill is mastered only when every authored
+  sub-skill is; `reasons[]` is the evidence a screen is allowed to show.
+- `targetedReview` sorts accessible questions by targeted-tag match count, then level order, then
+  traversal position, and fills the remainder deterministically. It reaches only `levelIsAccessible`
+  levels, so review can never be a back door around the level gate — and because
+  `previousLevelPlayed` still applies, an unlocked level past the free range stays unreachable until its
+  predecessor has actually been played.
+- The "why?" button appears only on a correct answer with an authored `explanation`, and holding it open
+  pauses the result auto-advance so the explanation cannot be missed by the beat that would have moved on.
+  Nothing is generated at runtime: the text is content, validated on the way in.
+
 
 ## 7. Creation, museum, and quests
 

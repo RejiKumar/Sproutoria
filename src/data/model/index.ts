@@ -22,6 +22,7 @@ export {
   type RewardDefinition,
   type RewardKind,
   type SkillDefinition,
+  type SkillDna,
   type SkillKey,
   type WorldDefinition,
   type WorldItemDefinition,

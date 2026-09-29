@@ -78,11 +78,17 @@ export function markRewardUnlock(state: ProgressionState, levelId: string): Prog
  * Applies a completed session's rewards exactly once. Re-render, navigation, an app restart, an
  * offline replay, or a sync retry that replays the same `sessionId` returns the state unchanged, so
  * points, stars, diamonds, gifts, plays, collected rewards, achievements, and bests never double.
+ *
+ * `demonstratedTags` are misconception tags the completed session demonstrated, drawn from the
+ * pack's canonical skill DNA. They are merged into `demonstratedMisconceptionTags` as a unique set
+ * in first-seen order, so a tag is recorded once no matter how often it is demonstrated and the
+ * store can treat the list as append-only without racing.
  */
 export function applySessionOutcome(
   state: ProgressionState,
   outcome: SessionOutcome,
   pack: ContentPack,
+  demonstratedTags: string[] = [],
 ): ProgressionState {
   if (hasProcessedSession(state, outcome.sessionId)) {
     return state;
@@ -90,6 +96,13 @@ export function applySessionOutcome(
 
   const stars = starsForAccuracy(outcome.accuracy);
   const xp = xpForOutcome(outcome);
+
+  const demonstratedMisconceptionTags = [...state.demonstratedMisconceptionTags];
+  for (const tag of demonstratedTags) {
+    if (!demonstratedMisconceptionTags.includes(tag)) {
+      demonstratedMisconceptionTags.push(tag);
+    }
+  }
 
   const game = state.games[outcome.gameId] ?? {
     plays: 0,
@@ -148,6 +161,7 @@ export function applySessionOutcome(
     games: { ...state.games, [outcome.gameId]: nextGame },
     collectedRewardIds,
     skills,
+    demonstratedMisconceptionTags,
     completedSessionIds: [...state.completedSessionIds, outcome.sessionId].slice(
       -MAX_PROCESSED_SESSIONS,
     ),

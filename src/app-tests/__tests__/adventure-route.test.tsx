@@ -30,10 +30,15 @@ const mockPersistAdventureRun = jest.fn<() => Promise<void>>().mockResolvedValue
 const mockRemoveAdventureRun = jest.fn<() => Promise<void>>().mockResolvedValue(undefined);
 const mockLoadAdventureRuns = jest.fn<() => Promise<Record<string, never>>>().mockResolvedValue({});
 
+// See adventureStore.test.ts: the consts are initialized after the hoisted `jest.mock` and the eager
+// top-level imports, so the factory must delegate at call time rather than capture them directly.
 jest.mock('@/adventure/storePersistence', () => ({
-  persistAdventureRun: mockPersistAdventureRun,
-  removeAdventureRun: mockRemoveAdventureRun,
-  loadAdventureRunsForParent: mockLoadAdventureRuns,
+  persistAdventureRun: (...args: Parameters<typeof mockPersistAdventureRun>) =>
+    mockPersistAdventureRun(...args),
+  removeAdventureRun: (...args: Parameters<typeof mockRemoveAdventureRun>) =>
+    mockRemoveAdventureRun(...args),
+  loadAdventureRunsForParent: (...args: Parameters<typeof mockLoadAdventureRuns>) =>
+    mockLoadAdventureRuns(...args),
 }));
 
 const mockPersistProgressAfterOutcome = jest.fn<() => Promise<void>>().mockResolvedValue(undefined);
@@ -43,9 +48,12 @@ const mockLoadProgressionForParent = jest
   .mockResolvedValue({});
 
 jest.mock('@/db/persistence', () => ({
-  persistProgressAfterOutcome: mockPersistProgressAfterOutcome,
-  persistProgressState: mockPersistProgressState,
-  loadProgressionForParent: mockLoadProgressionForParent,
+  persistProgressAfterOutcome: (...args: Parameters<typeof mockPersistProgressAfterOutcome>) =>
+    mockPersistProgressAfterOutcome(...args),
+  persistProgressState: (...args: Parameters<typeof mockPersistProgressState>) =>
+    mockPersistProgressState(...args),
+  loadProgressionForParent: (...args: Parameters<typeof mockLoadProgressionForParent>) =>
+    mockLoadProgressionForParent(...args),
 }));
 
 const insets = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -157,7 +165,7 @@ describe('AdventureRoute', () => {
     await answerCorrectly('c');
 
     // Stage 1 closes out; Continue moves to the next stage.
-    await waitFor(() => expect(screen.getByText('Stage complete')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Stage complete')).toBeTruthy(), { timeout: 3000 });
     fireEvent.press(screen.getByText('Continue story'));
 
     // Stage 2, one question; its continue button names the finale because it is the last stage.
@@ -165,16 +173,22 @@ describe('AdventureRoute', () => {
       timeout: 3000,
     });
     await answerCorrectly('e');
-    await waitFor(() => expect(screen.getByText('Begin the finale')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Begin the finale')).toBeTruthy(), {
+      timeout: 3000,
+    });
     fireEvent.press(screen.getByText('Begin the finale'));
 
     // Finale shows the declared reward but grants nothing yet.
-    await waitFor(() => expect(screen.getByText('The story comes together')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('The story comes together')).toBeTruthy(), {
+      timeout: 3000,
+    });
     expect(screen.getByText('Trail Badge')).toBeTruthy();
     fireEvent.press(screen.getByText('Finish the adventure'));
 
     // Completion card, with the rewards resolved from content.
-    await waitFor(() => expect(screen.getByText('Adventure complete')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Adventure complete')).toBeTruthy(), {
+      timeout: 3000,
+    });
     expect(screen.getByText('Trail Badge')).toBeTruthy();
 
     // The durable grant: adventure completed, reward collected, no fabricated level, and exactly

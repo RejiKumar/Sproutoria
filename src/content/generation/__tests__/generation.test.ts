@@ -85,6 +85,14 @@ describe('validateGeneratedQuestion', () => {
     expect(reasonsFor(goodQuestion({ difficulty: 6 }))).toContain('invalid_difficulty');
   });
 
+  it('rejects a blank explanation', () => {
+    expect(reasonsFor(goodQuestion({ explanation: '  ' }))).toContain('empty_string');
+  });
+
+  it('rejects a blank misconception tag', () => {
+    expect(reasonsFor(goodQuestion({ misconceptionTag: '' }))).toContain('empty_string');
+  });
+
   it('rejects an empty prompt, id, or string field', () => {
     expect(reasonsFor(goodQuestion({ prompt: '   ' }))).toContain('empty_string');
     expect(reasonsFor(goodQuestion({ id: '' }))).toContain('empty_string');
@@ -235,6 +243,21 @@ describe('toQuestionFragments', () => {
 
   it('returns nothing for no questions', () => {
     expect(toQuestionFragments([], request, [])).toEqual([]);
+  });
+
+  it('carries the authored explanation and misconception tag into the fragment', () => {
+    const [fragment] = toQuestionFragments(
+      [
+        goodQuestion({
+          explanation: 'Count them one at a time.',
+          misconceptionTag: 'off-by-one',
+        }),
+      ],
+      request,
+      [{ order: 1, levelId: 'level-count-1' }],
+    );
+    expect(fragment.explanation).toBe('Count them one at a time.');
+    expect(fragment.misconceptionTags).toEqual(['off-by-one']);
   });
 });
 

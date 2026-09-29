@@ -40,6 +40,51 @@ function hasAll(members: string[], universe: Set<string>): boolean {
   return members.every((member) => universe.has(member));
 }
 
+/**
+ * Validates one of a skill's `dna` word lists (`subskills` or `misconceptionTags`). Returns the list
+ * of non-empty unique words that passed, so the reference checks below resolve against the same set
+ * the author intended — a repeated or blank word is an error, not silently de-duplicated.
+ */
+function validateDnaWordList(
+  skillId: string,
+  field: 'subskills' | 'misconceptionTags',
+  value: unknown,
+  errors: ContentPackError[],
+): string[] {
+  const path = `skills.${skillId}.dna.${field}`;
+  if (value === undefined) {
+    return [];
+  }
+  if (!Array.isArray(value)) {
+    errors.push({
+      path,
+      message: `Skill ${skillId} dna.${field} must be an array of non-empty strings when present.`,
+    });
+    return [];
+  }
+  const words: string[] = [];
+  const seen = new Set<string>();
+  for (const entry of value) {
+    if (typeof entry !== 'string' || entry.trim().length === 0) {
+      errors.push({
+        path,
+        message: `Skill ${skillId} dna.${field} entries must be non-empty strings.`,
+      });
+      continue;
+    }
+    if (seen.has(entry)) {
+      errors.push({
+        path,
+        message: `Skill ${skillId} dna.${field} repeats ${entry}.`,
+      });
+      continue;
+    }
+    seen.add(entry);
+    words.push(entry);
+  }
+  return words;
+}
+
 export function validateContentPack(pack: unknown): ContentPackValidationResult {
   const errors: ContentPackError[] = [];
 
@@ -154,6 +199,37 @@ export function validateContentPack(pack: unknown): ContentPackValidationResult 
     (pack.rewards as Partial<RewardDefinition>[] | undefined)?.map((r) => r.id as string) ?? [],
   );
 
+  // Skill DNA is optional and descriptive; when declared it must be well formed, because a level or
+  // question that references a typo'd sub-skill or misconception tag would otherwise be silently
+  // unlinkable — the child's mastery would fall back and review would never target it.
+  const skillDnaSubskills = new Map<string, string[]>();
+  const skillDnaTags = new Map<string, string[]>();
+  if (Array.isArray(pack.skills)) {
+    for (const skill of pack.skills as Partial<SkillDefinition>[]) {
+      const skillId = String(skill.id);
+      const dna = (skill as RecordWithUnknown).dna;
+      if (dna === undefined) {
+        continue;
+      }
+      if (typeof dna !== 'object' || dna === null || Array.isArray(dna)) {
+        errors.push({
+          path: `skills.${skillId}.dna`,
+          message: `Skill ${skillId} dna must be an object when present.`,
+        });
+        continue;
+      }
+      const dnaRecord = dna as RecordWithUnknown;
+      skillDnaSubskills.set(
+        skillId,
+        validateDnaWordList(skillId, 'subskills', dnaRecord.subskills, errors),
+      );
+      skillDnaTags.set(
+        skillId,
+        validateDnaWordList(skillId, 'misconceptionTags', dnaRecord.misconceptionTags, errors),
+      );
+    }
+  }
+
   if (Array.isArray(pack.games)) {
     for (const game of pack.games as Partial<GameDefinition>[]) {
       if (Array.isArray(game.skillIds) && !hasAll(game.skillIds, skillIds)) {
@@ -219,6 +295,28 @@ export function validateContentPack(pack: unknown): ContentPackValidationResult 
           path: `levels.${levelId}.difficulty`,
           message: `Level ${levelId} difficulty must be a non-negative integer when present.`,
         });
+      }
+      if (level.subskill !== undefined) {
+        if (typeof level.subskill !== 'string' || level.subskill.trim().length === 0) {
+          errors.push({
+            path: `levels.${levelId}.subskill`,
+            message: `Level ${levelId} sub-skill must be a non-empty string when present.`,
+          });
+        } else if (level.gameId !== undefined) {
+          const gameSkills = Array.isArray(pack.games)
+            ? ((pack.games as Partial<GameDefinition>[]).find((game) => game.id === level.gameId)
+                ?.skillIds ?? [])
+            : [];
+          const resolvable = gameSkills.some((skillId) =>
+            (skillDnaSubskills.get(skillId) ?? []).includes(level.subskill as string),
+          );
+          if (!resolvable) {
+            errors.push({
+              path: `levels.${levelId}.subskill`,
+              message: `Level ${levelId} declares sub-skill ${String(level.subskill)} which no skill of game ${String(level.gameId)} authors.`,
+            });
+          }
+        }
       }
     }
   }
@@ -288,6 +386,56 @@ export function validateContentPack(pack: unknown): ContentPackValidationResult 
               path: `questions.${questionId}.visual.emoji`,
               message: `Question ${questionId} visual emoji must be a string when present.`,
             });
+          }
+        }
+      }
+      if (
+        question.explanation !== undefined &&
+        (typeof question.explanation !== 'string' || question.explanation.trim().length === 0)
+      ) {
+        errors.push({
+          path: `questions.${questionId}.explanation`,
+          message: `Question ${questionId} explanation must be a non-empty string when present.`,
+        });
+      }
+      if (question.misconceptionTags !== undefined) {
+        const tags = question.misconceptionTags;
+        if (
+          !Array.isArray(tags) ||
+          !tags.every((tag) => typeof tag === 'string' && tag.trim().length > 0)
+        ) {
+          errors.push({
+            path: `questions.${questionId}.misconceptionTags`,
+            message: `Question ${questionId} misconceptionTags must be an array of non-empty strings when present.`,
+          });
+        } else if (question.gameId === undefined || !gameIds.has(question.gameId)) {
+          errors.push({
+            path: `questions.${questionId}.misconceptionTags`,
+            message: `Question ${questionId} uses misconception tags but its game cannot be resolved.`,
+          });
+        } else {
+          const gameSkills =
+            (pack.games as Partial<GameDefinition>[]).find((game) => game.id === question.gameId)
+              ?.skillIds ?? [];
+          const seen = new Set<string>();
+          for (const tag of tags) {
+            if (seen.has(tag)) {
+              errors.push({
+                path: `questions.${questionId}.misconceptionTags`,
+                message: `Question ${questionId} repeats misconception tag ${String(tag)}.`,
+              });
+              continue;
+            }
+            seen.add(tag);
+            const resolvable = gameSkills.some((skillId) =>
+              (skillDnaTags.get(skillId) ?? []).includes(tag),
+            );
+            if (!resolvable) {
+              errors.push({
+                path: `questions.${questionId}.misconceptionTags`,
+                message: `Question ${questionId} misconception tag ${String(tag)} is not authored by any skill of game ${String(question.gameId)}.`,
+              });
+            }
           }
         }
       }

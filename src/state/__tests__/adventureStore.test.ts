@@ -32,10 +32,17 @@ const mockLoadAdventureRuns = jest
   .fn<(parentUid: string | null) => Promise<Record<string, PersistedAdventure>>>()
   .mockResolvedValue({});
 
+// The factory must not read the mock consts at mock-registration time: they are initialized after
+// the hoisted `jest.mock` and after the eager top-level imports force the mocked module to resolve
+// (through `@/state/adventureStore`), so a direct reference would capture `undefined`. Delegating
+// through a self-contained holder, resolved at call time instead, keeps the mocks live either way.
 jest.mock('@/adventure/storePersistence', () => ({
-  persistAdventureRun: mockPersistAdventureRun,
-  removeAdventureRun: mockRemoveAdventureRun,
-  loadAdventureRunsForParent: mockLoadAdventureRuns,
+  persistAdventureRun: (...args: Parameters<typeof mockPersistAdventureRun>) =>
+    mockPersistAdventureRun(...args),
+  removeAdventureRun: (...args: Parameters<typeof mockRemoveAdventureRun>) =>
+    mockRemoveAdventureRun(...args),
+  loadAdventureRunsForParent: (...args: Parameters<typeof mockLoadAdventureRuns>) =>
+    mockLoadAdventureRuns(...args),
 }));
 
 const PACK: ContentPack = {
@@ -167,12 +174,7 @@ describe('useAdventureStore', () => {
     useAuthStore.setState({ status: 'signedOut', uid: null });
     send({ type: 'start', now: 1 });
     expect(snapshot()?.phase).toBe('stage-start');
-    const call = mockPersistAdventureRun.mock.calls[0] as [
-      string | null,
-      string,
-      unknown,
-      number,
-    ];
+    const call = mockPersistAdventureRun.mock.calls[0] as [string | null, string, unknown, number];
     expect(call[0]).toBeNull();
   });
 

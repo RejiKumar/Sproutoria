@@ -428,4 +428,148 @@ describe('validateContentPack', () => {
       expect(result.errors.some((e) => e.path === 'questions.question-1.hint')).toBe(true);
     }
   });
+
+  it('accepts authored skill DNA, sub-skills, explanations, and misconception tags', () => {
+    const pack = basePack();
+    pack.skills = [
+      {
+        id: 'skill-1',
+        key: 'numeracy',
+        name: 'Numeracy',
+        dna: {
+          subskills: ['counting', 'comparing'],
+          misconceptionTags: ['off-by-one', 'counted-twice'],
+        },
+      },
+    ];
+    pack.games = [{ id: 'game-1', kind: 'monster-count', name: 'Counting', skillIds: ['skill-1'] }];
+    pack.levels = [
+      {
+        id: 'level-1',
+        gameId: 'game-1',
+        order: 1,
+        questionIds: ['question-1'],
+        subskill: 'counting',
+      },
+    ];
+    pack.questions = [
+      {
+        id: 'question-1',
+        gameId: 'game-1',
+        levelId: 'level-1',
+        order: 1,
+        kind: 'pick-one',
+        prompt: 'Which?',
+        options: ['a', 'b'],
+        explanation: 'The last number you counted is the answer.',
+        misconceptionTags: ['off-by-one'],
+      },
+    ];
+    expect(validateContentPack(pack)).toEqual({ ok: true, errors: [] });
+  });
+
+  it('rejects a malformed skill dna', () => {
+    const pack = basePack();
+    pack.skills = [
+      {
+        id: 'skill-1',
+        key: 'numeracy',
+        name: 'Numeracy',
+        dna: 'dna',
+      },
+    ] as unknown as typeof pack.skills;
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'skills.skill-1.dna')).toBe(true);
+    }
+  });
+
+  it('rejects duplicate or blank members in a dna word list', () => {
+    const pack = basePack();
+    pack.skills = [
+      {
+        id: 'skill-1',
+        key: 'numeracy',
+        name: 'Numeracy',
+        dna: {
+          subskills: ['counting', 'counting', ''],
+          misconceptionTags: ['tag'],
+        },
+      },
+    ];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'skills.skill-1.dna.subskills')).toBe(true);
+    }
+  });
+
+  it('rejects a level whose sub-skill no game skill authors', () => {
+    const pack = basePack();
+    pack.skills = [
+      { id: 'skill-1', key: 'numeracy', name: 'Numeracy', dna: { subskills: ['counting'] } },
+    ];
+    pack.games = [{ id: 'game-1', kind: 'monster-count', name: 'Counting', skillIds: ['skill-1'] }];
+    pack.levels = [
+      { id: 'level-1', gameId: 'game-1', order: 1, questionIds: [], subskill: 'nostalgia' },
+    ];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'levels.level-1.subskill')).toBe(true);
+    }
+  });
+
+  it('rejects a question misconception tag that no game skill authors', () => {
+    const pack = basePack();
+    pack.skills = [
+      {
+        id: 'skill-1',
+        key: 'numeracy',
+        name: 'Numeracy',
+        dna: { misconceptionTags: ['off-by-one'] },
+      },
+    ];
+    pack.games = [{ id: 'game-1', kind: 'monster-count', name: 'Counting', skillIds: ['skill-1'] }];
+    pack.questions = [
+      {
+        id: 'question-1',
+        gameId: 'game-1',
+        order: 1,
+        kind: 'pick-one',
+        prompt: 'Which?',
+        options: ['a', 'b'],
+        misconceptionTags: ['double-forehead'],
+      },
+    ];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'questions.question-1.misconceptionTags')).toBe(
+        true,
+      );
+    }
+  });
+
+  it('rejects a question with an empty explanation', () => {
+    const pack = basePack();
+    pack.games = [{ id: 'game-1', kind: 'monster-count', name: 'Counting', skillIds: [] }];
+    pack.questions = [
+      {
+        id: 'question-1',
+        gameId: 'game-1',
+        order: 1,
+        kind: 'pick-one',
+        prompt: 'Which?',
+        options: ['a', 'b'],
+        explanation: '   ',
+      },
+    ];
+    const result = validateContentPack(pack);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'questions.question-1.explanation')).toBe(true);
+    }
+  });
 });

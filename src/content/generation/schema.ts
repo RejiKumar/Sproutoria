@@ -36,6 +36,16 @@ export const GENERATION_RESPONSE_SCHEMA = {
             type: 'string',
             description: 'Optional short parent hint. Omit when not useful.',
           },
+          explanation: {
+            type: 'string',
+            description:
+              'Optional short, child-facing explanation of the reasoning behind the correct answer. Authored here so the app can show it after a correct answer without generating anything at runtime.',
+          },
+          misconceptionTag: {
+            type: 'string',
+            description:
+              'Optional canonical misconception this question can demonstrate (one short word or phrase). The published pack validates it against the game skill DNA; do not invent a tag the skill does not author.',
+          },
         },
         required: ['id', 'kind', 'prompt'],
       },

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 import { useAuthStore } from '@/auth/store';
+import { demonstratedMisconceptionsFromResult } from '@/adaptive/demonstrated';
 import type { ContentPack } from '@/data/model/content';
 import { persistProgressAfterOutcome, persistProgressState } from '@/db/persistence';
 import type { SessionResult } from '@/game/types';
@@ -162,10 +163,11 @@ export const useProgressionStore = create<ProgressionStore>()((set) => ({
       return;
     }
     const outcome = outcomeFromResult(result, completedAt);
+    const demonstratedTags = demonstratedMisconceptionsFromResult(pack, result);
     const current = normaliseProgression(
       useProgressionStore.getState().progressByChild[childId] ?? emptyProgression(),
     );
-    const next = applySessionOutcome(current, outcome, pack);
+    const next = applySessionOutcome(current, outcome, pack, demonstratedTags);
     if (next === current) {
       return;
     }

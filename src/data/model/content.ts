@@ -28,10 +28,29 @@ export interface ContentPackMeta {
   locale: string;
 }
 
+/**
+ * A skill's authored learning DNA: the named sub-skills its levels practise and the canonical
+ * mistake patterns its content can demonstrate. Both are optional and purely descriptive — mastery
+ * and review decisions are deterministic code over this content, never a model. When a skill omits
+ * `dna`, mastery falls back to the whole-level outcomes of its games.
+ */
+export interface SkillDna {
+  /** Named sub-skills. A level opts into one via `LevelDefinition.subskill`. */
+  subskills?: string[];
+  /**
+   * The canonical mistake patterns this skill's content can demonstrate. A question opts into one or
+   * more via `QuestionDefinition.misconceptionTags`, which targeted review uses to select recovery
+   * content for tags a child has actually demonstrated.
+   */
+  misconceptionTags?: string[];
+}
+
 export interface SkillDefinition {
   id: string;
   key: SkillKey;
   name: string;
+  /** Optional authored learning DNA. Omitted skills fall back to whole-level outcomes. */
+  dna?: SkillDna;
 }
 
 export interface GameDefinition {
@@ -136,6 +155,11 @@ export interface LevelDefinition {
   rewardIds?: string[];
   /** Optional authored difficulty tier. Omitted means "use the default". */
   difficulty?: number;
+  /**
+   * The named sub-skill this level practises, resolving against one of the level's game's primary
+   * skill's `dna.subskills`. Omitted levels feed whole-level mastery only.
+   */
+  subskill?: string;
 }
 
 export interface QuestionVisualDefinition {
@@ -156,6 +180,17 @@ export interface QuestionDefinition {
   visual?: QuestionVisualDefinition;
   /** Short parent/player hint revealed on demand to help solve the question. */
   hint?: string;
+  /**
+   * Short, child-facing explanation of the reasoning behind the correct answer, shown on the same
+   * screen after a correct answer and dismissible. Authored content only — never generated at
+   * runtime.
+   */
+  explanation?: string;
+  /**
+   * Mistake patterns this question can demonstrate. Each tag resolves against `dna.misconceptionTags`
+   * of one of the question's game's skills, keeping the vocabulary canonical.
+   */
+  misconceptionTags?: string[];
 }
 
 export interface RewardDefinition {
