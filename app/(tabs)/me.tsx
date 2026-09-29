@@ -3,8 +3,11 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
 import { CharacterSprite, characterForAvatar } from '@/character';
+import { selectChildCreations, useCreationStore } from '@/creation';
 import { useContentPack } from '@/data';
 import { EmptyState, ErrorState, LoadingState } from '@/components/state-views';
+import { Button } from '@/design-system/Button';
+import { museumArtifacts } from '@/museum';
 import { Screen } from '@/design-system/Screen';
 import { Text } from '@/design-system/Text';
 import { GlowCard } from '@/game-ui/GlowCard';
@@ -40,6 +43,9 @@ export default function MeTab() {
     useShallow((state) => selectChildProgress(state, activeChildId)),
   );
   const isHydrated = useProgressionStore((state) => state.isHydrated);
+  const creations = useCreationStore(
+    useShallow((state) => selectChildCreations(state, activeChildId)),
+  );
 
   if (contentPack.isPending || !isHydrated) {
     return (
@@ -221,6 +227,46 @@ export default function MeTab() {
               </GlowCard>
             );
           })}
+        </View>
+        <View style={styles.section}>
+          <Text variant="label" color="textMuted">
+            Made by you
+          </Text>
+          {creations.length === 0 ? (
+            <Text variant="caption" color="textMuted">
+              Nothing made yet — the Wonder Workshop is where your ideas become keepsakes.
+            </Text>
+          ) : (
+            creations.slice(0, 3).map((creation) => (
+              <GlowCard key={creation.id} tone={colors.accentLeaf}>
+                <Text variant="label">{creation.title}</Text>
+                <Text variant="caption" color="textMuted">
+                  {creation.kind} from {creation.packName}
+                </Text>
+              </GlowCard>
+            ))
+          )}
+          <Button label="Open the Wonder Workshop" onPress={() => router.push('/workshop')} />
+        </View>
+
+        <View style={styles.section}>
+          <Text variant="label" color="textMuted">
+            Knowledge Museum
+          </Text>
+          <GlowCard tone={colors.accentGrape}>
+            <Text variant="label">
+              {museumArtifacts(pack, progress).length} artifact
+              {museumArtifacts(pack, progress).length === 1 ? '' : 's'} collected
+            </Text>
+            <Text variant="caption" color="textMuted">
+              Every sprout, badge and reward you gather lives here.
+            </Text>
+          </GlowCard>
+          <Button
+            label="Visit the museum"
+            variant="secondary"
+            onPress={() => router.push('/museum')}
+          />
         </View>
       </ScrollView>
     </Screen>

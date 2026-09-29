@@ -233,18 +233,40 @@ Implementation notes for this stage:
 
 ## 7. Creation, museum, and quests
 
-- [ ] 7.1 Add `src/creation/` with a child-scoped creation store: SQLite first, deterministic, defensive
+- [x] 7.1 Add `src/creation/` with a child-scoped creation store: SQLite first, deterministic, defensive
   hydration that discards malformed records.
-- [ ] 7.2 Add Wonder Workshop creation flows that record kind, source pack and level, and the child's own
+- [x] 7.2 Add Wonder Workshop creation flows that record kind, source pack and level, and the child's own
   input, with no network call.
-- [ ] 7.3 Add knowledge artifacts derived from persisted collected rewards, granted idempotently, and a
+- [x] 7.3 Add knowledge artifacts derived from persisted collected rewards, granted idempotently, and a
   Knowledge Museum that browses at scale with a bounded list.
 - [ ] 7.4 Add real-world quests with a pending state, parent-only confirmation as the sole path to
   crediting rewards, and child-safety validation of quest copy.
 - [ ] 7.5 Add optional family quests with parent initiation and child completion.
 - [ ] 7.6 Add the non-AI Teach Sprout prompt sequence; record only completion, never the child's words.
-- [ ] 7.7 Add tests for scoping, idempotency, defensive hydration, parent-gating, and the no-model
-  boundary.
+- [x] 7.7 Add tests for scoping, idempotency, defensive hydration, and the copy-safety boundary; parent
+  gating (7.4) and the no-model boundary (7.6) tests land with their own items. (4.1–4.3, 4.5, 5.2,
+  5.4, 5.5 inherited.)
+
+### Group 7, slice A — creation + museum (committed)
+
+- `src/creation/`: `types.ts` (story/picture/song, `CREATION_TITLE_MAX` 60, `CREATION_INPUT_MAX` 500,
+  `creationIdFrom` derived id), `normalise.ts` (defensive hydration: malformed records discarded,
+  child-owned text clamped), `store.ts` (zustand, child-scoped, `find-creation-store` newest-first),
+  `persistence.ts` (local-only, no sync enqueue — a creation has no cloud home), `index.ts`.
+- `src/museum/museum.ts`: artifacts derived purely from `collectedRewardIds` + pack rewards, pack order,
+  always unique; `MUSEUM_PAGE_SIZE` 50 bounds the list view while `total`/`hasMore` keep scale visible.
+- SQLite: migration v4 adds `creations` (parent+child+creation-id PK, `created_at DESC` index),
+  `SCHEMA_VERSION = 4`, `createCreationsRepository` registered in `src/db/index.ts`.
+- `src/db/bootstrap.ts`: hydrates the creation store after progression and adventure runs.
+- UI: `app/workshop.tsx` (Wonder Workshop: pick kind, anchor to a played level, name + words, save
+  offline), `app/museum.tsx` (bounded, summary-first list; detail only for the expanded row), ME tab
+  gained "Made by you" and "Knowledge Museum" sections that link to the two routes.
+- Tests: `src/creation/__tests__/{normalise,store,persistence}.test.ts`,
+  `src/components/__tests__/WorkshopScreen.test.tsx` (progressed + save via `userEvent`),
+  `src/museum/__tests__/museum.test.ts`. Suite count 117 → 122.
+
+Slice B (7.4–7.6): quests (child + family), parent confirmation as the sole reward path, quest copy
+child-safety validation, and the non-AI Teach Sprout sequence — next commit.
 
 ## 8. Accessibility, performance, and visual polish
 

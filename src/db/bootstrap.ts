@@ -3,6 +3,8 @@ import { AppState } from 'react-native';
 
 import { useAuthStore } from '@/auth/store';
 import { bootstrapContent, refreshAppContent } from '@/content/service';
+import { loadCreationsForParent } from '@/creation/persistence';
+import { hydrateCreationStore } from '@/creation/store';
 import type { Repositories } from '@/db';
 import { loadAdventureRunsForParent } from '@/adventure/storePersistence';
 import { loadProgressionForParent } from '@/db/persistence';
@@ -49,6 +51,8 @@ export function useLocalFirstBootstrap(): void {
       hydrateProgressStore(await loadProgressionForParent(uid));
       if (!active) return;
       hydrateAdventureStore(await loadAdventureRunsForParent(uid));
+      if (!active) return;
+      hydrateCreationStore(await loadCreationsForParent(uid));
       if (!active) return;
       void pullAppChildren(uid);
       maybeRefreshContent(repos, uid);

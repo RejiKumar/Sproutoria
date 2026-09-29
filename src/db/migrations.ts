@@ -4,7 +4,7 @@ import type { SqlDatabase } from '@/db/types';
  * The current schema version. Each applied migration advances `PRAGMA
  * user_version` by exactly one so re-running `runMigrations` is a no-op.
  */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 const MIGRATIONS: string[] = [
   // v1: local-first stone set — children, per-child progression blob, bounded
@@ -94,6 +94,25 @@ const MIGRATIONS: string[] = [
     PRIMARY KEY (parent_uid, child_id, adventure_id)
   );
   CREATE INDEX IF NOT EXISTS idx_adventure_runs_child ON adventure_runs (child_id, updated_at DESC);
+  `,
+  // v4: child-authored creations — Wonder Workshop output, local and per child. Like adventure
+  // runs they never sync: a creation is the child's own record, and its durable home is the
+  // on-device store it was saved from.
+  `
+  CREATE TABLE IF NOT EXISTS creations (
+    parent_uid TEXT NOT NULL DEFAULT '',
+    child_id TEXT NOT NULL,
+    creation_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    pack_name TEXT NOT NULL,
+    level_id TEXT NOT NULL,
+    game_id TEXT NOT NULL DEFAULT '',
+    title TEXT NOT NULL,
+    input TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (parent_uid, child_id, creation_id)
+  );
+  CREATE INDEX IF NOT EXISTS idx_creations_child ON creations (child_id, created_at DESC);
   `,
 ];
 
