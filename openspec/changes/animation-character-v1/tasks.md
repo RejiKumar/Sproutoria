@@ -74,4 +74,4 @@
 - [x] 7.1 Confirm by test: primitives respect Reduce Motion and retrigger; celebration exactly once
   per completion with rewards and static without; feedback correct/incorrect works; sprite falls back
   to emblem for missing/unknown assets and maps bundled avatars; world unlocks pop once per mount
-- [ ] 7.2 Confirm git status contains only Stage 13 changes on `qa`; `prod` untouched
+- [x] 7.2 Confirm git status contains only Stage 13 changes on `qa`; `prod` untouched

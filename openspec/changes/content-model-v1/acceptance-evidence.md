@@ -13,9 +13,9 @@ Cross-check of every scenario in the `content-model` delta spec against the impl
 | Bundled content validated at the provider boundary | `src/data/providers/ContentProvider.ts` exposes `readonly schemaVersion: number` + `validate()`; `BundledContentProvider` runs `validateContentPack` at construction and serves the validated pack. |
 | Bundled snapshot is provably valid | `src/data/bundled/content-pack.json` re-authored to schemaVersion 1 (five foundation skills, empty remaining collections); `bundled.test.ts` asserts `provider.validate()` equals `{ ok: true, errors: [] }`. |
 | Model stays behavior-neutral (no engine/world/progression/Firestore/AI) | `src/data/model/` contains only types + pure validation; no network, no state mutation, no Firestore import, no engine/authoring/progression logic (verified by file inventory; `git status` reflects only Stage 05 paths). |
-| Offline synchronous access, no new dependency | Pack load is a synchronous JSON import (`BundledContentProvider`), no fetch; no new dependencies, no `.env`/Firebase changes; `npx expo-doctor` 21/21, `npm test` 20 suites / 100 tests pass. |
+| Offline synchronous access, no new dependency | Pack load is a synchronous JSON import (`BundledContentProvider`), no fetch; no new dependencies, no `.env`/Firebase changes; `npx expo-doctor` 21/21, `npm test` 133 suites / 1053 tests pass (as of the close-out). |
 
 ### Gates & scope
-- `npm run typecheck` — clean. `npm run lint` — clean. `npm run format:check` — clean. `npm test` — 20 suites / 100 tests pass. `npx expo-doctor` — 21/21. `npm run validate:env -- qa` — OK.
+- `npm run typecheck` — clean. `npm run lint` — clean. `npm run format:check` — clean. `npm test` — 133 suites / 1053 tests pass. `npx expo-doctor` — 21/21. `npm run validate:env -- qa` — OK.
 - `app/(tabs)/world.tsx` now derives `skillCount`/`gameCount` from the model; the empty branch keeps the Stage 03/04 "Worlds are on their way" string (games are empty this stage).
 - Scope: no later-stage features (game engine, first-games content, world building, progression, content-management pipeline), no Firestore/network/env changes, no new assets/fonts (grep confirms no `challenges`/`ChallengeDefinition` remnants).

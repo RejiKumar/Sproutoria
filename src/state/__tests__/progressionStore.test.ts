@@ -6,7 +6,7 @@ import { createRepositories, runMigrations, type Repositories } from '@/db';
 import { makeInMemoryDb } from '@/db/__tests__/inMemoryDb';
 import { buildPack } from '@/progression/__tests__/fixtures';
 import { levelIsInProgress } from '@/progression/levelGate';
-import { emptyProgression, type SessionOutcome } from '@/progression/types';
+import { emptyProgression, type ProgressionState, type SessionOutcome } from '@/progression/types';
 import { hydrateProgressStore, useProgressionStore } from '@/state/progressionStore';
 import { getRepositories, requestAppSync } from '@/sync/runtime';
 
@@ -58,6 +58,21 @@ describe('progression store (transient, SQLite + outbox backed)', () => {
     const state = useProgressionStore.getState();
     expect(state.isHydrated).toBe(true);
     expect(state.progressByChild.slot0.totalXp).toBe(40);
+  });
+
+  it('hydrates missing or malformed session logs safely', () => {
+    const missingSessions = { totalXp: 12, totalStars: 3 };
+    const malformedSessions = { totalStars: 5, sessions: 'not-an-array' };
+    useProgressionStore.getState().hydrate({
+      slot0: missingSessions as unknown as ProgressionState,
+      slot1: malformedSessions as unknown as ProgressionState,
+    });
+
+    const state = useProgressionStore.getState();
+    expect(state.progressByChild.slot0.sessions).toEqual([]);
+    expect(state.progressByChild.slot0.totalXp).toBe(12);
+    expect(state.progressByChild.slot1.sessions).toEqual([]);
+    expect(state.progressByChild.slot1.totalStars).toBe(5);
   });
 
   it('keeps a signed-out parent fully local: no outbox, no sync request', async () => {

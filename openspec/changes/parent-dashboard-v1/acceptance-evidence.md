@@ -24,7 +24,8 @@
   asserts only the most recent 20 remain (`MAX_SESSION_LOG` exported from `src/progression/rules.ts`).
 - **Scenario: Older or missing session payloads hydrate safely** — `progressionStore.test.ts`
   "hydrates missing or malformed session logs safely" stores a child with no `sessions` field and one
-  with a malformed `sessions`, then asserts both rehydrate to `[]` with no crash and totals intact.
+  with a malformed `sessions`, then asserts both rehydrate to `[]` with no crash and totals intact
+  (via `normaliseProgression`, the same guard `hydrateProgressStore` runs on every SQLite row).
 
 ### Requirement: Seven-day trends
 - `weeklyActivity(progress, now)` buckets the log's `completedAt` into the trailing seven UTC days
@@ -64,9 +65,9 @@
 | Gate | Result |
 | --- | --- |
 | `npm run typecheck` | Pass (0 errors) |
-| `npm run lint` | Pass (0 problems) |
+| `npm run lint` | Pass (0 errors) |
 | `npm run format:check` | Pass |
-| `npm test` | 236/236 passed (41 suites) |
+| `npm test` | 133 suites / 1053 tests passed |
 | `npx expo-doctor` | 21/21 checks passed |
 | `npm run validate:env -- qa` | OK (label=qa, project=wondersprout-759a5) |
 | `npx openspec validate parent-dashboard-v1 --type change` | Valid |
@@ -79,7 +80,7 @@
 - **Recommendations capped/deduplicated**: `dashboard.test.ts` asserts ≤3 unique keys and the
   satisfied/empty state.
 - **Dashboard never writes**: route test + pure domain tests; sign-out and child CRUD intact.
-- **Git**: only Stage 11 changes committed on `qa`; `prod` untouched (`cbda80f`).
+- **Git**: Stage 11 changes committed on `qa` (`fea4eef`); `prod` untouched.
 
 ## Result
 

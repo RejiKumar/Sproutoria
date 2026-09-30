@@ -115,7 +115,7 @@ Status legend: `[x]` done and covered by a test, `[~]` implemented but incomplet
       `flexShrink: 1`; tile grows to content with a `minHeight: 68` touch target
 - [x] 6.2 `src/components/GameScreen.tsx`: `flexBasis: '47%'` + `minWidth: 0` + `flexShrink: 1` instead
       of `width: '48%'` + `flexGrow`; no fixed line limits
-- [ ] 6.3 Tests: short option, long multi-line option, and a long option among several options all
+- [x] 6.3 Tests: short option, long multi-line option, and a long option among several options all
       render full text with no truncation and no container overflow (needs rendering assertions)
 - [ ] 6.4 Manual check: a long answer in every game kind on a small screen
 
@@ -131,7 +131,7 @@ Status legend: `[x]` done and covered by a test, `[~]` implemented but incomplet
       **Still open:** `app/(tabs)/progress.tsx` still keeps its own resource read and was not migrated
 - [x] 7.5 `app/play/[gameId].tsx`: honours a requested level and falls back to `nextPlayableLevel()`, so
       a stale or unlocked-by-reward request cannot start a locked level
-- [ ] 7.6 Tests: `src/app-tests/__tests__/world-tab.test.tsx` (every accessible game shows a play
+- [x] 7.6 Tests: `src/app-tests/__tests__/world-tab.test.tsx` (every accessible game shows a play
       action, a gated level shows the unlock action, a locked level shows a locked state, the advertised
       level is the one that starts, resource values come from `worldResources()`)
 

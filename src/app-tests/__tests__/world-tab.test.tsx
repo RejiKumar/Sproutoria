@@ -8,6 +8,7 @@ import bundled from '@/data/bundled/content-pack.json';
 import { usePreferencesStore } from '@/state/preferencesStore';
 import { useProgressionStore } from '@/state/progressionStore';
 import { emptyProgression, type ProgressionState } from '@/progression/types';
+import { worldResources } from '@/progression';
 import type { ContentPack } from '@/data/model/content';
 
 const mockUseContentPack = jest.fn();
@@ -338,7 +339,7 @@ describe('WorldTab', () => {
     await waitFor(() => expect(screen.queryByTestId('world-gate-notice')).toBeNull());
   });
 
-  it('labels a completed game as done and a locked one as locked', async () => {
+  it('labels a completed game as done and keeps a next free level playable', async () => {
     readyPack();
     setProgress({
       ...emptyProgression(),
@@ -364,5 +365,64 @@ describe('WorldTab', () => {
     // Level 2 is free but not started, so the node is playable rather than locked.
     expect(screen.getByTestId('adventure-badge-game-monster-count')).toBeEnabled();
     expect(screen.queryByTestId('adventure-done-game-monster-count')).toBeNull();
+  });
+
+  it('offers a play action for every accessible game', async () => {
+    readyPack();
+    await renderWorld();
+    for (const game of pack.games) {
+      const badge = screen.getByTestId(`adventure-badge-${game.id}`);
+      expect(badge).toBeEnabled();
+      expect(screen.getByText(game.name)).toBeTruthy();
+    }
+  });
+
+  it('shows a locked state when the recommended level has no reachable previous level', async () => {
+    const monsterBase = pack.levels.find((level) => level.gameId === 'game-monster-count');
+    const gapped: ContentPack = {
+      ...pack,
+      levels: [
+        ...(monsterBase ? [{ ...monsterBase, id: 'level-monster-count-gap', order: 2 }] : []),
+        ...pack.levels.filter((level) => level.gameId !== 'game-monster-count'),
+      ],
+    };
+    readyPack(gapped);
+    await renderWorld();
+
+    // A lone level at order 2 has no order-1 predecessor, so it is structurally unreachable: the
+    // node must read as locked and offer no navigation, exactly like the play route would refuse it.
+    const badge = screen.getByTestId('adventure-badge-game-monster-count');
+    expect(badge).toBeDisabled();
+    expect(badge.props.accessibilityLabel).toBe('Monster Count (locked)');
+    expect(screen.getByText('Level 2 · Locked')).toBeTruthy();
+
+    fireNodePress('game-monster-count');
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it('shows the resource chips from worldResources, never a screen-local counter', async () => {
+    readyPack();
+    const progress: ProgressionState = {
+      ...emptyProgression(),
+      totalXp: 120,
+      totalStars: 3,
+      collectedRewardIds: ['reward-counting-star', 'reward-counting-coin'],
+    };
+    setProgress(progress);
+    await renderWorld();
+
+    const expected = worldResources(pack as ContentPack, progress, 'world-wondersprout');
+    expect(screen.getByTestId('world-resource-stars').props.accessibilityLabel).toBe(
+      `Stars: ${expected.stars}`,
+    );
+    expect(screen.getByTestId('world-resource-points').props.accessibilityLabel).toBe(
+      `Points: ${expected.points}`,
+    );
+    expect(screen.getByTestId('world-resource-diamonds').props.accessibilityLabel).toBe(
+      `Diamonds: ${expected.diamonds}`,
+    );
+    expect(screen.getByTestId('world-resource-gifts').props.accessibilityLabel).toBe(
+      `Gifts to place: ${expected.gifts}`,
+    );
   });
 });

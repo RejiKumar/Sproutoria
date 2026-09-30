@@ -27,8 +27,8 @@
 ## 6. Quality Gates & Documentation
 
 - [x] 6.1 Run `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test`, `npx expo-doctor`, and `npm run validate:env -- qa`; fix all findings
-- [ ] 6.2 Update README with the Stage 05 content-model description (entity list, validation, versioning)
-- [ ] 6.3 Cross-check every scenario in the `content-model` spec against implementation and record acceptance evidence
+- [x] 6.2 Update README with the Stage 05 content-model description (entity list, validation, versioning)
+- [x] 6.3 Cross-check every scenario in the `content-model` spec against implementation and record acceptance evidence
 
 ## 7. Acceptance Verification
 

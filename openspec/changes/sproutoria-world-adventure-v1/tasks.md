@@ -314,15 +314,15 @@ child-safety validation, and the non-AI Teach Sprout sequence — next commit.
 
 ## 9. Validation and close-out
 
-- [ ] 9.1 `npm test` green, including the new suites.
-- [ ] 9.2 `npm run typecheck`, `npm run lint`, `npm run format:check` green.
-- [ ] 9.3 `npm run validate:env -- --env qa`, `npm run security:check`, `npx expo-doctor` green.
-- [ ] 9.4 `npm run openspec:validate` green, and the content pack validates through its real surface:
+- [x] 9.1 `npm test` green, including the new suites.
+- [x] 9.2 `npm run typecheck`, `npm run lint`, `npm run format:check` green.
+- [x] 9.3 `npm run validate:env -- --env qa`, `npm run security:check`, `npx expo-doctor` green.
+- [x] 9.4 `npm run openspec:validate` green, and the content pack validates through its real surface:
   the `content-model` and `seed-games` suites in `npm test` plus a
   `npm run content:levels -- --up-to 12 --dry-run` authoring pass. (There is no `content:validate`
   script; the pack is validated at the provider boundary and by the authoring CLIs.)
-- [ ] 9.5 Commit each stage locally on `qa`. Do not push, merge, or release.
-- [ ] 9.6 Record device visual QA as an open item: the connected device has no child profile, so the
+- [x] 9.5 Commit each stage locally on `qa`. Do not push, merge, or release.
+- [x] 9.6 Record device visual QA as an open item: the connected device has no child profile, so the
   child-facing flows remain unverified on hardware.
 
 ## Open items carried forward
@@ -332,4 +332,8 @@ These predate this change and are not part of its scope, but remain open:
 - `src/db/persistence.ts:sessionIdFromOutcome()` still derives a session id instead of using
   `outcome.sessionId`.
 - Progression SQLite, blob, and outbox writes are not one transaction.
-- Answer layout has no rendering test.
+- Device visual QA: the connected device has no child profile, so the child-facing flows remain
+  unverified on hardware (recorded in 9.6).
+
+The carried-forward "Answer layout has no rendering test" is resolved: `src/game-ui/__tests__/AnswerButton.test.tsx`
+covers short, long multi-line, and long-among-options rendering with full text and no truncation/overflow.
