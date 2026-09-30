@@ -29,6 +29,13 @@ const ZONE_TONE: Record<string, string> = {
   pond: colors.accentSky,
 };
 
+/**
+ * Decorative glyphs never scale with the system font size: they are emoji or single letters with no
+ * communicative text, and capping them keeps a fixed-size tile from clipping or overlapping when a
+ * child selects the largest supported step.
+ */
+const GLYPH_MAX_FONT_SIZE = 1.3;
+
 function unlockedIdSet(state: WorldState): Set<string> {
   return new Set(
     state.zones
@@ -70,7 +77,13 @@ export function WorldMap({ worldName, state }: WorldMapProps) {
               style={[styles.zone, glowStyle({ color: tone, radius: 14, opacity: 0.16 })]}
             >
               <View style={[styles.zoneBanner, { borderColor: hexToRgba(tone, 0.5) }]}>
-                <RNText style={styles.zoneEmoji}>{ZONE_EMOJI[zone.zone] ?? '🌍'}</RNText>
+                <RNText
+                  style={styles.zoneEmoji}
+                  maxFontSizeMultiplier={GLYPH_MAX_FONT_SIZE}
+                  testID={`world-zone-${zone.zone}-glyph`}
+                >
+                  {ZONE_EMOJI[zone.zone] ?? '🌍'}
+                </RNText>
                 <Text variant="label" style={{ color: tone }}>
                   {zone.zone}
                 </Text>
@@ -118,10 +131,16 @@ function WorldTileBadge({
               : [{ backgroundColor: accentColor(item.id), borderColor: tone }],
           ]}
         >
-          <RNText style={[styles.glyph, tile.locked && styles.glyphLocked]}>{glyph}</RNText>
+          <RNText
+            style={[styles.glyph, tile.locked && styles.glyphLocked]}
+            maxFontSizeMultiplier={GLYPH_MAX_FONT_SIZE}
+            testID={`world-tile-${item.id}-glyph`}
+          >
+            {glyph}
+          </RNText>
         </View>
       </View>
-      <Text variant="caption" color="textMuted" numberOfLines={1} style={styles.tileLabel}>
+      <Text variant="caption" color="textMuted" style={styles.tileLabel}>
         {item.name}
       </Text>
     </Pop>

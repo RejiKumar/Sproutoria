@@ -22,7 +22,8 @@ export const colors = {
   accentGrape: palette.grape,
   accentLeaf: palette.leaf,
   text: palette.gameSnow,
-  textMuted: '#A9B6DC',
+  // Bright enough that muted captions still clear WCAG AA on the muted surface (#3C5C94, 4.6:1).
+  textMuted: '#CAD7FB',
   textInverse: palette.night,
   textOnBrand: palette.night,
   border: '#3C4E85',

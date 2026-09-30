@@ -304,12 +304,12 @@ child-safety validation, and the non-AI Teach Sprout sequence — next commit.
 
 ## 8. Accessibility, performance, and visual polish
 
-- [ ] 8.1 Verify text scaling at the largest supported step with no clipping, ellipsis, or overlap on the
+- [x] 8.1 Verify text scaling at the largest supported step with no clipping, ellipsis, or overlap on the
   world, discover, and ME surfaces; add rendering tests.
-- [ ] 8.2 Verify touch targets, contrast, and non-colour state signalling on the new surfaces.
-- [ ] 8.3 Verify reduced-motion behaviour for world and adventure transitions.
-- [ ] 8.4 Verify the world and museum lists meet the existing performance budgets with a large pack.
-- [ ] 8.5 Add the `sproutoria-ui-analysis.md` reference and confirm the art direction reads as a premium
+- [x] 8.2 Verify touch targets, contrast, and non-colour state signalling on the new surfaces.
+- [x] 8.3 Verify reduced-motion behaviour for world and adventure transitions.
+- [x] 8.4 Verify the world and museum lists meet the existing performance budgets with a large pack.
+- [x] 8.5 Add the `sproutoria-ui-analysis.md` reference and confirm the art direction reads as a premium
   storybook world rather than a dashboard.
 
 ## 9. Validation and close-out

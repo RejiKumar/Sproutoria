@@ -32,6 +32,7 @@ export function RoundControl({
       disabled={!onPress}
       onPress={onPress}
       testID={testID}
+      hitSlop={4}
       style={styles.controlPress}
     >
       <View
