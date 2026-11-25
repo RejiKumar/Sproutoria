@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
+import { useAudioSettings } from '@/audio';
 import { CharacterSprite, characterForAvatar } from '@/character';
 import { selectChildCreations, useCreationStore } from '@/creation';
 import { useContentPack } from '@/data';
@@ -48,6 +49,10 @@ export default function MeTab() {
   const creations = useCreationStore(
     useShallow((state) => selectChildCreations(state, activeChildId)),
   );
+  const soundEnabled = useAudioSettings((state) => state.soundEnabled);
+  const narrationEnabled = useAudioSettings((state) => state.narrationEnabled);
+  const setSoundEnabled = useAudioSettings((state) => state.setSoundEnabled);
+  const setNarrationEnabled = useAudioSettings((state) => state.setNarrationEnabled);
 
   if (contentPack.isPending || !isHydrated) {
     return (
@@ -230,6 +235,32 @@ export default function MeTab() {
             );
           })}
         </View>
+        <View style={styles.section}>
+          <Text variant="label" color="textMuted">
+            Sound
+          </Text>
+          <GlowCard tone={colors.surfaceMuted}>
+            <View style={styles.teachRow}>
+              <Text variant="label">Sound effects</Text>
+              <Switch
+                value={soundEnabled}
+                onValueChange={setSoundEnabled}
+                accessibilityLabel="Sound effects"
+                testID="toggle-sound"
+              />
+            </View>
+            <View style={styles.teachRow}>
+              <Text variant="label">Read questions aloud</Text>
+              <Switch
+                value={narrationEnabled}
+                onValueChange={setNarrationEnabled}
+                accessibilityLabel="Read questions aloud"
+                testID="toggle-narration"
+              />
+            </View>
+          </GlowCard>
+        </View>
+
         <View style={styles.section}>
           <Text variant="label" color="textMuted">
             Quests

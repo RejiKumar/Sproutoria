@@ -1,10 +1,12 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState, type ComponentProps } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
 import { AdventureCard } from '@/components/AdventureCard';
-import { characterForAvatar } from '@/character';
+import { characterForAvatar, greetingFor, SproutGuide } from '@/character';
+import { narrate } from '@/audio';
+import { selectStreak, StreakCard, useStreakStore } from '@/streak';
 import { selectedWorldFor } from '@/child';
 import { useContentPack } from '@/data';
 import { ErrorState, LoadingState } from '@/components/state-views';
@@ -59,6 +61,7 @@ export default function WorldTab() {
     useShallow((state) => selectChildProgress(state, activeChildId)),
   );
   const journal = useAdventureJournal();
+  const streak = useStreakStore(useShallow((state) => selectStreak(state, activeChildId)));
 
   if (contentPack.isPending) {
     return (
@@ -137,6 +140,15 @@ export default function WorldTab() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <GameTopBar progress={completionFraction(pack!, progress)} onBack={() => router.back()} />
         <BrandMark tagline />
+        <WorldGreeting
+          message={greetingFor({
+            nickname: profile?.nickname,
+            hour: new Date().getHours(),
+            totalStars: progress.totalStars,
+            gamesPlayed: completed.length,
+          })}
+          mascot={mascot && pack ? { character: mascot, pack } : null}
+        />
         <View style={styles.header}>
           <View style={styles.headings}>
             <Text variant="title" style={styles.worldName} testID="world-name">
@@ -155,6 +167,8 @@ export default function WorldTab() {
             testID="world-menu"
           />
         </View>
+
+        <StreakCard state={streak} />
 
         <ResourceBar
           stars={resources.stars}
@@ -435,3 +449,17 @@ const styles = StyleSheet.create({
   placeName: { color: palette.gameSnow },
   placeStageBox: { width: 32, alignItems: 'center' },
 });
+
+/** Sprout's greeting; read aloud once per visit to the screen (and again only if the words change). */
+function WorldGreeting({
+  message,
+  mascot,
+}: {
+  message: string;
+  mascot: ComponentProps<typeof SproutGuide>['mascot'];
+}) {
+  useEffect(() => {
+    narrate(message);
+  }, [message]);
+  return <SproutGuide message={message} mascot={mascot} testID="world-greeting" />;
+}

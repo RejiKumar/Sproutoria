@@ -4,6 +4,8 @@ import { Image, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react
 import { announce, feedbackAnnouncement, rewardAnnouncement } from '@/a11y';
 import { ConfettiBurst } from '@/celebration/ConfettiBurst';
 import { FlowerBurst } from '@/celebration/FlowerBurst';
+import { narrate, playCue } from '@/audio';
+import { encouragementFor } from '@/character/guide';
 import { getHapticsService } from '@/haptics';
 import { CelebrationOverlay } from '@/celebration/CelebrationOverlay';
 import { Button } from '@/design-system/Button';
@@ -133,6 +135,7 @@ export function GameScreen({
         announce(message, 'success');
       }
       void getHapticsService().notification('success');
+      playCue('reward');
     }
   }, [session]);
 
@@ -409,8 +412,22 @@ function QuestionScene({
       : correct
         ? colors.accentLeaf
         : colors.danger;
+  useEffect(() => {
+    narrate(prompt);
+  }, [prompt]);
+
   return (
     <GlowCard tone={tone}>
+      <Pressable
+        onPress={() => narrate(prompt, true)}
+        accessibilityRole="button"
+        accessibilityLabel="Read the question aloud"
+        hitSlop={8}
+        style={styles.speakerButton}
+        testID="read-aloud"
+      >
+        <Text variant="heading">🔊</Text>
+      </Pressable>
       <Text variant="caption" style={styles.sceneMeta} numberOfLines={1}>
         {gameName} · Question {questionIndex + 1} of {questionCount}
       </Text>
@@ -487,6 +504,8 @@ function FeedbackBanner({
   useEffect(() => {
     announce(feedbackAnnouncement(correct), correct ? 'success' : 'error');
     void getHapticsService().notification(correct ? 'success' : 'error');
+    playCue(correct ? 'correct' : 'wrong');
+    narrate(correct ? label : encouragementFor(questionId));
   }, [correct, questionId]);
 
   if (correct) {
@@ -534,6 +553,9 @@ function FeedbackBanner({
       <View style={[styles.feedback, { borderColor: color }]}>
         <Text variant="heading" color="danger" testID="feedback-label">
           {label}
+        </Text>
+        <Text variant="body" color="text" testID="feedback-encouragement">
+          {encouragementFor(questionId)}
         </Text>
       </View>
     </Shake>
@@ -797,6 +819,16 @@ const styles = StyleSheet.create({
   stackCell: {
     minWidth: 0,
     flexShrink: 1,
+  },
+  speakerButton: {
+    position: 'absolute',
+    top: spacing.sm,
+    right: spacing.sm,
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 1,
   },
   sceneMeta: {
     color: hexToRgba(palette.gameSnow, 0.6),

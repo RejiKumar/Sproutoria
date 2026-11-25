@@ -88,3 +88,12 @@ jest.mock('@rive-app/react-native', () => {
     Alignment: { Center: 'center' },
   };
 });
+
+jest.mock('expo-audio', () => ({
+  createAudioPlayer: jest.fn(() => ({ seekTo: jest.fn(async () => undefined), play: jest.fn() })),
+}));
+
+jest.mock('expo-speech', () => ({
+  speak: jest.fn(),
+  stop: jest.fn(),
+}));
