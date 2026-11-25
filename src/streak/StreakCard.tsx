@@ -13,10 +13,10 @@ import { colors } from '@/theme/colors';
 import { radii } from '@/theme/radii';
 import { spacing } from '@/theme/spacing';
 
-export function streakMessage(state: StreakState, now: Date): string {
+export function streakMessage(state: StreakState, now: Date, goal: number = DAILY_GOAL): string {
   const streak = visibleStreak(state, now);
-  const done = todayProgress(state, now);
-  const remaining = DAILY_GOAL - done;
+  const done = todayProgress(state, now, goal);
+  const remaining = goal - done;
   if (remaining <= 0) {
     return 'Daily goal complete! Your garden is growing 🌻';
   }
@@ -26,18 +26,26 @@ export function streakMessage(state: StreakState, now: Date): string {
   if (streak > 0) {
     return `${remaining} more ${remaining === 1 ? 'game' : 'games'} to reach today's goal`;
   }
-  return `Play ${DAILY_GOAL} games today to start a streak`;
+  return `Play ${goal} ${goal === 1 ? 'game' : 'games'} today to start a streak`;
 }
 
-export function StreakCard({ state, now = new Date() }: { state: StreakState; now?: Date }) {
+export function StreakCard({
+  state,
+  now = new Date(),
+  goal = DAILY_GOAL,
+}: {
+  state: StreakState;
+  now?: Date;
+  goal?: number;
+}) {
   const streak = visibleStreak(state, now);
-  const done = todayProgress(state, now);
-  const message = streakMessage(state, now);
+  const done = todayProgress(state, now, goal);
+  const message = streakMessage(state, now, goal);
   return (
     <View
       style={styles.card}
       accessible
-      accessibilityLabel={`${streak} day streak. ${done} of ${DAILY_GOAL} games today. ${message}`}
+      accessibilityLabel={`${streak} day streak. ${done} of ${goal} games today. ${message}`}
       testID="streak-card"
     >
       <Pop retriggerId={streak}>
@@ -47,7 +55,7 @@ export function StreakCard({ state, now = new Date() }: { state: StreakState; no
       </Pop>
       <View style={styles.body}>
         <View style={styles.dots}>
-          {Array.from({ length: DAILY_GOAL }, (_, i) => (
+          {Array.from({ length: goal }, (_, i) => (
             <View
               key={i}
               testID={i < done ? 'goal-dot-full' : 'goal-dot-empty'}

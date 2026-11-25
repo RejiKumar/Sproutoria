@@ -7,6 +7,7 @@ import { AdventureCard } from '@/components/AdventureCard';
 import { characterForAvatar, greetingFor, SproutGuide } from '@/character';
 import { narrate } from '@/audio';
 import { dueCount, ReviewCard, selectReviewState, useReviewStore } from '@/review';
+import { selectControls, useControlsStore } from '@/controls/store';
 import { selectStreak, StreakCard, useStreakStore } from '@/streak';
 import { selectedWorldFor } from '@/child';
 import { useContentPack } from '@/data';
@@ -63,6 +64,7 @@ export default function WorldTab() {
   );
   const journal = useAdventureJournal();
   const reviewState = useReviewStore((state) => selectReviewState(state, activeChildId));
+  const goal = useControlsStore((state) => selectControls(state, activeChildId).dailyGoal);
   const streak = useStreakStore(useShallow((state) => selectStreak(state, activeChildId)));
 
   if (contentPack.isPending) {
@@ -170,7 +172,7 @@ export default function WorldTab() {
           />
         </View>
 
-        <StreakCard state={streak} />
+        <StreakCard state={streak} goal={goal} />
         <ReviewCard
           count={dueCount(reviewState, pack!, new Date())}
           onPress={() => router.push('/review')}

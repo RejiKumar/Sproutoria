@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { playCue } from '@/audio';
+import { dailyGoalFor } from '@/controls/store';
 import {
   applyPlay,
   emptyStreak,
@@ -26,7 +27,11 @@ export const useStreakStore = create<StreakStore>()(
         if (!childId) {
           return null;
         }
-        const outcome = applyPlay(get().byChild[childId] ?? emptyStreak(), now);
+        const outcome = applyPlay(
+          get().byChild[childId] ?? emptyStreak(),
+          now,
+          dailyGoalFor(childId),
+        );
         set((state) => ({ byChild: { ...state.byChild, [childId]: outcome.state } }));
         if (outcome.goalJustReached || outcome.milestone !== null) {
           playCue('reward');

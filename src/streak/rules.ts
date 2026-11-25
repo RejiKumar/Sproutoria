@@ -35,7 +35,7 @@ export interface PlayOutcome {
 }
 
 /** Applies one completed play. Pure: the clock is a parameter. */
-export function applyPlay(state: StreakState, now: Date): PlayOutcome {
+export function applyPlay(state: StreakState, now: Date, goal: number = DAILY_GOAL): PlayOutcome {
   const today = dayKey(now);
   const sameDay = state.lastPlayDay === today;
   const previousCount = sameDay ? state.todayCount : 0;
@@ -56,7 +56,7 @@ export function applyPlay(state: StreakState, now: Date): PlayOutcome {
     !sameDay && (STREAK_MILESTONES as readonly number[]).includes(streak) ? streak : null;
   return {
     state: next,
-    goalJustReached: previousCount < DAILY_GOAL && todayCount === DAILY_GOAL,
+    goalJustReached: previousCount < goal && todayCount === goal,
     milestone,
   };
 }
@@ -71,8 +71,8 @@ export function visibleStreak(state: StreakState, now: Date): number {
     : 0;
 }
 
-export function todayProgress(state: StreakState, now: Date): number {
-  return state.lastPlayDay === dayKey(now) ? Math.min(state.todayCount, DAILY_GOAL) : 0;
+export function todayProgress(state: StreakState, now: Date, goal: number = DAILY_GOAL): number {
+  return state.lastPlayDay === dayKey(now) ? Math.min(state.todayCount, goal) : 0;
 }
 
 /** True when the streak is alive but today has no play yet. */

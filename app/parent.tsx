@@ -11,6 +11,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useShallow } from 'zustand/react/shallow';
 
 import { useAuth, useAuthActions } from '@/auth';
+import { ParentControls } from '@/controls';
 import { avatarMeta } from '@/child';
 import { ContentSafetySummary } from '@/components/content-safety';
 import { ContentStatus } from '@/components/content-status';
@@ -350,6 +351,7 @@ export default function ParentHomeScreen() {
           <AddChildForm />
           <DashboardSection />
           <RewardLevelsSection />
+          <ParentControls />
           <ParentQuests />
           <ContentStatus />
           <ContentSafetySummary />
