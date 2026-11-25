@@ -10,6 +10,7 @@ import type { ContentPack } from '@/data/model/content';
 import { useActiveChild } from '@/parents';
 import { useAdventureRun } from '@/state/adventureHooks';
 import { useProgressionStore } from '@/state/progressionStore';
+import { useReviewStore } from '@/review';
 import { useStreakStore } from '@/streak';
 
 export default function AdventureRoute() {
@@ -23,6 +24,7 @@ export default function AdventureRoute() {
   );
   const recordResult = useProgressionStore((state) => state.recordResult);
   const recordPlay = useStreakStore((state) => state.recordPlay);
+  const recordAttempts = useReviewStore((state) => state.recordAttempts);
   const recordAdventureCompletion = useProgressionStore((state) => state.recordAdventureCompletion);
   const startedEventSent = useRef(false);
 
@@ -93,6 +95,7 @@ export default function AdventureRoute() {
       onStageComplete={(result) => {
         recordResult(result, contentPack.data as ContentPack, activeChildId);
         recordPlay(activeChildId);
+        recordAttempts(activeChildId, result.attempts);
         trackEvent('stage_completed', { count: result.attempts.length });
       }}
       onAdventureComplete={() => {

@@ -6,6 +6,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { AdventureCard } from '@/components/AdventureCard';
 import { characterForAvatar, greetingFor, SproutGuide } from '@/character';
 import { narrate } from '@/audio';
+import { dueCount, ReviewCard, selectReviewState, useReviewStore } from '@/review';
 import { selectStreak, StreakCard, useStreakStore } from '@/streak';
 import { selectedWorldFor } from '@/child';
 import { useContentPack } from '@/data';
@@ -61,6 +62,7 @@ export default function WorldTab() {
     useShallow((state) => selectChildProgress(state, activeChildId)),
   );
   const journal = useAdventureJournal();
+  const reviewState = useReviewStore((state) => selectReviewState(state, activeChildId));
   const streak = useStreakStore(useShallow((state) => selectStreak(state, activeChildId)));
 
   if (contentPack.isPending) {
@@ -169,6 +171,10 @@ export default function WorldTab() {
         </View>
 
         <StreakCard state={streak} />
+        <ReviewCard
+          count={dueCount(reviewState, pack!, new Date())}
+          onPress={() => router.push('/review')}
+        />
 
         <ResourceBar
           stars={resources.stars}

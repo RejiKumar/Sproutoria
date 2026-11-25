@@ -14,6 +14,7 @@ import { useActiveChild } from '@/parents';
 import { levelIsAccessible, nextPlayableLevel } from '@/progression';
 import { usePlaySessionStore } from '@/state/playSessionStore';
 import { selectChildProgress, useProgressionStore } from '@/state/progressionStore';
+import { useReviewStore } from '@/review';
 import { useStreakStore } from '@/streak';
 import { spacing } from '@/theme/spacing';
 
@@ -30,6 +31,7 @@ export default function PlayRoute() {
   const recordResult = useProgressionStore((state) => state.recordResult);
   const markStarted = useProgressionStore((state) => state.markStarted);
   const recordPlay = useStreakStore((state) => state.recordPlay);
+  const recordAttempts = useReviewStore((state) => state.recordAttempts);
   const owned = useBillingStore((state) => state.owned);
   const initializeBilling = useBillingStore((state) => state.initialize);
   const requestedForRef = useRef<string | null>(null);
@@ -159,6 +161,7 @@ export default function PlayRoute() {
         if (result && contentPack.data) {
           recordResult(result, contentPack.data, activeChildId);
           recordPlay(activeChildId);
+          recordAttempts(activeChildId, result.attempts);
         }
       }}
       onDone={() => {

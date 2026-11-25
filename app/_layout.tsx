@@ -29,6 +29,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="welcome" options={{ gestureEnabled: false }} />
           <Stack.Screen name="play/[gameId]" />
+          <Stack.Screen name="review" />
           <Stack.Screen name="parent" />
           <Stack.Screen name="sign-in" />
         </Stack>
