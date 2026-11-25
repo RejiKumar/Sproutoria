@@ -5,6 +5,7 @@ import { announce, feedbackAnnouncement, rewardAnnouncement } from '@/a11y';
 import { ConfettiBurst } from '@/celebration/ConfettiBurst';
 import { FlowerBurst } from '@/celebration/FlowerBurst';
 import { narrate, playCue } from '@/audio';
+import { optionGlyph, spokenOption, usePreReaderStore } from '@/prereader';
 import { encouragementFor } from '@/character/guide';
 import { getHapticsService } from '@/haptics';
 import { CelebrationOverlay } from '@/celebration/CelebrationOverlay';
@@ -412,9 +413,11 @@ function QuestionScene({
       : correct
         ? colors.accentLeaf
         : colors.danger;
+  const preReader = usePreReaderStore((state) => state.enabled);
   useEffect(() => {
-    narrate(prompt);
-  }, [prompt]);
+    // Pre-reader mode always reads the question: the words on screen are not the way in.
+    narrate(prompt, preReader);
+  }, [prompt, preReader]);
 
   return (
     <GlowCard tone={tone}>
@@ -577,6 +580,18 @@ function QuestionOptions({
 }) {
   const [picked, setPicked] = useState<number[]>([]);
   const [textAnswer, setTextAnswer] = useState('');
+  const preReader = usePreReaderStore((state) => state.enabled);
+  const [heardIndex, setHeardIndex] = useState<number | null>(null);
+
+  /** Pre-reader: the first tap says the option aloud, a second tap on it is the answer. */
+  const chooseOne = (option: string, index: number) => {
+    if (!preReader || heardIndex === index) {
+      onSubmit(option);
+      return;
+    }
+    setHeardIndex(index);
+    narrate(spokenOption(option), true);
+  };
 
   if (kind === 'open') {
     return (
@@ -611,9 +626,12 @@ function QuestionOptions({
             <AnswerButton
               key={`${option}:${index}`}
               label={option}
+              glyph={preReader ? optionGlyph(option) : null}
+              hideBadge={preReader}
+              selected={preReader && heardIndex === index}
               index={index}
               disabled={disabled}
-              onPress={() => onSubmit(option)}
+              onPress={() => chooseOne(option, index)}
               testID={`game-option-${index}`}
             />
           )}
@@ -634,6 +652,9 @@ function QuestionOptions({
   }
 
   const toggle = (index: number) => {
+    if (preReader && !picked.includes(index)) {
+      narrate(spokenOption(displayedOptions[index]), true);
+    }
     setPicked((current) =>
       current.includes(index) ? current.filter((entry) => entry !== index) : [...current, index],
     );
@@ -655,6 +676,8 @@ function QuestionOptions({
             <AnswerButton
               key={`${option}:${index}`}
               label={option}
+              glyph={preReader ? optionGlyph(option) : null}
+              hideBadge={preReader}
               index={index}
               selected={selected}
               trailing={selected ? '✓' : null}

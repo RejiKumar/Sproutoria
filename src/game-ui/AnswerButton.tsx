@@ -11,6 +11,10 @@ const BADGES = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
 
 export interface AnswerButtonProps {
   label: string;
+  /** A big picture clue shown before the label (pre-reader mode). */
+  glyph?: string | null;
+  /** Hide the A/B/C badge, which means nothing to a child who cannot read letters yet. */
+  hideBadge?: boolean;
   /** Position index, used for the A/B/C badge like the reference answer tiles. */
   index?: number;
   selected?: boolean;
@@ -31,6 +35,8 @@ export interface AnswerButtonProps {
  */
 export function AnswerButton({
   label,
+  glyph,
+  hideBadge = false,
   index,
   selected = false,
   disabled = false,
@@ -41,7 +47,8 @@ export function AnswerButton({
   accessibilityLabel,
   accessibilityState,
 }: AnswerButtonProps) {
-  const badge = typeof index === 'number' ? (BADGES[index] ?? String(index + 1)) : null;
+  const badge =
+    !hideBadge && typeof index === 'number' ? (BADGES[index] ?? String(index + 1)) : null;
   const tone = selected ? palette.gameGold : palette.gameBlue;
 
   return (
@@ -72,6 +79,11 @@ export function AnswerButton({
           >
             <RNText style={styles.badgeText}>{badge}</RNText>
           </View>
+        ) : null}
+        {glyph ? (
+          <RNText style={styles.glyph} accessibilityElementsHidden importantForAccessibility="no">
+            {glyph}
+          </RNText>
         ) : null}
         <Text variant="heading" style={[styles.label, selected ? styles.labelSelected : undefined]}>
           {label}
@@ -132,6 +144,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '800',
   },
+  glyph: { fontSize: 40, lineHeight: 48, alignSelf: 'center' },
   label: {
     flex: 1,
     // Required for wrapping: a flex child keeps its min-content width unless this is cleared.

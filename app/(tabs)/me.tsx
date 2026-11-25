@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
 import { useAudioSettings } from '@/audio';
+import { usePreReaderStore } from '@/prereader';
 import { useOnboardingStore } from '@/onboarding';
 import { CharacterSprite, characterForAvatar } from '@/character';
 import { selectChildCreations, useCreationStore } from '@/creation';
@@ -50,6 +51,8 @@ export default function MeTab() {
   const creations = useCreationStore(
     useShallow((state) => selectChildCreations(state, activeChildId)),
   );
+  const preReader = usePreReaderStore((state) => state.enabled);
+  const setPreReader = usePreReaderStore((state) => state.setEnabled);
   const replayIntro = useOnboardingStore((state) => state.replay);
   const soundEnabled = useAudioSettings((state) => state.soundEnabled);
   const narrationEnabled = useAudioSettings((state) => state.narrationEnabled);
@@ -258,6 +261,20 @@ export default function MeTab() {
                 onValueChange={setNarrationEnabled}
                 accessibilityLabel="Read questions aloud"
                 testID="toggle-narration"
+              />
+            </View>
+            <View style={styles.teachRow}>
+              <View style={styles.teachInfo}>
+                <Text variant="label">Picture and voice mode</Text>
+                <Text variant="caption" color="textMuted">
+                  For little ones: pictures on answers, and tap to hear before choosing.
+                </Text>
+              </View>
+              <Switch
+                value={preReader}
+                onValueChange={setPreReader}
+                accessibilityLabel="Picture and voice mode"
+                testID="toggle-prereader"
               />
             </View>
           </GlowCard>
