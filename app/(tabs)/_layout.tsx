@@ -1,6 +1,7 @@
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { useOnboardingStore } from '@/onboarding';
 import { colors } from '@/theme/colors';
 import { glowStyle, hexToRgba } from '@/theme/glow';
 import { palette } from '@/theme/palette';
@@ -17,6 +18,12 @@ function TabIcon({ emoji, focused }: { emoji: string; focused: boolean }) {
 }
 
 export default function TabsLayout() {
+  const hydrated = useOnboardingStore((state) => state.hydrated);
+  const completed = useOnboardingStore((state) => state.completed);
+  // First run only: a child who has not met Sprout yet starts at the welcome, never mid-map.
+  if (hydrated && !completed) {
+    return <Redirect href="/welcome" />;
+  }
   return (
     <Tabs
       initialRouteName="world"

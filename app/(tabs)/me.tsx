@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
 import { useAudioSettings } from '@/audio';
+import { useOnboardingStore } from '@/onboarding';
 import { CharacterSprite, characterForAvatar } from '@/character';
 import { selectChildCreations, useCreationStore } from '@/creation';
 import { useContentPack } from '@/data';
@@ -49,6 +50,7 @@ export default function MeTab() {
   const creations = useCreationStore(
     useShallow((state) => selectChildCreations(state, activeChildId)),
   );
+  const replayIntro = useOnboardingStore((state) => state.replay);
   const soundEnabled = useAudioSettings((state) => state.soundEnabled);
   const narrationEnabled = useAudioSettings((state) => state.narrationEnabled);
   const setSoundEnabled = useAudioSettings((state) => state.setSoundEnabled);
@@ -259,6 +261,7 @@ export default function MeTab() {
               />
             </View>
           </GlowCard>
+          <Button label="Meet Sprout again" variant="secondary" onPress={replayIntro} />
         </View>
 
         <View style={styles.section}>

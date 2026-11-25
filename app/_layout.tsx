@@ -27,6 +27,7 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="welcome" options={{ gestureEnabled: false }} />
           <Stack.Screen name="play/[gameId]" />
           <Stack.Screen name="parent" />
           <Stack.Screen name="sign-in" />
