@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 
-const EXPECTED_PACKAGE = 'com.wondersprout.app';
+const EXPECTED_PACKAGE = 'com.sproutoria.app';
 const TARGET = 'android/app/google-services.json';
 
 function fail(message) {

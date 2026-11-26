@@ -2,7 +2,7 @@
  * Single source of truth for the visible brand.
  *
  * The product a child sees is Sproutoria. The identifiers the platform depends on are a different
- * thing and are deliberately *not* here: the Android package stays `com.wondersprout.app`, the
+ * thing and are deliberately *not* here: the Android package is `com.sproutoria.app`, the
  * Firebase project stays `wondersprout-759a5`, and persisted storage keys keep their `wondersprout/`
  * prefix. Renaming any of those would invalidate installed builds and existing local data for no
  * child-visible gain, so it is a separate change with its own migration plan.

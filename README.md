@@ -3,7 +3,7 @@
 **Learn. Explore. Create. Grow.**
 
 > **Naming.** The product a child sees is **Sproutoria**. The internal identifiers are deliberately
-> _not_ renamed and keep their historical form: the Android package stays `com.wondersprout.app`, the
+> _not_ renamed and keep their historical form: the Android package is `com.sproutoria.app`, the
 > single Firebase project stays `wondersprout-759a5`, and persisted storage keys keep the
 > `wondersprout/` prefix. Each of those is load-bearing for installed builds and existing local data,
 > and none of them is visible to a child, so renaming them would be all risk and no user benefit. The

@@ -1,7 +1,7 @@
 # Sproutoria — agent guidance
 
 The visible product is **Sproutoria**; internal identifiers keep their historical form
-(`com.wondersprout.app`, `wondersprout-759a5`, the `wondersprout/` storage prefix). Read the visible
+(`wondersprout-759a5`, the `wondersprout/` storage prefix; the Android package is `com.sproutoria.app`). Read the visible
 name from `src/theme/brand.ts` — never hard-code it. `brand-sources.test.ts` enforces both rules.
 
 Current work: `openspec/changes/sproutoria-world-adventure-v1/` — the Sproutoria reframe (brand,

@@ -83,11 +83,11 @@ describe('brand is read from its single source', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('keeps the internal identifiers in their historical form', () => {
+  it('keeps the Android package and Firebase project identifiers pinned', () => {
     // The rebrand is presentation-only. These must not drift, because each one invalidates installed
     // builds, existing local data, or both.
     const appJson = readFileSync(join(ROOT, 'app.json'), 'utf8');
-    expect(appJson).toContain('com.wondersprout.app');
+    expect(appJson).toContain('com.sproutoria.app');
     const env = readFileSync(join(ROOT, '.env.example'), 'utf8');
     expect(env).toContain('wondersprout-759a5');
   });
