@@ -123,6 +123,9 @@ export function useDeleteChild() {
       await repos.progression.remove(uid, childId);
       await repos.sessions.removeByChild(uid, childId);
       await enqueueChildDelete(repos, uid, childId);
+      if (useParentStore.getState().activeChildId === childId) {
+        useParentStore.getState().setActiveChild(null);
+      }
       requestAppSync();
       return { error: null };
     },

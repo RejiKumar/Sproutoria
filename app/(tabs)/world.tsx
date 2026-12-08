@@ -172,7 +172,8 @@ export default function WorldTab() {
           />
         </View>
 
-        <StreakCard state={streak} goal={goal} />
+        {/* A streak is saved per child, so with none selected the card would promise nothing. */}
+        {activeChildId ? <StreakCard state={streak} goal={goal} /> : null}
         <ReviewCard
           count={dueCount(reviewState, pack!, new Date())}
           onPress={() => router.push('/review')}

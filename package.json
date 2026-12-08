@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "start": "expo start",
+    "eas-build-post-install": "node ./scripts/patch-rive-android-cmake.mjs",
     "android": "expo run:android",
     "lint": "expo lint",
     "format": "prettier --write .",
