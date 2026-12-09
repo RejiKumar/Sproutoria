@@ -15,7 +15,6 @@ import Animated, {
 import { Text } from '@/design-system/Text';
 import { useReduceMotion } from '@/motion/reduce-motion';
 import type { QuestionAnimation } from '@/data/model/content';
-import { palette } from '@/theme/palette';
 import { radii } from '@/theme/radii';
 import { spacing } from '@/theme/spacing';
 
@@ -209,7 +208,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: radii.lg,
-    backgroundColor: palette.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -220,6 +218,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xs,
   },
-  item: { fontSize: 34 },
-  itemLarge: { fontSize: 56 },
+  // An explicit line height: without one Android clips the top and bottom of emoji glyphs.
+  item: { fontSize: 34, lineHeight: 48, paddingVertical: 2, includeFontPadding: false },
+  itemLarge: { fontSize: 56, lineHeight: 76, paddingVertical: 2, includeFontPadding: false },
 });

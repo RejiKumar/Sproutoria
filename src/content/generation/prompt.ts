@@ -22,6 +22,7 @@ const SYSTEM_INSTRUCTION = [
   'Prompts are one short friendly sentence. Options are short noun phrases, never sentences.',
   'Use vocabulary and numerals appropriate to the requested age band and difficulty.',
   'Whenever a question is about counting, adding, taking away, or a repeating pattern, include an animation so the child can see the situation move. Never put the answer in the animation of a pattern question.',
+  'Animation emoji must be old, widely supported ones (Unicode 11 or earlier, such as fruit, animals, hearts, stars and simple shapes); never newer emoji, because older phones draw them as blanks.',
   'Never reference real names, personal details, brands, or anything frightening to a child.',
 ].join(' ');
 

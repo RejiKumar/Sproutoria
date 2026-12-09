@@ -1726,8 +1726,8 @@
       "visual": {
         "animation": {
           "kind": "pulse-sequence",
-          "emoji": "⭕",
-          "sequence": ["⭕", "⬜"]
+          "emoji": "⚪",
+          "sequence": ["⚪", "⬜"]
         }
       }
     },
@@ -1743,8 +1743,8 @@
       "visual": {
         "animation": {
           "kind": "pulse-sequence",
-          "emoji": "🔴",
-          "sequence": ["🔴", "🔵", "🔴"]
+          "emoji": "❤️",
+          "sequence": ["❤️", "💙", "❤️"]
         }
       }
     },
@@ -1876,7 +1876,7 @@
         "animation": {
           "kind": "pulse-sequence",
           "emoji": "⬜",
-          "sequence": ["⬜", "⭕", "⬜", "⭕"]
+          "sequence": ["⬜", "⚪", "⬜", "⚪"]
         }
       }
     },
@@ -1953,8 +1953,8 @@
       "visual": {
         "animation": {
           "kind": "pulse-sequence",
-          "emoji": "🔴",
-          "sequence": ["🔴", "🔵", "🔴", "🔵"]
+          "emoji": "❤️",
+          "sequence": ["❤️", "💙", "❤️", "💙"]
         }
       }
     },
@@ -1980,8 +1980,8 @@
       "visual": {
         "animation": {
           "kind": "pulse-sequence",
-          "emoji": "⭕",
-          "sequence": ["⭕", "⬜", "🔺", "⭕", "⬜"]
+          "emoji": "⚪",
+          "sequence": ["⚪", "⬜", "🔺", "⚪", "⬜"]
         }
       }
     },
@@ -1997,8 +1997,8 @@
       "visual": {
         "animation": {
           "kind": "pulse-sequence",
-          "emoji": "🟢",
-          "sequence": ["🟢", "🟢", "🟡", "🟢", "🟢"]
+          "emoji": "💚",
+          "sequence": ["💚", "💚", "💛", "💚", "💚"]
         }
       }
     },
@@ -2697,7 +2697,7 @@
       "visual": {
         "animation": {
           "kind": "fly-away",
-          "emoji": "🪙",
+          "emoji": "💰",
           "count": 6,
           "away": 4
         }
@@ -3026,8 +3026,8 @@
       "visual": {
         "animation": {
           "kind": "pulse-sequence",
-          "emoji": "🟡",
-          "sequence": ["🟡", "🟣", "🟣", "🟡", "🟣", "🟣"]
+          "emoji": "💛",
+          "sequence": ["💛", "💜", "💜", "💛", "💜", "💜"]
         }
       }
     },
@@ -3128,8 +3128,8 @@
       "visual": {
         "animation": {
           "kind": "pulse-sequence",
-          "emoji": "🪈",
-          "sequence": ["🪈", "🪈", "🔔", "🔔", "🪈", "🪈", "🔔", "🔔"]
+          "emoji": "🎶",
+          "sequence": ["🎶", "🎶", "🔔", "🔔", "🎶", "🎶", "🔔", "🔔"]
         }
       }
     },
@@ -3189,8 +3189,8 @@
       "visual": {
         "animation": {
           "kind": "pulse-sequence",
-          "emoji": "🟡",
-          "sequence": ["🟡", "🟡", "🔵", "🟡", "🟡", "🔵", "🟡"]
+          "emoji": "💛",
+          "sequence": ["💛", "💛", "💙", "💛", "💛", "💙", "💛"]
         }
       }
     },
@@ -3305,7 +3305,7 @@
         "animation": {
           "kind": "pulse-sequence",
           "emoji": "🥁",
-          "sequence": ["🥁", "🪈", "🔔", "🥁", "🪈", "🔔", "🥁", "🪈"]
+          "sequence": ["🥁", "🎶", "🔔", "🥁", "🎶", "🔔", "🥁", "🎶"]
         }
       }
     },
@@ -3395,8 +3395,8 @@
       "visual": {
         "animation": {
           "kind": "pulse-sequence",
-          "emoji": "🟡",
-          "sequence": ["🟡", "🟣", "🔴", "🟢", "🟡", "🟣", "🔴", "🟢"]
+          "emoji": "💛",
+          "sequence": ["💛", "💜", "❤️", "💚", "💛", "💜", "❤️", "💚"]
         }
       }
     },
@@ -5102,8 +5102,8 @@
       "visual": {
         "animation": {
           "kind": "pulse-sequence",
-          "emoji": "🔴",
-          "sequence": ["🔴", "🟢", "🟢", "🟠", "🟠", "🔴", "🟢", "🟢", "🟠", "🟠"]
+          "emoji": "❤️",
+          "sequence": ["❤️", "💚", "💚", "🧡", "🧡", "❤️", "💚", "💚", "🧡", "🧡"]
         }
       }
     },
@@ -5131,7 +5131,7 @@
         "animation": {
           "kind": "pulse-sequence",
           "emoji": "🔺",
-          "sequence": ["🔺", "🔺", "⭕", "🔺", "⭕", "🔺", "🔺", "⭕", "🔺", "⭕"]
+          "sequence": ["🔺", "🔺", "⚪", "🔺", "⚪", "🔺", "🔺", "⚪", "🔺", "⚪"]
         }
       }
     },
@@ -5348,8 +5348,8 @@
       "visual": {
         "animation": {
           "kind": "pulse-sequence",
-          "emoji": "🟡",
-          "sequence": ["🟡", "🟠", "🟠", "🟣", "🟣", "🟣", "🟡", "🟠", "🟠", "🟣", "🟣", "🟣"]
+          "emoji": "💛",
+          "sequence": ["💛", "🧡", "🧡", "💜", "💜", "💜", "💛", "🧡", "🧡", "💜", "💜", "💜"]
         }
       }
     },
