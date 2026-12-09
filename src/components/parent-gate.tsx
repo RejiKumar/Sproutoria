@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { useAuth } from '@/auth/hooks';
+import { BackButton } from '@/design-system/BackButton';
 import { Button } from '@/design-system/Button';
 import { Screen } from '@/design-system/Screen';
 import { Text } from '@/design-system/Text';
@@ -12,6 +13,7 @@ import { spacing } from '@/theme/spacing';
 function GateLoading() {
   return (
     <Screen>
+      <BackButton />
       <View style={styles.center}>
         <Text variant="caption" color="textMuted">
           Loading…
@@ -32,6 +34,7 @@ export function ParentGate({ children }: PropsWithChildren) {
   if (!auth.isSignedIn) {
     return (
       <Screen>
+        <BackButton />
         <View style={styles.center}>
           <Text variant="title">{brand.name}</Text>
           <Text variant="caption" color="textMuted" style={styles.centered}>

@@ -49,6 +49,8 @@ describe('ParentGate', () => {
     );
     expect(screen.getByText('This area is for parents.')).toBeTruthy();
     expect(screen.getByText('Sign in')).toBeTruthy();
+    // A signed-out parent must always have a way out of the gate.
+    expect(screen.getByLabelText('Back')).toBeTruthy();
     expect(screen.queryByText('protected content')).toBeNull();
   });
 

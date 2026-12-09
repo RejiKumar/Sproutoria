@@ -1,19 +1,7 @@
-import { StyleSheet, View } from 'react-native';
-
-import { RoundControl } from '@/game-ui/GameTopBar';
+import { BackControl } from '@/design-system/BackControl';
 import { useGoBack } from '@/navigation/useGoBack';
-import { spacing } from '@/theme/spacing';
 
-/** The round back control used on screens that have no game header of their own. */
+/** Back control for screens that simply return to the previous screen (or the world). */
 export function BackButton() {
-  const goBack = useGoBack();
-  return (
-    <View style={styles.wrap}>
-      <RoundControl glyph="‹" label="Back" onPress={goBack} testID="screen-back" />
-    </View>
-  );
+  return <BackControl onPress={useGoBack()} />;
 }
-
-const styles = StyleSheet.create({
-  wrap: { alignSelf: 'flex-start', marginBottom: spacing.sm },
-});

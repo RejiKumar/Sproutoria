@@ -37,6 +37,7 @@ export function MuseumScreen() {
   if (contentPack.isPending) {
     return (
       <Screen>
+        <BackButton />
         <Text variant="caption" color="textMuted">
           Opening the museum…
         </Text>
@@ -48,6 +49,7 @@ export function MuseumScreen() {
   if (!activeChildId || !pack) {
     return (
       <Screen>
+        <BackButton />
         <EmptyState
           title="No sprout yet"
           message="Choose or add a child profile to visit their Knowledge Museum."

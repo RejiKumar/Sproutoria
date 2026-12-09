@@ -1,3 +1,4 @@
+import { BackControl } from '@/design-system/BackControl';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -60,6 +61,7 @@ export function QuestScreen({ onBack }: { onBack: () => void }) {
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <BackControl onPress={onBack} />
         <Text variant="heading">Quests</Text>
         <Text variant="caption" color="textMuted">
           A quest is something you go and do in the real world. A grown-up checks it before it

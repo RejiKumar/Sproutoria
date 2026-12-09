@@ -1,3 +1,4 @@
+import { BackControl } from '@/design-system/BackControl';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
@@ -35,6 +36,8 @@ export function TeachScreen({ sequenceId, onFinish, onDone }: TeachScreenProps) 
         <EmptyState
           title="No sprout yet"
           message="Choose or add a child profile to teach back what you have learned."
+          actionLabel="Go back"
+          onAction={onDone}
         />
       </Screen>
     );
@@ -59,6 +62,7 @@ export function TeachScreen({ sequenceId, onFinish, onDone }: TeachScreenProps) 
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <BackControl onPress={onDone} />
         <Text variant="heading" testID="teach-title">
           {sequence.title}
         </Text>

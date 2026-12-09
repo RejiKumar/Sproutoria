@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Pressable, Text } from 'react-native';
 
 import { BackButton } from '@/design-system/BackButton';
+import { BackControl } from '@/design-system/BackControl';
 import { useGoBack } from '@/navigation/useGoBack';
 
 const mockBack = jest.fn();
@@ -48,5 +49,13 @@ describe('useGoBack', () => {
     await render(<BackButton />);
     await fireEvent.press(screen.getByLabelText('Back'));
     expect(mockBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets a screen decide what its back control does', async () => {
+    const onPress = jest.fn();
+    await render(<BackControl onPress={onPress} />);
+    await fireEvent.press(screen.getByLabelText('Back'));
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(mockBack).not.toHaveBeenCalled();
   });
 });

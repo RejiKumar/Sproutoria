@@ -1,3 +1,4 @@
+import { BackControl } from '@/design-system/BackControl';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
@@ -66,6 +67,8 @@ export function WorkshopScreen({ onDone }: { onDone?: () => void }) {
               ? 'The workshop could not load right now. Try again in a moment.'
               : 'Choose or add a child profile to make something in the Wonder Workshop.'
           }
+          actionLabel={onDone ? 'Go back' : undefined}
+          onAction={onDone}
         />
       </Screen>
     );
@@ -80,6 +83,7 @@ export function WorkshopScreen({ onDone }: { onDone?: () => void }) {
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {onDone ? <BackControl onPress={onDone} /> : null}
         <Text variant="heading">Wonder Workshop</Text>
         <Text variant="caption" color="textMuted">
           Make something of your own. It stays on your device.
@@ -89,6 +93,8 @@ export function WorkshopScreen({ onDone }: { onDone?: () => void }) {
           <EmptyState
             title="Play first"
             message="Finish a level, then come back to make something from it."
+            actionLabel={onDone ? 'Go back' : undefined}
+            onAction={onDone}
           />
         ) : (
           <>
