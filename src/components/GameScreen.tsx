@@ -4,7 +4,7 @@ import { Image, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react
 import { announce, feedbackAnnouncement, rewardAnnouncement } from '@/a11y';
 import { ConfettiBurst } from '@/celebration/ConfettiBurst';
 import { FlowerBurst } from '@/celebration/FlowerBurst';
-import { narrate, playCue } from '@/audio';
+import { narrate, playCue, stopNarration } from '@/audio';
 import { optionGlyph, spokenOption, usePreReaderStore } from '@/prereader';
 import { encouragementFor } from '@/character/guide';
 import { getHapticsService } from '@/haptics';
@@ -121,6 +121,9 @@ export function GameScreen({
       id: questionId,
       open: !(current.id === questionId && current.open),
     }));
+
+  // Leaving the level (back, done, route change) must silence the read-aloud immediately.
+  useEffect(() => stopNarration, []);
 
   useEffect(() => {
     return () => {
@@ -849,7 +852,7 @@ const styles = StyleSheet.create({
   },
   stackCell: {
     minWidth: 0,
-    flexShrink: 1,
+    flexShrink: 0,
   },
   speakerButton: {
     position: 'absolute',

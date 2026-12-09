@@ -103,11 +103,11 @@ export function AnswerButton({
 
 const styles = StyleSheet.create({
   pressable: {
-    flex: 1,
-    // `minWidth: 0` + `flexShrink: 1` let a long label wrap inside its cell instead of pushing the
-    // row past the screen edge. Without them the intrinsic text width wins and the grid overflows.
+    // Height comes from the content. `flex: 1` here made the tiles collapse on top of each other
+    // when the hint opened and the layout changed. `minWidth: 0` lets a long label wrap in its cell.
     minWidth: 0,
     flexShrink: 1,
+    alignSelf: 'stretch',
     borderRadius: radii.lg,
   },
   tile: {

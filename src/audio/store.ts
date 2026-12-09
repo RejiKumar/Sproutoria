@@ -52,6 +52,11 @@ export function playCue(cue: SoundCue): void {
   }
 }
 
+/** Silences any read-aloud in progress, e.g. when the child leaves the screen. */
+export function stopNarration(): void {
+  void getAudioService().stopSpeaking();
+}
+
 /** Reads text aloud if narration is on. `force` is for an explicit "read to me" tap. */
 export function narrate(text: string, force = false): void {
   if (force || useAudioSettings.getState().narrationEnabled) {
