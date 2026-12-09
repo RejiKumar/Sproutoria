@@ -1,15 +1,27 @@
-export interface ContentPackMeta {
-  version: string;
-  packName: string;
-  locale: string;
-}
-
-export interface ChallengeDefinition {
-  id: string;
-  kind: string;
-}
-
-export interface ContentPack {
-  meta: ContentPackMeta;
-  challenges: ChallengeDefinition[];
-}
+export type {
+  AchievementDefinition,
+  AssetDefinition,
+  AssetKind,
+  CharacterDefinition,
+  ContentPack,
+  ContentPackMeta,
+  GameDefinition,
+  GameKind,
+  LevelDefinition,
+  QuestionDefinition,
+  QuestionKind,
+  RewardDefinition,
+  RewardKind,
+  SkillDefinition,
+  SkillKey,
+  WorldDefinition,
+  WorldItemDefinition,
+} from '@/data/model/content';
+export {
+  SKILL_KEYS,
+  GAME_KINDS,
+  QUESTION_KINDS,
+  REWARD_KINDS,
+  ASSET_KINDS,
+  SUPPORTED_SCHEMA_VERSION,
+} from '@/data/model/content';

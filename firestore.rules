@@ -1,0 +1,23 @@
+rules_version = '2';
+
+// WonderSprout — least-privilege Firestore rules (Stage 18).
+//
+// Scope: a signed-in parent may only access data beneath their own
+// `parents/{uid}` document tree. Every other path is denied by default.
+// Child profiles, progression, and sessions sync under the parent's uid
+// (see src/sync/cloudGateway.ts); no collection is world-readable.
+//
+// Deployment and end-to-end rule tests join the credentialed release stage;
+// this file is the source of truth for the security boundary.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /parents/{uid}/{document=**} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == uid;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

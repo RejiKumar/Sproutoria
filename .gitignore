@@ -38,12 +38,19 @@ yarn-error.*
 # release credentials - never commit
 /keystores
 service-account*.json
-firebase*.json
+firebase-adminsdk*.json
+!firebase.json
+google-services.json
 *.keystore
 *.keystore.jks
 
 # typescript
 *.tsbuildinfo
+
+# ide + local logs
+.idea/
+.vscode/
+*.log
 
 example
 

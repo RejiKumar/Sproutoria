@@ -43,6 +43,8 @@ jobs:
         run: npm run test
       - name: Format check
         run: npm run format:check
+      - name: Security audit
+        run: npm run security:check
 
       - name: Read version and build number
         run: |
@@ -53,16 +55,24 @@ jobs:
       - name: Validate QA environment
         env:
           EXPO_PUBLIC_APP_ENV: qa
-          EXPO_PUBLIC_FIREBASE_API_KEY: ${{ secrets.QA_FIREBASE_API_KEY }}
-          EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ secrets.QA_FIREBASE_AUTH_DOMAIN }}
-          EXPO_PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.QA_FIREBASE_PROJECT_ID }}
-          EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ secrets.QA_FIREBASE_STORAGE_BUCKET }}
-          EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.QA_FIREBASE_MESSAGING_SENDER_ID }}
-          EXPO_PUBLIC_FIREBASE_APP_ID: ${{ secrets.QA_FIREBASE_APP_ID }}
+          EXPO_PUBLIC_FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ secrets.FIREBASE_AUTH_DOMAIN }}
+          EXPO_PUBLIC_FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ secrets.FIREBASE_STORAGE_BUCKET }}
+          EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.FIREBASE_MESSAGING_SENDER_ID }}
+          EXPO_PUBLIC_FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
         run: npm run validate:env -- qa
 
       - name: Prebuild Android project
         run: npx expo prebuild --platform android --no-install --clean
+
+      - name: Sync Google Services config (single production Firebase backend)
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: node scripts/sync-google-services.mjs
+
+      - name: Patch Rive Android CMake (libc++ link fix)
+        run: node scripts/patch-rive-android-cmake.mjs
 
       - name: Apply release signing config
         env:

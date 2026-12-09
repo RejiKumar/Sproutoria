@@ -1,31 +1,43 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
-let mockAppEnv: 'qa' | 'prod' = 'qa';
 let mockConfigured = false;
+let mockNativeRegistered = true;
 
 jest.mock('@/config/env', () => ({
   env: {
     firebase: {
       apiKey: 'test-api-key',
-      authDomain: 'wondersprout-qa.firebaseapp.com',
-      projectId: 'wondersprout-qa',
-      storageBucket: 'wondersprout-qa.appspot.com',
+      authDomain: 'wondersprout-759a5.firebaseapp.com',
+      projectId: 'wondersprout-759a5',
+      storageBucket: 'wondersprout-759a5.firebasestorage.app',
       messagingSenderId: 'test-sender',
       appId: 'test-app-id',
-    },
-    get isQa() {
-      return mockAppEnv === 'qa';
     },
   },
   isFirebaseConfigured: () => mockConfigured,
 }));
 
-jest.mock('firebase/app', () => ({
-  initializeApp: jest.fn(() => ({ name: 'test-firebase-app' })),
+jest.mock('@react-native-firebase/app', () => ({
+  getApp: () => {
+    if (!mockNativeRegistered) {
+      throw new Error('No Firebase App registered');
+    }
+    return { name: '[DEFAULT]' };
+  },
+}));
+
+jest.mock('@react-native-firebase/auth', () => ({
+  getAuth: jest.fn(() => ({ name: 'test-auth' })),
+}));
+
+jest.mock('@react-native-firebase/firestore', () => ({
+  getFirestore: jest.fn(() => ({ name: 'test-firestore' })),
 }));
 
 type FirebaseModule = {
-  getFirebaseApp: () => unknown;
+  getFirebaseApp: () => { name: string } | null;
+  getAuthOrNull: () => unknown;
+  getFirestoreOrNull: () => unknown;
 };
 
 function loadFresh(): FirebaseModule {
@@ -37,29 +49,34 @@ function loadFresh(): FirebaseModule {
   return loaded;
 }
 
-describe('guarded firebase initializer', () => {
+describe('guarded single-backend firebase initializer', () => {
   afterEach(() => {
-    mockAppEnv = 'qa';
     mockConfigured = false;
+    mockNativeRegistered = true;
   });
 
-  it('returns null and never throws when required config is missing', () => {
+  it('returns null and never throws when required env config is missing', () => {
     mockConfigured = false;
-    const { getFirebaseApp } = loadFresh();
+    const { getFirebaseApp, getAuthOrNull, getFirestoreOrNull } = loadFresh();
     expect(getFirebaseApp()).toBeNull();
+    expect(getAuthOrNull()).toBeNull();
+    expect(getFirestoreOrNull()).toBeNull();
   });
 
-  it('returns an app handle when required config is present and the env is QA', () => {
+  it('resolves the single production backend once configured and natively wired', () => {
     mockConfigured = true;
-    mockAppEnv = 'qa';
-    const { getFirebaseApp } = loadFresh();
+    const { getFirebaseApp, getAuthOrNull, getFirestoreOrNull } = loadFresh();
     expect(getFirebaseApp()).not.toBeNull();
+    expect(getAuthOrNull()).not.toBeNull();
+    expect(getFirestoreOrNull()).not.toBeNull();
   });
 
-  it('stays inert for a configured prod environment in stage 01 (prod backend deferred)', () => {
+  it('stays null and never throws when the native app is not registered', () => {
     mockConfigured = true;
-    mockAppEnv = 'prod';
-    const { getFirebaseApp } = loadFresh();
+    mockNativeRegistered = false;
+    const { getFirebaseApp, getAuthOrNull, getFirestoreOrNull } = loadFresh();
     expect(getFirebaseApp()).toBeNull();
+    expect(getAuthOrNull()).toBeNull();
+    expect(getFirestoreOrNull()).toBeNull();
   });
 });

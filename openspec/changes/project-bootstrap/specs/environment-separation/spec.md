@@ -1,41 +1,60 @@
 ## Purpose
 
-Guarantees that QA and production WonderSprout builds operate against fully separate Firebase environments with explicit, build-time-validated environment selection and fail-safe behavior, so the two environments can never cross-connect.
+Guarantees that QA and production WonderSprout builds are unambiguous, build-time-validated build shells over a single production Firebase backend, with fail-safe label validation and no cross-build configuration leakage.
 
 ## ADDED Requirements
 
-### Requirement: Separate QA and PROD Firebase environments
-The project SHALL define two distinct environments, QA and PROD, each backed by its own Firebase environment/project with its own application configuration. Environment separation SHALL NOT be simulated by changing collections or namespaces inside a single Firebase project.
+### Requirement: One production Firebase backend for all builds
 
-#### Scenario: Distinct projects per environment
+The project SHALL use exactly one Firebase project — the production backend — for every build. Splitting Firebase by build label (QA versus PROD) SHALL NOT exist, and separation SHALL NOT be simulated by changing collections or namespaces inside the single project.
+
+#### Scenario: QA and PROD builds share the backend
+
 - **WHEN** a QA build and a PROD build are produced
-- **THEN** each references its own Firebase environment with distinct project identifiers and configuration
+- **THEN** both reference the same Firebase project and its single application configuration
 
-### Requirement: Explicit environment selection with build-time validation
-The selected environment SHALL be explicit and SHALL be validated by the build process; missing or mismatched configuration SHALL fail the build safely rather than falling back silently.
+### Requirement: Explicit build-shell selection with build-time validation
+
+The build shell (QA or PROD) SHALL be explicit and SHALL be validated by the build process; missing or mismatched configuration SHALL fail the build safely rather than falling back silently.
 
 #### Scenario: PROD build with incomplete configuration
-- **WHEN** a PROD build runs without complete production configuration
-- **THEN** the build fails safely and does not fall back to QA configuration
 
-#### Scenario: Environment label mismatch
-- **WHEN** the resolved app-environment label does not match the environment the build was launched for
+- **WHEN** a PROD build runs without complete production configuration
+- **THEN** the build fails safely and does not fall back to the QA shell
+
+#### Scenario: Build-shell label mismatch
+
+- **WHEN** the resolved app-environment label does not match the build shell the build was launched for
 - **THEN** the build fails and reports the mismatch
 
-### Requirement: Environments never cross-connect
-QA builds SHALL never connect to production Firebase resources, and PROD builds SHALL never connect to QA Firebase resources.
+### Requirement: Single project id enforced for both shells
 
-#### Scenario: Cross-environment connection blocked before output
-- **WHEN** a QA build is attempted with production configuration values (or vice versa)
+Every build SHALL carry Firebase configuration whose `projectId` equals the single production project identifier (`wondersprout-759a5`); any other project id SHALL fail validation before any installable output is produced.
+
+#### Scenario: Wrong project id rejected
+
+- **WHEN** a build is attempted with Firebase values for a project other than the production project
 - **THEN** validation rejects the build before any installable output is produced
 
-### Requirement: Local development selects QA
-Local development SHALL target the QA environment by default; using production configuration locally SHALL be an explicit, documented, deliberate action.
+### Requirement: QA never publishes, promotes, or merges to prod
 
-#### Scenario: Default local environment
+The QA build shell SHALL be a testing/release-validation artifact only: it SHALL never publish to Google Play, SHALL never be promoted automatically, and SHALL never merge to `prod`. Automatic promotion or merge SHALL NOT exist.
+
+#### Scenario: QA build does not publish
+
+- **WHEN** a QA release build is produced and a QA APK is installed
+- **THEN** the QA build never publishes to Google Play, never promotes, and never merges to `prod`
+
+### Requirement: Local development selects QA shell
+
+Local development SHALL target the QA build shell by default; overriding the local label is explicit, documented, and deliberate.
+
+#### Scenario: Default local shell
+
 - **WHEN** a developer runs the app locally with default settings
-- **THEN** the app resolves the QA environment configuration
+- **THEN** the app resolves the QA build-shell label
 
 #### Scenario: Explicit production local run
-- **WHEN** a developer explicitly selects production configuration for a local run
-- **THEN** the environment label and validation path confirm the selection before the app starts
+
+- **WHEN** a developer explicitly selects the production label for a local run
+- **THEN** the label and validation path confirm the selection before the app starts
