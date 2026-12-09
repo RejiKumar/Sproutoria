@@ -10,6 +10,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { useShallow } from 'zustand/react/shallow';
 
+import { DeleteAccount } from '@/account/DeleteAccountSection';
 import { useAuth, useAuthActions } from '@/auth';
 import { ParentControls } from '@/controls';
 import { avatarMeta } from '@/child';
@@ -358,6 +359,7 @@ export default function ParentHomeScreen() {
           <ParentShop />
           <ParentReminders />
           <PrivacyCenter />
+          <DeleteAccount />
         </ScrollView>
       </Screen>
     </ParentGate>
