@@ -36,6 +36,12 @@ export const GENERATION_RESPONSE_SCHEMA = {
             description:
               'The correct option, copied exactly from options. Omit only for the "open" kind.',
           },
+          correctAnswers: {
+            type: 'array',
+            items: { type: 'string' },
+            description:
+              'pick-many only: every correct option, copied exactly from options. Include at least one wrong option in options that is NOT listed here, or the question is trivial.',
+          },
           hint: {
             type: 'string',
             description: 'Optional short parent hint. Omit when not useful.',

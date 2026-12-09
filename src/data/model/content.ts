@@ -218,6 +218,11 @@ export interface QuestionDefinition {
   kind: QuestionKind;
   prompt: string;
   options?: string[];
+  /**
+   * pick-many only: the correct subset of `options`. Every other option is a wrong choice the child
+   * must leave out. Omitted means every option is correct (the original, distractor-free form).
+   */
+  answers?: string[];
   visual?: QuestionVisualDefinition;
   /** Short parent/player hint revealed on demand to help solve the question. */
   hint?: string;

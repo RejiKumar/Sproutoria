@@ -649,3 +649,34 @@ describe('validateContentPack', () => {
     }
   });
 });
+
+describe('pick-many answers', () => {
+  function withQuestion(extra: Record<string, unknown>) {
+    const pack = basePack();
+    pack.games = [{ id: 'g', kind: 'science-lab', name: 'Lab', skillIds: [] }];
+    pack.questions = [
+      {
+        id: 'q-1',
+        gameId: 'g',
+        order: 1,
+        kind: 'pick-many',
+        prompt: 'Pick all the living things.',
+        options: ['tree', 'rock', 'bird'],
+        ...extra,
+      } as never,
+    ];
+    return pack;
+  }
+
+  it('accepts a correct subset of the options', () => {
+    expect(validateContentPack(withQuestion({ answers: ['tree', 'bird'] })).ok).toBe(true);
+  });
+
+  it('rejects answers that are not options, are empty, or sit on another kind', () => {
+    expect(validateContentPack(withQuestion({ answers: ['cloud'] })).ok).toBe(false);
+    expect(validateContentPack(withQuestion({ answers: [] })).ok).toBe(false);
+    expect(validateContentPack(withQuestion({ kind: 'pick-one', answers: ['tree'] })).ok).toBe(
+      false,
+    );
+  });
+});

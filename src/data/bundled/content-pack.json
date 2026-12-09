@@ -2439,8 +2439,9 @@
       "order": 1,
       "kind": "pick-many",
       "prompt": "Pick all the things that are living.",
-      "options": ["tree", "bird", "flower"],
-      "hint": "Living things grow and need food and water."
+      "options": ["tree", "rock", "bird", "toy car", "flower"],
+      "hint": "Living things grow and need food and water.",
+      "answers": ["tree", "bird", "flower"]
     },
     {
       "id": "q-science-lab-1-2",
@@ -2469,8 +2470,9 @@
       "order": 1,
       "kind": "pick-many",
       "prompt": "Pick all the things that fly.",
-      "options": ["bird", "plane", "butterfly"],
-      "hint": "They all have things in the sky."
+      "options": ["bird", "car", "plane", "fish", "butterfly"],
+      "hint": "They all have things in the sky.",
+      "answers": ["bird", "plane", "butterfly"]
     },
     {
       "id": "q-science-lab-2-2",
@@ -2499,8 +2501,9 @@
       "order": 1,
       "kind": "pick-many",
       "prompt": "Pick all the things you can see in the sky.",
-      "options": ["sun", "moon", "bird"],
-      "hint": "Look up during the day and at night."
+      "options": ["sun", "fish", "moon", "tree", "bird"],
+      "hint": "Look up during the day and at night.",
+      "answers": ["sun", "moon", "bird"]
     },
     {
       "id": "q-science-lab-3-2",
@@ -2529,8 +2532,9 @@
       "order": 1,
       "kind": "pick-many",
       "prompt": "Pick all the things that can swim.",
-      "options": ["fish", "duck", "frog"],
-      "hint": "They all like the pond."
+      "options": ["fish", "rock", "duck", "shoe", "frog"],
+      "hint": "They all like the pond.",
+      "answers": ["fish", "duck", "frog"]
     },
     {
       "id": "q-science-lab-4-2",
@@ -2559,8 +2563,9 @@
       "order": 1,
       "kind": "pick-many",
       "prompt": "Pick all the things that are round.",
-      "options": ["ball", "sun", "orange"],
-      "hint": "They roll, glow, or bounce."
+      "options": ["ball", "box", "sun", "book", "orange"],
+      "hint": "They roll, glow, or bounce.",
+      "answers": ["ball", "sun", "orange"]
     },
     {
       "id": "q-science-lab-5-2",
@@ -4222,8 +4227,9 @@
       "order": 1,
       "kind": "pick-many",
       "prompt": "Pick all the things that give light.",
-      "options": ["sun", "lamp", "candle"],
-      "hint": "They all make things bright."
+      "options": ["sun", "pillow", "lamp", "rock", "candle"],
+      "hint": "They all make things bright.",
+      "answers": ["sun", "lamp", "candle"]
     },
     {
       "id": "q-science-lab-6-2",
@@ -4272,8 +4278,9 @@
       "order": 1,
       "kind": "pick-many",
       "prompt": "Pick all the things that are made of metal.",
-      "options": ["key", "coin", "fork"],
-      "hint": "They feel hard and cold."
+      "options": ["key", "paper", "coin", "sock", "fork"],
+      "hint": "They feel hard and cold.",
+      "answers": ["key", "coin", "fork"]
     },
     {
       "id": "q-science-lab-7-2",
@@ -4322,8 +4329,9 @@
       "order": 1,
       "kind": "pick-many",
       "prompt": "Pick all the things that float on water.",
-      "options": ["leaf", "cork", "feather"],
-      "hint": "They are light."
+      "options": ["leaf", "stone", "cork", "key", "feather"],
+      "hint": "They are light.",
+      "answers": ["leaf", "cork", "feather"]
     },
     {
       "id": "q-science-lab-8-2",
@@ -4372,8 +4380,9 @@
       "order": 1,
       "kind": "pick-many",
       "prompt": "Pick all the insects.",
-      "options": ["ant", "bee", "ladybug"],
-      "hint": "Insects have six legs."
+      "options": ["ant", "spider", "bee", "frog", "ladybug"],
+      "hint": "Insects have six legs.",
+      "answers": ["ant", "bee", "ladybug"]
     },
     {
       "id": "q-science-lab-9-2",
@@ -4422,8 +4431,9 @@
       "order": 1,
       "kind": "pick-many",
       "prompt": "Pick all the things that need electricity.",
-      "options": ["lamp", "TV", "fridge"],
-      "hint": "You plug them in."
+      "options": ["lamp", "candle", "TV", "pencil", "fridge"],
+      "hint": "You plug them in.",
+      "answers": ["lamp", "TV", "fridge"]
     },
     {
       "id": "q-science-lab-10-2",
@@ -4472,8 +4482,9 @@
       "order": 1,
       "kind": "pick-many",
       "prompt": "Pick all the parts of a plant.",
-      "options": ["root", "stem", "leaf"],
-      "hint": "They all help it grow."
+      "options": ["root", "wing", "stem", "paw", "leaf"],
+      "hint": "They all help it grow.",
+      "answers": ["root", "stem", "leaf"]
     },
     {
       "id": "q-science-lab-11-2",
@@ -4522,8 +4533,9 @@
       "order": 1,
       "kind": "pick-many",
       "prompt": "Pick all the planets.",
-      "options": ["Earth", "Mars", "Venus"],
-      "hint": "They travel around the Sun."
+      "options": ["Earth", "Sun", "Mars", "Moon", "Venus"],
+      "hint": "They travel around the Sun.",
+      "answers": ["Earth", "Mars", "Venus"]
     },
     {
       "id": "q-science-lab-12-2",
@@ -6339,8 +6351,9 @@
       "order": 1,
       "kind": "pick-many",
       "prompt": "Pick all the things that are mammals.",
-      "options": ["dog", "whale", "bat"],
-      "hint": "They have fur or hair and feed milk to babies."
+      "options": ["dog", "shark", "whale", "eagle", "bat"],
+      "hint": "They have fur or hair and feed milk to babies.",
+      "answers": ["dog", "whale", "bat"]
     },
     {
       "id": "q-science-lab-13-2",
@@ -6389,8 +6402,9 @@
       "order": 1,
       "kind": "pick-many",
       "prompt": "Pick all the things that are liquids.",
-      "options": ["water", "milk", "juice"],
-      "hint": "They flow and take the shape of a cup."
+      "options": ["water", "rock", "milk", "sand", "juice"],
+      "hint": "They flow and take the shape of a cup.",
+      "answers": ["water", "milk", "juice"]
     },
     {
       "id": "q-science-lab-14-2",
@@ -6439,8 +6453,9 @@
       "order": 1,
       "kind": "pick-many",
       "prompt": "Pick all the senses.",
-      "options": ["sight", "touch", "taste"],
-      "hint": "They help us explore the world."
+      "options": ["sight", "sleep", "touch", "running", "taste"],
+      "hint": "They help us explore the world.",
+      "answers": ["sight", "touch", "taste"]
     },
     {
       "id": "q-science-lab-15-2",
@@ -6489,8 +6504,9 @@
       "order": 1,
       "kind": "pick-many",
       "prompt": "Pick all the things that are renewable energy.",
-      "options": ["sun", "wind", "water"],
-      "hint": "They never run out."
+      "options": ["sun", "coal", "wind", "oil", "water"],
+      "hint": "They never run out.",
+      "answers": ["sun", "wind", "water"]
     },
     {
       "id": "q-science-lab-16-2",
@@ -6539,8 +6555,9 @@
       "order": 1,
       "kind": "pick-many",
       "prompt": "Pick all the things that are in the water cycle.",
-      "options": ["evaporation", "clouds", "rain"],
-      "hint": "Water goes round and round."
+      "options": ["evaporation", "volcano", "clouds", "earthquake", "rain"],
+      "hint": "Water goes round and round.",
+      "answers": ["evaporation", "clouds", "rain"]
     },
     {
       "id": "q-science-lab-17-2",
@@ -6589,8 +6606,9 @@
       "order": 1,
       "kind": "pick-many",
       "prompt": "Pick all the things that are conductors of electricity.",
-      "options": ["copper", "iron", "silver"],
-      "hint": "They are metals."
+      "options": ["copper", "rubber", "iron", "wood", "silver"],
+      "hint": "They are metals.",
+      "answers": ["copper", "iron", "silver"]
     },
     {
       "id": "q-science-lab-18-2",
@@ -6639,8 +6657,9 @@
       "order": 1,
       "kind": "pick-many",
       "prompt": "Pick all the states of matter.",
-      "options": ["solid", "liquid", "gas"],
-      "hint": "Ice, water and steam."
+      "options": ["solid", "color", "liquid", "sound", "gas"],
+      "hint": "Ice, water and steam.",
+      "answers": ["solid", "liquid", "gas"]
     },
     {
       "id": "q-science-lab-19-2",
@@ -6689,8 +6708,9 @@
       "order": 1,
       "kind": "pick-many",
       "prompt": "Pick all the layers of the Earth.",
-      "options": ["crust", "mantle", "core"],
-      "hint": "From outside to the middle."
+      "options": ["crust", "clouds", "mantle", "ocean", "core"],
+      "hint": "From outside to the middle.",
+      "answers": ["crust", "mantle", "core"]
     },
     {
       "id": "q-science-lab-20-2",

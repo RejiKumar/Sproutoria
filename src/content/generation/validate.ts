@@ -191,6 +191,20 @@ function validateOptions(
     add(reasons, 'correct_answer_not_in_options', String(correctAnswer));
   }
 
+  if (raw.correctAnswers !== undefined) {
+    const list = raw.correctAnswers;
+    const optionList = Array.isArray(options) ? (options as unknown[]) : [];
+    if (
+      kind !== 'pick-many' ||
+      !Array.isArray(list) ||
+      list.length === 0 ||
+      list.length >= optionList.length ||
+      !list.every((entry) => typeof entry === 'string' && optionList.includes(entry))
+    ) {
+      add(reasons, 'correct_answer_not_in_options', 'correctAnswers');
+    }
+  }
+
   if (correctAnswer !== undefined && correctAnswer !== null && !isNonEmptyString(correctAnswer)) {
     add(reasons, 'empty_string', 'correctAnswer');
   }
@@ -313,6 +327,9 @@ export function toQuestionFragments(
         : {}),
       ...(typeof question.explanation === 'string' && question.explanation.trim().length > 0
         ? { explanation: question.explanation }
+        : {}),
+      ...(kind === 'pick-many' && Array.isArray(question.correctAnswers)
+        ? { answers: question.correctAnswers.filter((a): a is string => typeof a === 'string') }
         : {}),
       ...(question.animation !== undefined
         ? { visual: { animation: question.animation as QuestionAnimation } }

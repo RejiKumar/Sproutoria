@@ -16,6 +16,8 @@ export interface WorldMapProps {
 }
 
 const TILE = 46;
+/** Wide enough for a whole word per line, so names like "Welcome Gateway" never split mid-word. */
+const TILE_SLOT = 96;
 
 const ZONE_EMOJI: Record<string, string> = {
   meadow: '🌿',
@@ -189,7 +191,7 @@ const styles = StyleSheet.create({
   },
   tileWrap: {
     alignItems: 'center',
-    width: TILE + spacing.sm,
+    width: TILE_SLOT,
     gap: spacing.xxs,
   },
   tile: {
@@ -214,6 +216,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
   tileLabel: {
-    maxWidth: TILE + spacing.sm,
+    maxWidth: TILE_SLOT,
+    textAlign: 'center',
   },
 });

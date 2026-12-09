@@ -797,7 +797,7 @@ npm run content:generate -- --game game-monster-count --level 11 --count 5
 npm run content:generate -- --game game-monster-count --level 11 --count 5 --dry-run
 ```
 
-- Default model is `gemini-2.5-flash-lite`; override with `GEMINI_MODEL`.
+- Default model is `gemini-3.5-flash-lite`; override with `GEMINI_MODEL`.
 - `--count` is capped at 20 and the pack's own game/level/kind/age-band are validated _before_ the key
   is even read, so a typo is reported offline.
 - Every generated question is validated: required fields, known kind, known game, level in range, prompt

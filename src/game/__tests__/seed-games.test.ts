@@ -11,7 +11,7 @@ function correctAnswer(question: QuestionDefinition): unknown {
     case 'pick-one':
       return question.options?.[0];
     case 'pick-many':
-      return question.options;
+      return question.answers ?? question.options;
     case 'sequence':
       return question.options;
     case 'match':

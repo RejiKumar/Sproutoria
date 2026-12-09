@@ -62,6 +62,18 @@ describe('evaluateAnswer', () => {
     expect(evaluateAnswer(question('pick-many', options), ['star'])).toEqual({ correct: false });
   });
 
+  it('pick-many with answers: only the right subset is correct, distractors must be left out', () => {
+    const q: QuestionDefinition = {
+      ...question('pick-many', ['tree', 'rock', 'bird', 'toy']),
+      answers: ['tree', 'bird'],
+    };
+    expect(evaluateAnswer(q, ['bird', 'tree'])).toEqual({ correct: true });
+    expect(evaluateAnswer(q, ['tree', 'bird', 'rock'])).toEqual({ correct: false });
+    expect(evaluateAnswer(q, ['tree'])).toEqual({ correct: false });
+    // Selecting everything is no longer enough.
+    expect(evaluateAnswer(q, ['tree', 'rock', 'bird', 'toy'])).toEqual({ correct: false });
+  });
+
   it('sequence correct in exact order only', () => {
     const options = ['first', 'second', 'third'];
     expect(evaluateAnswer(question('sequence', options), ['first', 'second', 'third'])).toEqual({

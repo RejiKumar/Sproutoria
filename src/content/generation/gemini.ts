@@ -13,7 +13,7 @@ export const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta
  * Lightweight, cost-conscious model with structured-output support. Override with `GEMINI_MODEL`
  * so the fleet can move without a code change.
  */
-export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash-lite';
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 export const GENERATION_TEMPERATURE = 0.7;
 

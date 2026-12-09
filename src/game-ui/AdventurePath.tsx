@@ -35,6 +35,8 @@ export interface AdventurePathProps {
 const NODE = 62;
 const NODE_SLOT_WIDTH = 140;
 const STEP = 108;
+/** Room under the last node for its two label lines, so they are never cut off. */
+const LABEL_ROOM = 76;
 const AMPLITUDE = 0.28;
 
 /**
@@ -48,15 +50,15 @@ export function AdventurePath({
   onPressNode,
   testID = 'adventure-path',
 }: AdventurePathProps) {
-  const size = useLayoutSize(320, Math.max(280, nodes.length * STEP));
+  const size = useLayoutSize(320, Math.max(280, nodes.length * STEP) + LABEL_ROOM);
   const width = size.width;
-  const height = Math.max(280, nodes.length * STEP);
+  const height = Math.max(280, nodes.length * STEP) + LABEL_ROOM;
 
   const points = useMemo(() => {
     const center = width / 2;
     const amplitude = width * AMPLITUDE;
     const top = NODE / 2 + (mascot ? 58 : 12);
-    const usable = height - top - NODE / 2;
+    const usable = height - LABEL_ROOM - top - NODE / 2;
     const step = nodes.length > 1 ? usable / (nodes.length - 1) : 0;
     return nodes.map((node, index) => ({
       id: node.id,

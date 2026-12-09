@@ -18,7 +18,8 @@ export function normalizeAnswer(answer: unknown): NormalizedAnswer {
 /**
  * Question-kind contract (data-driven, no per-question logic in UI):
  * - pick-one: options[0] is the correct choice; exactly one submitted value.
- * - pick-many: submitted set must equal the full options set.
+ * - pick-many: submitted set must equal `answers` (the correct subset of options), or the full
+ *   options set when `answers` is omitted. Options outside `answers` are distractors.
  * - sequence: submitted order must equal options order.
  * - match: options are canonical pairs "left=right"; submitted pairs are
  *   orientation-independent ("left=right" or "right=left").
@@ -35,7 +36,9 @@ export function evaluateAnswer(
     case 'pick-one':
       return { correct: given.length === 1 && given[0] === expected[0] };
     case 'pick-many':
-      return { correct: sameSet(given, expected) };
+      return {
+        correct: sameSet(given, normalizeAnswer(question.answers ?? question.options ?? [])),
+      };
     case 'sequence':
       return { correct: sameOrder(given, expected) };
     case 'match':

@@ -443,6 +443,21 @@ export function validateContentPack(pack: unknown): ContentPackValidationResult 
           }
         }
       }
+      if (question.answers !== undefined) {
+        const options = Array.isArray(question.options) ? question.options : [];
+        const answers = question.answers as unknown;
+        if (
+          question.kind !== 'pick-many' ||
+          !Array.isArray(answers) ||
+          answers.length === 0 ||
+          !answers.every((entry) => typeof entry === 'string' && options.includes(entry))
+        ) {
+          errors.push({
+            path: `questions.${questionId}.answers`,
+            message: `Question ${questionId} answers must be a non-empty subset of its options, and only a pick-many question may have them.`,
+          });
+        }
+      }
       if (
         question.explanation !== undefined &&
         (typeof question.explanation !== 'string' || question.explanation.trim().length === 0)

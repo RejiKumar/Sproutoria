@@ -1,8 +1,8 @@
 # Sproutoria Privacy Policy
 
-**Effective date:** [DATE]
-**Developer:** [LEGAL NAME OF DEVELOPER OR COMPANY]
-**Contact:** [PRIVACY CONTACT EMAIL]
+**Effective date:** 9 December 2026
+**Developer:** Reji Kumar
+**Contact:** reji.kr@inapp.com
 
 Sproutoria is a learning app for children. A parent or guardian sets it up. This policy explains what
 the app stores, where it goes, and how to delete it.
@@ -71,7 +71,7 @@ child without a parent's consent, contact us and we will delete it.
 
 - **Delete everything:** open the parent area and choose **Delete my account**. This removes your
   account, child profiles, progress and session records.
-- **Without the app:** email [PRIVACY CONTACT EMAIL] from your account's address with the subject
+- **Without the app:** email reji.kr@inapp.com from your account's address with the subject
   "Delete my Sproutoria account". We will delete it within 30 days.
 - **Delete one child:** removing a child profile deletes the profile. Some of that child's past
   progress and session records stay in your account until you delete the account, or until you ask us

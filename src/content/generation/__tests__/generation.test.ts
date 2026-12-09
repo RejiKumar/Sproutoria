@@ -335,7 +335,7 @@ describe('generateQuestions', () => {
       context: { knownGameIds: context.knownGameIds, maxLevelOrder: 12 },
       call: { apiKey: 'k', fetchImpl },
     });
-    expect(result).toMatchObject({ ok: true, model: 'gemini-2.5-flash-lite' });
+    expect(result).toMatchObject({ ok: true, model: 'gemini-3.5-flash-lite' });
     expect(result.ok && result.questions).toHaveLength(1);
   });
 
@@ -425,5 +425,34 @@ describe('generated animations', () => {
       { order: 1, levelId: 'level-count-1' },
     ]);
     expect(fragment?.visual).toBeUndefined();
+  });
+});
+
+describe('generated pick-many answers', () => {
+  const many = (extra: Record<string, unknown>) =>
+    goodQuestion({
+      kind: 'pick-many',
+      options: ['tree', 'rock', 'bird'],
+      correctAnswer: undefined,
+      ...extra,
+    });
+
+  it('keeps the correct subset as answers on the published question', () => {
+    expect(reasonsFor(many({ correctAnswers: ['tree', 'bird'] }))).toEqual([]);
+    const [fragment] = toQuestionFragments(
+      [many({ correctAnswers: ['tree', 'bird'] })],
+      { ...request, kind: 'pick-many' },
+      [{ order: 1, levelId: 'level-count-1' }],
+    );
+    expect(fragment?.answers).toEqual(['tree', 'bird']);
+  });
+
+  it('rejects answers outside the options, or a question with no wrong choice', () => {
+    expect(reasonsFor(many({ correctAnswers: ['cloud'] }))).toContain(
+      'correct_answer_not_in_options',
+    );
+    expect(reasonsFor(many({ correctAnswers: ['tree', 'rock', 'bird'] }))).toContain(
+      'correct_answer_not_in_options',
+    );
   });
 });
