@@ -181,7 +181,29 @@ export interface LevelDefinition {
   subskill?: string;
 }
 
+export const QUESTION_ANIMATION_KINDS = ['pop-in', 'fly-away', 'pulse-sequence', 'bounce'] as const;
+export type QuestionAnimationKind = (typeof QUESTION_ANIMATION_KINDS)[number];
+
+/** Largest group an animation may show; the stage cannot draw more legibly on a phone. */
+export const MAX_ANIMATION_ITEMS = 12;
+
+/**
+ * A short looping scene shown above a question. It is data, not code: authored (or AI-drafted and
+ * validated) content picks a template and its parameters; the app owns every animation.
+ */
+export interface QuestionAnimation {
+  /** pop-in: `count` items appear one by one. fly-away: `count` items, `away` of them leave. */
+  kind: QuestionAnimationKind;
+  emoji: string;
+  count?: number;
+  away?: number;
+  /** pulse-sequence: items that light up in this order. */
+  sequence?: string[];
+}
+
 export interface QuestionVisualDefinition {
+  /** A looping animated scene (counting, taking away, patterns). */
+  animation?: QuestionAnimation;
   /** Id of an entry in the pack `assets` array to render above the prompt. */
   assetId?: string;
   /** Fallback emoji to render when no asset is available. */

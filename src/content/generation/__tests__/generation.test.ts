@@ -399,3 +399,31 @@ describe('generateQuestions', () => {
     expect(result).toMatchObject({ ok: false, failure: { code: 'safety_blocked' } });
   });
 });
+
+describe('generated animations', () => {
+  const scene = { kind: 'pop-in', emoji: '🍎', count: 4 };
+
+  it('accepts a valid animated scene and carries it into the published question', () => {
+    expect(reasonsFor(goodQuestion({ animation: scene }))).toEqual([]);
+    const [fragment] = toQuestionFragments([goodQuestion({ animation: scene })], request, [
+      { order: 1, levelId: 'level-count-1' },
+    ]);
+    expect(fragment?.visual).toEqual({ animation: scene });
+  });
+
+  it('rejects an invalid animated scene instead of repairing it', () => {
+    expect(reasonsFor(goodQuestion({ animation: { kind: 'explode', emoji: '🍎' } }))).toContain(
+      'invalid_animation',
+    );
+    expect(reasonsFor(goodQuestion({ animation: { ...scene, count: 99 } }))).toContain(
+      'invalid_animation',
+    );
+  });
+
+  it('leaves questions without an animation untouched', () => {
+    const [fragment] = toQuestionFragments([goodQuestion()], request, [
+      { order: 1, levelId: 'level-count-1' },
+    ]);
+    expect(fragment?.visual).toBeUndefined();
+  });
+});

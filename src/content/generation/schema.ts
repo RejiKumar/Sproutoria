@@ -1,4 +1,8 @@
-import { QUESTION_KINDS } from '@/data/model/content';
+import {
+  MAX_ANIMATION_ITEMS,
+  QUESTION_ANIMATION_KINDS,
+  QUESTION_KINDS,
+} from '@/data/model/content';
 import { brand } from '@/theme/brand';
 
 /**
@@ -40,6 +44,29 @@ export const GENERATION_RESPONSE_SCHEMA = {
             type: 'string',
             description:
               'Optional short, child-facing explanation of the reasoning behind the correct answer. Authored here so the app can show it after a correct answer without generating anything at runtime.',
+          },
+          animation: {
+            type: 'object',
+            description:
+              'Optional animated scene shown above the question. Pick the template that shows the situation WITHOUT revealing the answer for pattern questions. pop-in: `count` objects appear one by one (counting, adding). fly-away: `count` objects with `away` of them leaving (taking away). pulse-sequence: the `sequence` emoji light up in order (patterns). bounce: one lively emoji.',
+            properties: {
+              kind: { type: 'string', enum: [...QUESTION_ANIMATION_KINDS] },
+              emoji: { type: 'string', description: 'One child-friendly emoji for the object.' },
+              count: {
+                type: 'integer',
+                description: `Objects drawn, 1 to ${MAX_ANIMATION_ITEMS}.`,
+              },
+              away: {
+                type: 'integer',
+                description: 'fly-away only: how many leave; never more than count.',
+              },
+              sequence: {
+                type: 'array',
+                items: { type: 'string' },
+                description: `pulse-sequence only: 2 to ${MAX_ANIMATION_ITEMS} emoji in order.`,
+              },
+            },
+            required: ['kind', 'emoji'],
           },
           misconceptionTag: {
             type: 'string',

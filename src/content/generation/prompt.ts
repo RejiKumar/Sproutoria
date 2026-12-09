@@ -21,6 +21,7 @@ const SYSTEM_INSTRUCTION = [
   'one of those options copied exactly. For the "open" kind, omit options and correctAnswer.',
   'Prompts are one short friendly sentence. Options are short noun phrases, never sentences.',
   'Use vocabulary and numerals appropriate to the requested age band and difficulty.',
+  'Whenever a question is about counting, adding, taking away, or a repeating pattern, include an animation so the child can see the situation move. Never put the answer in the animation of a pattern question.',
   'Never reference real names, personal details, brands, or anything frightening to a child.',
 ].join(' ');
 

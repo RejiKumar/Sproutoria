@@ -51,6 +51,7 @@ export type RejectionReason =
   | 'invalid_level'
   | 'invalid_age_band'
   | 'invalid_difficulty'
+  | 'invalid_animation'
   | 'empty_string'
   | 'prompt_too_short'
   | 'prompt_too_long'

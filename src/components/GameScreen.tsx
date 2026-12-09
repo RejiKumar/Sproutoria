@@ -22,6 +22,7 @@ import type { QuestionVisualDefinition } from '@/data/model/content';
 import type { AnswerFeedback } from '@/state/playSessionStore';
 import { AnswerButton } from '@/game-ui/AnswerButton';
 import { GameTopBar } from '@/game-ui/GameTopBar';
+import { AnimatedVisual } from '@/game-ui/AnimatedVisual';
 import { GlowCard } from '@/game-ui/GlowCard';
 import { StarRow } from '@/game-ui/StarRow';
 import { Pulse, Reveal, Shake } from '@/motion';
@@ -456,6 +457,10 @@ function QuestionScene({
 function QuestionVisual({ visual }: { visual?: QuestionVisualDefinition }) {
   if (!visual) {
     return null;
+  }
+
+  if (visual.animation) {
+    return <AnimatedVisual animation={visual.animation} />;
   }
 
   const source = resolveQuestionVisual(visual.assetId);

@@ -1722,7 +1722,14 @@
       "kind": "sequence",
       "prompt": "Put the shapes in the pattern: circle, square.",
       "options": ["circle", "square"],
-      "hint": "Circle comes first, then square — say it out loud."
+      "hint": "Circle comes first, then square — say it out loud.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "⭕",
+          "sequence": ["⭕", "⬜"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-1-2",
@@ -1732,7 +1739,14 @@
       "kind": "sequence",
       "prompt": "Arrange the pattern: red, blue, red.",
       "options": ["red", "blue", "red"],
-      "hint": "red, blue, red — the reds hug the middle blue."
+      "hint": "red, blue, red — the reds hug the middle blue.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🔴",
+          "sequence": ["🔴", "🔵", "🔴"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-1-3",
@@ -1766,7 +1780,14 @@
       "kind": "sequence",
       "prompt": "Arrange the pattern: leaf, flower, leaf.",
       "options": ["leaf", "flower", "leaf"],
-      "hint": "leaf, flower, leaf — leaf starts and ends."
+      "hint": "leaf, flower, leaf — leaf starts and ends.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🍃",
+          "sequence": ["🍃", "🌸", "🍃"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-2-2",
@@ -1796,7 +1817,14 @@
       "kind": "pick-one",
       "prompt": "The pattern is A, B, A. What comes next?",
       "options": ["B", "A", "C"],
-      "hint": "The letters take turns: A, B, A…"
+      "hint": "The letters take turns: A, B, A…",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "A",
+          "sequence": ["A", "B", "A"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-3-1",
@@ -1806,7 +1834,14 @@
       "kind": "sequence",
       "prompt": "Arrange the pattern: sun, moon, sun, sun.",
       "options": ["sun", "moon", "sun", "sun"],
-      "hint": "Two suns keep the ends sunny."
+      "hint": "Two suns keep the ends sunny.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "☀️",
+          "sequence": ["☀️", "🌙", "☀️", "☀️"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-3-2",
@@ -1836,7 +1871,14 @@
       "kind": "pick-one",
       "prompt": "square, circle, square, circle. What comes next?",
       "options": ["square", "circle", "triangle"],
-      "hint": "They swap, one after the other."
+      "hint": "They swap, one after the other.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "⬜",
+          "sequence": ["⬜", "⭕", "⬜", "⭕"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-3-5",
@@ -1846,7 +1888,14 @@
       "kind": "pick-one",
       "prompt": "The pattern is 1, 2, 3, 1, 2. What comes next?",
       "options": ["3", "1", "4"],
-      "hint": "The pattern restarts after three."
+      "hint": "The pattern restarts after three.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "1",
+          "sequence": ["1", "2", "3", "1", "2"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-4-1",
@@ -1856,7 +1905,14 @@
       "kind": "sequence",
       "prompt": "Arrange the pattern: apple, banana, apple, banana.",
       "options": ["apple", "banana", "apple", "banana"],
-      "hint": "The fruits take turns."
+      "hint": "The fruits take turns.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🍎",
+          "sequence": ["🍎", "🍌", "🍎", "🍌"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-4-2",
@@ -1866,7 +1922,14 @@
       "kind": "sequence",
       "prompt": "Build the pattern: triangle, square, square, triangle.",
       "options": ["triangle", "square", "square", "triangle"],
-      "hint": "Triangles hold the outside."
+      "hint": "Triangles hold the outside.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🔺",
+          "sequence": ["🔺", "⬜", "⬜", "🔺"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-4-3",
@@ -1886,7 +1949,14 @@
       "kind": "pick-one",
       "prompt": "red, blue, red, blue. What comes next?",
       "options": ["red", "blue", "green"],
-      "hint": "The colors take turns."
+      "hint": "The colors take turns.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🔴",
+          "sequence": ["🔴", "🔵", "🔴", "🔵"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-4-5",
@@ -1906,7 +1976,14 @@
       "kind": "sequence",
       "prompt": "Arrange the pattern: circle, square, triangle, circle, square.",
       "options": ["circle", "square", "triangle", "circle", "square"],
-      "hint": "Say it: circle, square, triangle…"
+      "hint": "Say it: circle, square, triangle…",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "⭕",
+          "sequence": ["⭕", "⬜", "🔺", "⭕", "⬜"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-5-2",
@@ -1916,7 +1993,14 @@
       "kind": "sequence",
       "prompt": "Build the pattern: green, green, yellow, green, green.",
       "options": ["green", "green", "yellow", "green", "green"],
-      "hint": "A yellow sits between two green pairs."
+      "hint": "A yellow sits between two green pairs.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🟢",
+          "sequence": ["🟢", "🟢", "🟡", "🟢", "🟢"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-5-3",
@@ -1936,7 +2020,14 @@
       "kind": "pick-one",
       "prompt": "The pattern is A, A, B, A, A. What comes next?",
       "options": ["B", "A", "C"],
-      "hint": "After two As comes a B."
+      "hint": "After two As comes a B.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "A",
+          "sequence": ["A", "A", "B", "A", "A"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-5-5",
@@ -1946,7 +2037,14 @@
       "kind": "pick-one",
       "prompt": "sun, moon, sun, moon, sun. What comes next?",
       "options": ["moon", "sun", "star"],
-      "hint": "Sun and moon take turns."
+      "hint": "Sun and moon take turns.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "☀️",
+          "sequence": ["☀️", "🌙", "☀️", "🌙", "☀️"]
+        }
+      }
     },
     {
       "id": "q-memory-garden-1-1",
@@ -2492,7 +2590,14 @@
       "kind": "pick-one",
       "prompt": "You have 4 crayons and find 2 more. How many do you have now?",
       "options": ["6", "4", "9"],
-      "hint": "Start at the first number and count on."
+      "hint": "Start at the first number and count on.",
+      "visual": {
+        "animation": {
+          "kind": "pop-in",
+          "emoji": "🖍️",
+          "count": 6
+        }
+      }
     },
     {
       "id": "q-monster-count-6-2",
@@ -2502,7 +2607,14 @@
       "kind": "pick-one",
       "prompt": "You have 6 marbles and find 2 more. How many do you have now?",
       "options": ["8", "11", "6"],
-      "hint": "Start at the first number and count on."
+      "hint": "Start at the first number and count on.",
+      "visual": {
+        "animation": {
+          "kind": "pop-in",
+          "emoji": "🔮",
+          "count": 8
+        }
+      }
     },
     {
       "id": "q-monster-count-6-3",
@@ -2512,7 +2624,14 @@
       "kind": "pick-one",
       "prompt": "You have 6 stars and find 2 more. How many do you have now?",
       "options": ["8", "6", "10"],
-      "hint": "Start at the first number and count on."
+      "hint": "Start at the first number and count on.",
+      "visual": {
+        "animation": {
+          "kind": "pop-in",
+          "emoji": "⭐",
+          "count": 8
+        }
+      }
     },
     {
       "id": "q-monster-count-6-4",
@@ -2522,7 +2641,14 @@
       "kind": "pick-one",
       "prompt": "You have 5 ducks and find 2 more. How many do you have now?",
       "options": ["7", "5", "9"],
-      "hint": "Start at the first number and count on."
+      "hint": "Start at the first number and count on.",
+      "visual": {
+        "animation": {
+          "kind": "pop-in",
+          "emoji": "🦆",
+          "count": 7
+        }
+      }
     },
     {
       "id": "q-monster-count-6-5",
@@ -2532,7 +2658,14 @@
       "kind": "pick-one",
       "prompt": "You have 2 buttons and find 4 more. How many do you have now?",
       "options": ["6", "5", "4"],
-      "hint": "Start at the first number and count on."
+      "hint": "Start at the first number and count on.",
+      "visual": {
+        "animation": {
+          "kind": "pop-in",
+          "emoji": "🔘",
+          "count": 6
+        }
+      }
     },
     {
       "id": "q-monster-count-7-1",
@@ -2542,7 +2675,15 @@
       "kind": "pick-one",
       "prompt": "There are 10 leaves and 6 are taken away. How many are left?",
       "options": ["4", "2", "3"],
-      "hint": "Count back from the big number."
+      "hint": "Count back from the big number.",
+      "visual": {
+        "animation": {
+          "kind": "fly-away",
+          "emoji": "🍃",
+          "count": 10,
+          "away": 6
+        }
+      }
     },
     {
       "id": "q-monster-count-7-2",
@@ -2552,7 +2693,15 @@
       "kind": "pick-one",
       "prompt": "There are 6 coins and 4 are taken away. How many are left?",
       "options": ["2", "1", "3"],
-      "hint": "Count back from the big number."
+      "hint": "Count back from the big number.",
+      "visual": {
+        "animation": {
+          "kind": "fly-away",
+          "emoji": "🪙",
+          "count": 6,
+          "away": 4
+        }
+      }
     },
     {
       "id": "q-monster-count-7-3",
@@ -2562,7 +2711,15 @@
       "kind": "pick-one",
       "prompt": "There are 9 bananas and 3 are taken away. How many are left?",
       "options": ["6", "4", "7"],
-      "hint": "Count back from the big number."
+      "hint": "Count back from the big number.",
+      "visual": {
+        "animation": {
+          "kind": "fly-away",
+          "emoji": "🍌",
+          "count": 9,
+          "away": 3
+        }
+      }
     },
     {
       "id": "q-monster-count-7-4",
@@ -2572,7 +2729,15 @@
       "kind": "pick-one",
       "prompt": "There are 10 bells and 8 are taken away. How many are left?",
       "options": ["2", "1", "0"],
-      "hint": "Count back from the big number."
+      "hint": "Count back from the big number.",
+      "visual": {
+        "animation": {
+          "kind": "fly-away",
+          "emoji": "🔔",
+          "count": 10,
+          "away": 8
+        }
+      }
     },
     {
       "id": "q-monster-count-7-5",
@@ -2582,7 +2747,15 @@
       "kind": "pick-one",
       "prompt": "There are 10 carrots and 6 are taken away. How many are left?",
       "options": ["4", "3", "5"],
-      "hint": "Count back from the big number."
+      "hint": "Count back from the big number.",
+      "visual": {
+        "animation": {
+          "kind": "fly-away",
+          "emoji": "🥕",
+          "count": 10,
+          "away": 6
+        }
+      }
     },
     {
       "id": "q-monster-count-8-1",
@@ -2622,7 +2795,14 @@
       "kind": "pick-one",
       "prompt": "7 acorns plus 5 more. How many in all?",
       "options": ["12", "11", "10"],
-      "hint": "Make ten first, then add the rest."
+      "hint": "Make ten first, then add the rest.",
+      "visual": {
+        "animation": {
+          "kind": "pop-in",
+          "emoji": "🌰",
+          "count": 12
+        }
+      }
     },
     {
       "id": "q-monster-count-8-5",
@@ -2842,7 +3022,14 @@
       "kind": "sequence",
       "prompt": "Build the pattern: yellow, purple, purple, yellow, purple, purple.",
       "options": ["yellow", "purple", "purple", "yellow", "purple", "purple"],
-      "hint": "Say the pattern out loud and spot the part that repeats."
+      "hint": "Say the pattern out loud and spot the part that repeats.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🟡",
+          "sequence": ["🟡", "🟣", "🟣", "🟡", "🟣", "🟣"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-6-2",
@@ -2852,7 +3039,14 @@
       "kind": "sequence",
       "prompt": "Build the pattern: star, star, square, star, star, square.",
       "options": ["star", "star", "square", "star", "star", "square"],
-      "hint": "Say the pattern out loud and spot the part that repeats."
+      "hint": "Say the pattern out loud and spot the part that repeats.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "⭐",
+          "sequence": ["⭐", "⭐", "⬜", "⭐", "⭐", "⬜"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-6-3",
@@ -2862,7 +3056,14 @@
       "kind": "pick-one",
       "prompt": "banana, pear, grape, banana, pear, grape. What comes next?",
       "options": ["banana", "pear", "plum"],
-      "hint": "Find the part that repeats, then carry on."
+      "hint": "Find the part that repeats, then carry on.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🍌",
+          "sequence": ["🍌", "🍐", "🍇", "🍌", "🍐", "🍇"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-6-4",
@@ -2872,7 +3073,14 @@
       "kind": "pick-one",
       "prompt": "bird, dog, dog, bird, dog. What comes next?",
       "options": ["dog", "bird", "frog"],
-      "hint": "Find the part that repeats, then carry on."
+      "hint": "Find the part that repeats, then carry on.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🐦",
+          "sequence": ["🐦", "🐶", "🐶", "🐦", "🐶"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-6-5",
@@ -2882,7 +3090,14 @@
       "kind": "pick-one",
       "prompt": "Number pattern: 1, 2, 3, 4. What comes next?",
       "options": ["5", "4", "6"],
-      "hint": "Each number adds 1 from the one before."
+      "hint": "Each number adds 1 from the one before.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "1",
+          "sequence": ["1", "2", "3", "4"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-7-1",
@@ -2892,7 +3107,14 @@
       "kind": "sequence",
       "prompt": "Build the pattern: rain, star, moon, rain, star, moon.",
       "options": ["rain", "star", "moon", "rain", "star", "moon"],
-      "hint": "Say the pattern out loud and spot the part that repeats."
+      "hint": "Say the pattern out loud and spot the part that repeats.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🌧️",
+          "sequence": ["🌧️", "⭐", "🌙", "🌧️", "⭐", "🌙"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-7-2",
@@ -2902,7 +3124,14 @@
       "kind": "sequence",
       "prompt": "Build the pattern: flute, flute, bell, bell, flute, flute, bell, bell.",
       "options": ["flute", "flute", "bell", "bell", "flute", "flute", "bell", "bell"],
-      "hint": "Say the pattern out loud and spot the part that repeats."
+      "hint": "Say the pattern out loud and spot the part that repeats.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🪈",
+          "sequence": ["🪈", "🪈", "🔔", "🔔", "🪈", "🪈", "🔔", "🔔"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-7-3",
@@ -2912,7 +3141,14 @@
       "kind": "pick-one",
       "prompt": "stem, leaf, leaf, stem, leaf, leaf, stem. What comes next?",
       "options": ["leaf", "seed", "root"],
-      "hint": "Find the part that repeats, then carry on."
+      "hint": "Find the part that repeats, then carry on.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🌿",
+          "sequence": ["🌿", "🍃", "🍃", "🌿", "🍃", "🍃", "🌿"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-7-4",
@@ -2922,7 +3158,14 @@
       "kind": "pick-one",
       "prompt": "bus, bus, bike, boat, bus, bus. What comes next?",
       "options": ["bike", "train", "boat"],
-      "hint": "Find the part that repeats, then carry on."
+      "hint": "Find the part that repeats, then carry on.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🚌",
+          "sequence": ["🚌", "🚌", "🚲", "⛵", "🚌", "🚌"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-7-5",
@@ -2942,7 +3185,14 @@
       "kind": "sequence",
       "prompt": "Build the pattern: yellow, yellow, blue, yellow, yellow, blue, yellow.",
       "options": ["yellow", "yellow", "blue", "yellow", "yellow", "blue", "yellow"],
-      "hint": "Say the pattern out loud and spot the part that repeats."
+      "hint": "Say the pattern out loud and spot the part that repeats.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🟡",
+          "sequence": ["🟡", "🟡", "🔵", "🟡", "🟡", "🔵", "🟡"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-8-2",
@@ -2952,7 +3202,14 @@
       "kind": "sequence",
       "prompt": "Build the pattern: heart, square, triangle, heart, square, triangle, heart.",
       "options": ["heart", "square", "triangle", "heart", "square", "triangle", "heart"],
-      "hint": "Say the pattern out loud and spot the part that repeats."
+      "hint": "Say the pattern out loud and spot the part that repeats.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "❤️",
+          "sequence": ["❤️", "⬜", "🔺", "❤️", "⬜", "🔺", "❤️"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-8-3",
@@ -2962,7 +3219,14 @@
       "kind": "pick-one",
       "prompt": "grape, grape, pear, pear, grape, grape, pear. What comes next?",
       "options": ["pear", "banana", "plum"],
-      "hint": "Find the part that repeats, then carry on."
+      "hint": "Find the part that repeats, then carry on.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🍇",
+          "sequence": ["🍇", "🍇", "🍐", "🍐", "🍇", "🍇", "🍐"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-8-4",
@@ -2982,7 +3246,14 @@
       "kind": "pick-one",
       "prompt": "fish, bird, dog, cat, fish, bird. What comes next?",
       "options": ["dog", "frog", "cat"],
-      "hint": "Find the part that repeats, then carry on."
+      "hint": "Find the part that repeats, then carry on.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🐟",
+          "sequence": ["🐟", "🐦", "🐶", "🐱", "🐟", "🐦"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-9-1",
@@ -2992,7 +3263,14 @@
       "kind": "sequence",
       "prompt": "Build the pattern: rain, cloud, cloud, sun, rain, cloud, cloud, sun.",
       "options": ["rain", "cloud", "cloud", "sun", "rain", "cloud", "cloud", "sun"],
-      "hint": "Say the pattern out loud and spot the part that repeats."
+      "hint": "Say the pattern out loud and spot the part that repeats.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🌧️",
+          "sequence": ["🌧️", "☁️", "☁️", "☀️", "🌧️", "☁️", "☁️", "☀️"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-9-2",
@@ -3022,7 +3300,14 @@
       "kind": "pick-one",
       "prompt": "drum, flute, bell, drum, flute, bell, drum, flute. What comes next?",
       "options": ["bell", "flute", "harp"],
-      "hint": "Find the part that repeats, then carry on."
+      "hint": "Find the part that repeats, then carry on.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🥁",
+          "sequence": ["🥁", "🪈", "🔔", "🥁", "🪈", "🔔", "🥁", "🪈"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-9-5",
@@ -3042,7 +3327,14 @@
       "kind": "sequence",
       "prompt": "Build the pattern: leaf, leaf, stem, stem, leaf, leaf, stem, stem.",
       "options": ["leaf", "leaf", "stem", "stem", "leaf", "leaf", "stem", "stem"],
-      "hint": "Say the pattern out loud and spot the part that repeats."
+      "hint": "Say the pattern out loud and spot the part that repeats.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🍃",
+          "sequence": ["🍃", "🍃", "🌿", "🌿", "🍃", "🍃", "🌿", "🌿"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-10-2",
@@ -3072,7 +3364,14 @@
       "kind": "pick-one",
       "prompt": "car, car, bus, bike, car, car, bus, bike, car. What comes next?",
       "options": ["car", "bike", "train"],
-      "hint": "Find the part that repeats, then carry on."
+      "hint": "Find the part that repeats, then carry on.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🚗",
+          "sequence": ["🚗", "🚗", "🚌", "🚲", "🚗", "🚗", "🚌", "🚲", "🚗"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-10-5",
@@ -3092,7 +3391,14 @@
       "kind": "sequence",
       "prompt": "Build the pattern: yellow, purple, red, green, yellow, purple, red, green.",
       "options": ["yellow", "purple", "red", "green", "yellow", "purple", "red", "green"],
-      "hint": "Say the pattern out loud and spot the part that repeats."
+      "hint": "Say the pattern out loud and spot the part that repeats.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🟡",
+          "sequence": ["🟡", "🟣", "🔴", "🟢", "🟡", "🟣", "🔴", "🟢"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-11-2",
@@ -3122,7 +3428,14 @@
       "kind": "pick-one",
       "prompt": "triangle, heart, heart, triangle, triangle, heart, heart. What comes next?",
       "options": ["triangle", "heart", "star"],
-      "hint": "Find the part that repeats, then carry on."
+      "hint": "Find the part that repeats, then carry on.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🔺",
+          "sequence": ["🔺", "❤️", "❤️", "🔺", "🔺", "❤️", "❤️"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-11-5",
@@ -3153,7 +3466,14 @@
         "pear",
         "plum"
       ],
-      "hint": "Say the pattern out loud and spot the part that repeats."
+      "hint": "Say the pattern out loud and spot the part that repeats.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🍎",
+          "sequence": ["🍎", "🍎", "🍐", "🍐", "🍑", "🍎", "🍎", "🍐", "🍐", "🍑"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-12-2",
@@ -4653,7 +4973,14 @@
       "kind": "sequence",
       "prompt": "Build the pattern: frog, dog, frog, mouse, frog, dog, frog, mouse.",
       "options": ["frog", "dog", "frog", "mouse", "frog", "dog", "frog", "mouse"],
-      "hint": "Find the part that repeats."
+      "hint": "Find the part that repeats.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🐸",
+          "sequence": ["🐸", "🐶", "🐸", "🐭", "🐸", "🐶", "🐸", "🐭"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-13-2",
@@ -4663,7 +4990,14 @@
       "kind": "pick-one",
       "prompt": "cloud, star, cloud, moon, cloud, star, cloud, moon, cloud. What comes next?",
       "options": ["star", "sun", "moon"],
-      "hint": "Find the part that repeats, then carry on."
+      "hint": "Find the part that repeats, then carry on.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "☁️",
+          "sequence": ["☁️", "⭐", "☁️", "🌙", "☁️", "⭐", "☁️", "🌙", "☁️"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-13-3",
@@ -4693,7 +5027,14 @@
       "kind": "pick-one",
       "prompt": "harp, harp, horn, drum, drum, harp, harp, horn, drum. What comes next?",
       "options": ["drum", "bell", "piano"],
-      "hint": "Find the part that repeats, then carry on."
+      "hint": "Find the part that repeats, then carry on.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🎼",
+          "sequence": ["🎼", "🎼", "📯", "🥁", "🥁", "🎼", "🎼", "📯", "🥁"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-14-1",
@@ -4703,7 +5044,14 @@
       "kind": "sequence",
       "prompt": "Build the pattern: leaf, stem, root, stem, leaf, stem, root, stem.",
       "options": ["leaf", "stem", "root", "stem", "leaf", "stem", "root", "stem"],
-      "hint": "Find the part that repeats."
+      "hint": "Find the part that repeats.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🍃",
+          "sequence": ["🍃", "🌿", "🥕", "🌿", "🍃", "🌿", "🥕", "🌿"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-14-2",
@@ -4713,7 +5061,14 @@
       "kind": "pick-one",
       "prompt": "boat, plane, bus, car, boat, plane, bus, car, boat. What comes next?",
       "options": ["plane", "train", "bike"],
-      "hint": "Find the part that repeats, then carry on."
+      "hint": "Find the part that repeats, then carry on.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "⛵",
+          "sequence": ["⛵", "✈️", "🚌", "🚗", "⛵", "✈️", "🚌", "🚗", "⛵"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-14-3",
@@ -4743,7 +5098,14 @@
       "kind": "pick-one",
       "prompt": "red, green, green, orange, orange, red, green, green, orange, orange. What comes next?",
       "options": ["red", "blue", "purple"],
-      "hint": "Find the part that repeats, then carry on."
+      "hint": "Find the part that repeats, then carry on.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🔴",
+          "sequence": ["🔴", "🟢", "🟢", "🟠", "🟠", "🔴", "🟢", "🟢", "🟠", "🟠"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-15-1",
@@ -4764,7 +5126,14 @@
         "triangle",
         "circle"
       ],
-      "hint": "Find the part that repeats."
+      "hint": "Find the part that repeats.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🔺",
+          "sequence": ["🔺", "🔺", "⭕", "🔺", "⭕", "🔺", "🔺", "⭕", "🔺", "⭕"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-15-2",
@@ -4774,7 +5143,14 @@
       "kind": "pick-one",
       "prompt": "grape, grape, plum, plum, melon, grape, grape, plum, plum, melon, grape. What comes next?",
       "options": ["grape", "pear", "apple"],
-      "hint": "Find the part that repeats, then carry on."
+      "hint": "Find the part that repeats, then carry on.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🍇",
+          "sequence": ["🍇", "🍇", "🍑", "🍑", "🍈", "🍇", "🍇", "🍑", "🍑", "🍈", "🍇"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-15-3",
@@ -4804,7 +5180,14 @@
       "kind": "pick-one",
       "prompt": "mouse, cat, frog, mouse, cat, dog, mouse, cat, frog, mouse, cat. What comes next?",
       "options": ["dog", "bird", "fish"],
-      "hint": "Find the part that repeats, then carry on."
+      "hint": "Find the part that repeats, then carry on.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🐭",
+          "sequence": ["🐭", "🐱", "🐸", "🐭", "🐱", "🐶", "🐭", "🐱", "🐸", "🐭", "🐱"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-16-1",
@@ -4814,7 +5197,14 @@
       "kind": "sequence",
       "prompt": "Build the pattern: sun, snow, cloud, rain, star, sun, snow, cloud, rain, star.",
       "options": ["sun", "snow", "cloud", "rain", "star", "sun", "snow", "cloud", "rain", "star"],
-      "hint": "Find the part that repeats."
+      "hint": "Find the part that repeats.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "☀️",
+          "sequence": ["☀️", "❄️", "☁️", "🌧️", "⭐", "☀️", "❄️", "☁️", "🌧️", "⭐"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-16-2",
@@ -4877,7 +5267,14 @@
         "bud",
         "bud"
       ],
-      "hint": "Find the part that repeats."
+      "hint": "Find the part that repeats.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🥕",
+          "sequence": ["🥕", "🥕", "🌿", "🌿", "🌷", "🌷", "🥕", "🥕", "🌿", "🌿", "🌷", "🌷"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-17-2",
@@ -4917,7 +5314,14 @@
       "kind": "pick-one",
       "prompt": "boat, bike, train, train, bike, boat, boat, bike, train, train, bike. What comes next?",
       "options": ["boat", "bus", "plane"],
-      "hint": "Find the part that repeats, then carry on."
+      "hint": "Find the part that repeats, then carry on.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "⛵",
+          "sequence": ["⛵", "🚲", "🚆", "🚆", "🚲", "⛵", "⛵", "🚲", "🚆", "🚆", "🚲"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-18-1",
@@ -4940,7 +5344,14 @@
         "purple",
         "purple"
       ],
-      "hint": "Find the part that repeats."
+      "hint": "Find the part that repeats.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🟡",
+          "sequence": ["🟡", "🟠", "🟠", "🟣", "🟣", "🟣", "🟡", "🟠", "🟠", "🟣", "🟣", "🟣"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-18-2",
@@ -5003,7 +5414,14 @@
         "pear",
         "banana"
       ],
-      "hint": "Find the part that repeats."
+      "hint": "Find the part that repeats.",
+      "visual": {
+        "animation": {
+          "kind": "pulse-sequence",
+          "emoji": "🍈",
+          "sequence": ["🍈", "🍌", "🍐", "🍇", "🍐", "🍌", "🍈", "🍌", "🍐", "🍇", "🍐", "🍌"]
+        }
+      }
     },
     {
       "id": "q-pattern-builder-19-2",

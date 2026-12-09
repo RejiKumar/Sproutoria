@@ -1,4 +1,6 @@
 import {
+  MAX_ANIMATION_ITEMS,
+  QUESTION_ANIMATION_KINDS,
   SUPPORTED_SCHEMA_VERSION,
   type AdventureDefinition,
   type AdventureStageDefinition,
@@ -85,6 +87,54 @@ function validateDnaWordList(
     words.push(entry);
   }
   return words;
+}
+
+/** Checks a question's optional animated scene. Exported so the authoring pipeline reuses it. */
+export function validateAnimation(questionId: string, animation: unknown): ContentPackError[] {
+  if (animation === undefined) return [];
+  const path = `questions.${questionId}.visual.animation`;
+  if (!isRecord(animation)) {
+    return [{ path, message: `Question ${questionId} animation must be an object when present.` }];
+  }
+  const errors: ContentPackError[] = [];
+  const fail = (field: string, message: string) =>
+    errors.push({
+      path: `${path}.${field}`,
+      message: `Question ${questionId} animation ${message}`,
+    });
+  if (!(QUESTION_ANIMATION_KINDS as readonly unknown[]).includes(animation.kind)) {
+    fail('kind', `kind must be one of ${QUESTION_ANIMATION_KINDS.join(', ')}.`);
+  }
+  if (typeof animation.emoji !== 'string' || animation.emoji.trim().length === 0) {
+    fail('emoji', 'needs a non-empty emoji.');
+  }
+  const isCount = (v: unknown): v is number =>
+    typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= MAX_ANIMATION_ITEMS;
+  if (animation.count !== undefined && !isCount(animation.count)) {
+    fail('count', `count must be a whole number from 1 to ${MAX_ANIMATION_ITEMS}.`);
+  }
+  if (animation.away !== undefined) {
+    if (!isCount(animation.away)) {
+      fail('away', `away must be a whole number from 1 to ${MAX_ANIMATION_ITEMS}.`);
+    } else if (typeof animation.count === 'number' && animation.away > animation.count) {
+      fail('away', 'away cannot be larger than count.');
+    }
+  }
+  if (animation.sequence !== undefined) {
+    const seq = animation.sequence;
+    if (
+      !Array.isArray(seq) ||
+      seq.length < 2 ||
+      seq.length > MAX_ANIMATION_ITEMS ||
+      !seq.every((e) => typeof e === 'string' && e.trim().length > 0)
+    ) {
+      fail('sequence', `sequence must list 2 to ${MAX_ANIMATION_ITEMS} emoji.`);
+    }
+  }
+  if (animation.kind === 'pulse-sequence' && animation.sequence === undefined) {
+    fail('sequence', 'pulse-sequence needs a sequence.');
+  }
+  return errors;
 }
 
 export function validateContentPack(pack: unknown): ContentPackValidationResult {
@@ -384,6 +434,7 @@ export function validateContentPack(pack: unknown): ContentPackValidationResult 
               message: `Question ${questionId} references an unknown asset ${String(visualRecord.assetId)}.`,
             });
           }
+          errors.push(...validateAnimation(questionId, visualRecord.animation));
           if (visualRecord.emoji !== undefined && typeof visualRecord.emoji !== 'string') {
             errors.push({
               path: `questions.${questionId}.visual.emoji`,

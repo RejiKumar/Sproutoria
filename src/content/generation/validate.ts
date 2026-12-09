@@ -1,4 +1,10 @@
-import { QUESTION_KINDS, type QuestionDefinition, type QuestionKind } from '@/data/model/content';
+import {
+  QUESTION_KINDS,
+  type QuestionAnimation,
+  type QuestionDefinition,
+  type QuestionKind,
+} from '@/data/model/content';
+import { validateAnimation } from '@/data/model/validate';
 import {
   MAX_DIFFICULTY,
   MAX_OPTION_LENGTH,
@@ -115,6 +121,13 @@ function validateShape(raw: unknown, context: ValidationContext, seenIds: Set<st
 
   if (raw.explanation !== undefined && !isNonEmptyString(raw.explanation)) {
     add(reasons, 'empty_string', 'explanation');
+  }
+
+  if (raw.animation !== undefined) {
+    const problems = validateAnimation(String(raw.id), raw.animation);
+    if (problems.length > 0) {
+      add(reasons, 'invalid_animation', problems[0]!.message);
+    }
   }
 
   if (raw.misconceptionTag !== undefined && !isNonEmptyString(raw.misconceptionTag)) {
@@ -300,6 +313,9 @@ export function toQuestionFragments(
         : {}),
       ...(typeof question.explanation === 'string' && question.explanation.trim().length > 0
         ? { explanation: question.explanation }
+        : {}),
+      ...(question.animation !== undefined
+        ? { visual: { animation: question.animation as QuestionAnimation } }
         : {}),
       ...(typeof question.misconceptionTag === 'string' &&
       question.misconceptionTag.trim().length > 0
