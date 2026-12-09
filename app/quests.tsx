@@ -1,9 +1,8 @@
-import { useRouter } from 'expo-router';
+import { useGoBack } from '@/navigation/useGoBack';
 
 import { QuestScreen } from '@/components/QuestScreen';
 
 export default function QuestsRoute() {
-  const router = useRouter();
-  const goBack = () => router.back();
+  const goBack = useGoBack();
   return <QuestScreen onBack={goBack} />;
 }

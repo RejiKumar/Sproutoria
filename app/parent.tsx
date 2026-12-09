@@ -1,3 +1,4 @@
+import { BackButton } from '@/design-system/BackButton';
 import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -330,6 +331,7 @@ export default function ParentHomeScreen() {
     <ParentGate>
       <Screen>
         <ScrollView contentContainerStyle={styles.content}>
+          <BackButton />
           <View style={styles.header}>
             <Text variant="title">Parent area</Text>
             <Text variant="caption" color="textMuted">

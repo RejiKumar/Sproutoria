@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useGoBack } from '@/navigation/useGoBack';
 import { useEffect, useRef } from 'react';
 
 import { GameScreen } from '@/components/GameScreen';
@@ -24,7 +24,6 @@ const REVIEW_LEVEL: LevelDefinition = {
 };
 
 export default function ReviewRoute() {
-  const router = useRouter();
   const contentPack = useContentPack();
   const { activeChildId } = useActiveChild();
   const { session, startSession, submitAnswer, done, lastResult } = usePlaySessionStore();
@@ -48,10 +47,11 @@ export default function ReviewRoute() {
   }, [pack, reviewState, startSession]);
 
   const current = session?.gameId === REVIEW_GAME.id ? session : null;
+  const goBack = useGoBack();
   const leave = () => {
     startedRef.current = false;
     done();
-    router.back();
+    goBack();
   };
 
   return (

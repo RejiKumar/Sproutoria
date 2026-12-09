@@ -1,3 +1,4 @@
+import { BackButton } from '@/design-system/BackButton';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
@@ -60,6 +61,7 @@ export function MuseumScreen() {
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <BackButton />
         <Text variant="heading">Knowledge Museum</Text>
         <Text variant="caption" color="textMuted">
           {total === 0

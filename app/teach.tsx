@@ -1,12 +1,11 @@
-import { useRouter } from 'expo-router';
+import { useGoBack } from '@/navigation/useGoBack';
 
 import { TeachScreen } from '@/components/TeachScreen';
 import { useActiveChild } from '@/parents';
 import { useProgressionStore } from '@/state/progressionStore';
 
 export default function TeachRoute() {
-  const router = useRouter();
-  const goBack = () => router.back();
+  const goBack = useGoBack();
   const { activeChildId } = useActiveChild();
   const recordTeachCompletion = useProgressionStore((state) => state.recordTeachCompletion);
 

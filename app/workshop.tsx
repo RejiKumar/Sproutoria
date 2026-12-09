@@ -1,9 +1,8 @@
-import { useRouter } from 'expo-router';
+import { useGoBack } from '@/navigation/useGoBack';
 
 import { WorkshopScreen } from '@/components/WorkshopScreen';
 
 export default function WorkshopRoute() {
-  const router = useRouter();
-  const goBack = () => router.back();
+  const goBack = useGoBack();
   return <WorkshopScreen onDone={goBack} />;
 }

@@ -11,6 +11,10 @@ import { useProgressionStore } from '@/state/progressionStore';
 const mockUseContentPack = jest.fn();
 const mockUseActiveChild = jest.fn();
 
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ back: jest.fn(), replace: jest.fn(), canGoBack: () => true }),
+}));
+
 jest.mock('@/data', () => ({
   useContentPack: () => mockUseContentPack(),
 }));

@@ -1,3 +1,4 @@
+import { BackButton } from '@/design-system/BackButton';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -47,6 +48,7 @@ export default function SignInScreen() {
 
   return (
     <Screen style={styles.container}>
+      <BackButton />
       <Text variant="title">{`${brand.name} Parent`}</Text>
       <Text variant="caption" color="textMuted">
         Sign in to manage child profiles.

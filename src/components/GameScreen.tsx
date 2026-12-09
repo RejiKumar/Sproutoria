@@ -304,12 +304,7 @@ export function GameScreen({
                 hint={heldQuestion.hint}
                 hintOpen={hintOpen}
               />
-              <QuestionOptions
-                kind={heldQuestion.kind}
-                displayedOptions={displayOptions(heldQuestion, visit * 1000 + heldIndex)}
-                onSubmit={() => {}}
-                disabled
-              />
+              {/* Feedback sits right under the question: below the answers it fell off small screens. */}
               <FeedbackBanner
                 key={feedback.questionId}
                 correct={feedback.correct}
@@ -317,6 +312,12 @@ export function GameScreen({
                 explanation={heldQuestion.explanation}
                 whyOpen={whyOpen}
                 onToggleWhy={toggleWhy}
+              />
+              <QuestionOptions
+                kind={heldQuestion.kind}
+                displayedOptions={displayOptions(heldQuestion, visit * 1000 + heldIndex)}
+                onSubmit={() => {}}
+                disabled
               />
             </Reveal>
           </ScrollView>
@@ -435,9 +436,11 @@ function QuestionScene({
       <Text variant="caption" style={styles.sceneMeta} numberOfLines={1}>
         {gameName} · Question {questionIndex + 1} of {questionCount}
       </Text>
-      <View style={styles.sceneVisual}>
-        <QuestionVisual visual={visual} />
-      </View>
+      {visual && (visual.animation || visual.emoji || resolveQuestionVisual(visual.assetId)) ? (
+        <View style={styles.sceneVisual}>
+          <QuestionVisual visual={visual} />
+        </View>
+      ) : null}
       <Text variant="heading" style={styles.scenePrompt}>
         {prompt}
       </Text>

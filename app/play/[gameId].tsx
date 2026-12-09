@@ -1,4 +1,5 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useGoBack } from '@/navigation/useGoBack';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
@@ -20,8 +21,7 @@ import { spacing } from '@/theme/spacing';
 
 export default function PlayRoute() {
   const { gameId, level } = useLocalSearchParams<{ gameId: string; level?: string }>();
-  const router = useRouter();
-  const goBack = () => router.back();
+  const goBack = useGoBack();
   const contentPack = useContentPack();
   const { session, startSession, submitAnswer, done, lastResult } = usePlaySessionStore();
   const { activeChildId } = useActiveChild();

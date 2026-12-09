@@ -1,4 +1,5 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useGoBack } from '@/navigation/useGoBack';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef } from 'react';
 
 import { AdventureScreen } from '@/components/AdventureScreen';
@@ -15,8 +16,7 @@ import { useStreakStore } from '@/streak';
 
 export default function AdventureRoute() {
   const { adventureId } = useLocalSearchParams<{ adventureId: string }>();
-  const router = useRouter();
-  const goBack = () => router.back();
+  const goBack = useGoBack();
   const { activeChildId } = useActiveChild();
   const { contentPack, adventure, run, progress, dispatch } = useAdventureRun(
     activeChildId,

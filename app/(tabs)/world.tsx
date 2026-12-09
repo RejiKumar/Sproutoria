@@ -148,7 +148,7 @@ export default function WorldTab() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <GameTopBar progress={completionFraction(pack!, progress)} onBack={() => router.back()} />
+        <GameTopBar progress={completionFraction(pack!, progress)} />
         <BrandMark tagline />
         <WorldGreeting
           message={greetingFor({

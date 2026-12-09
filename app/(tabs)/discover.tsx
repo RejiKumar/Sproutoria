@@ -231,9 +231,9 @@ const styles = StyleSheet.create({
     height: 56,
   },
   metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    // Caption above the level grid: 20 chips need the card's full width to wrap, not half of it.
+    flexDirection: 'column',
+    alignItems: 'stretch',
     gap: spacing.sm,
   },
   recommendRow: {
