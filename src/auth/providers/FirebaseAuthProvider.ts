@@ -51,6 +51,17 @@ function normalizeAuthError(error: unknown): NormalizedError {
       return { kind: 'invalid-email', message: 'Please enter a valid email address.' };
     case 'auth/weak-password':
       return { kind: 'weak-password', message: 'The password must be at least 6 characters.' };
+    case 'auth/network-request-failed':
+      return {
+        kind: 'unknown',
+        message: 'No internet connection. Check your network and try again.',
+      };
+    case 'auth/too-many-requests':
+      return { kind: 'unknown', message: 'Too many attempts. Please wait a minute and try again.' };
+    case 'auth/operation-not-allowed':
+      return { kind: 'unknown', message: 'This sign-in method is not turned on yet.' };
+    case 'auth/user-disabled':
+      return { kind: 'unknown', message: 'This account has been disabled.' };
     default:
       return { kind: 'unknown', message: 'Something went wrong. Please try again.' };
   }
