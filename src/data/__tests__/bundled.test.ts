@@ -6,7 +6,7 @@ import bundled from '@/data/bundled/content-pack.json';
 import { FREE_LEVEL_LIMIT } from '@/progression/levelGate';
 
 /** Levels shipped per game in the bundled pack. Reachable range must include the gated levels. */
-const BUNDLED_LEVELS_PER_GAME = 12;
+const BUNDLED_LEVELS_PER_GAME = 20;
 const BUNDLED_VERSION = (bundled as { meta: { version: string } }).meta.version;
 
 describe('BundledContentProvider', () => {
@@ -61,7 +61,7 @@ describe('BundledContentProvider', () => {
     expect(keys.sort()).toEqual(['first-play', 'first-reward', 'star-perfect', 'explorer'].sort());
   });
 
-  it('carries every game with twelve numbered levels, difficulty, and hints', () => {
+  it('carries every game with twenty numbered levels, difficulty, and hints', () => {
     const pack = provider.getContentPack();
     const levelsByGame = new Map<string, LevelDefinition[]>();
     for (const level of pack.levels) {
@@ -72,7 +72,7 @@ describe('BundledContentProvider', () => {
     expect(levelsByGame.size).toBe(pack.games.length);
     for (const game of pack.games) {
       const levels = levelsByGame.get(game.id) ?? [];
-      // Twelve levels per game: enough to reach the gated range past FREE_LEVEL_LIMIT.
+      // Twenty levels per game, each with its own questions, well past FREE_LEVEL_LIMIT.
       expect(levels).toHaveLength(BUNDLED_LEVELS_PER_GAME);
       expect(levels.map((level) => level.order)).toEqual(
         Array.from({ length: BUNDLED_LEVELS_PER_GAME }, (_, index) => index + 1),

@@ -137,11 +137,12 @@ describe('skill-to-location mapping', () => {
 });
 
 describe('chapter derivation', () => {
-  it('derives two authored chapters for a twelve-level game', () => {
+  it('derives three chapters for a twenty-level game', () => {
     const chapters = chaptersForGame(pack, 'game-monster-count');
-    expect(chapters).toHaveLength(2);
+    expect(chapters).toHaveLength(3);
     expect(chapters[0]).toMatchObject({ order: 1, fromLevel: 1, toLevel: 10, authored: true });
-    expect(chapters[1]).toMatchObject({ order: 2, fromLevel: 11, toLevel: 12, isFinale: true });
+    expect(chapters[1]).toMatchObject({ order: 2, fromLevel: 11, toLevel: 12 });
+    expect(chapters[2]).toMatchObject({ order: 3, fromLevel: 13, toLevel: 20, isFinale: true });
   });
 
   it('gives every chapter exactly its own levels, with no overlap', () => {
@@ -149,7 +150,9 @@ describe('chapter derivation', () => {
       const chapters = chaptersForGame(pack, game.id);
       const orders = chapters.flatMap((chapter) => chapter.levels.map((level) => level.order));
       expect(new Set(orders).size).toBe(orders.length);
-      expect(orders.sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+      expect(orders.sort((a, b) => a - b)).toEqual(
+        Array.from({ length: 20 }, (_, index) => index + 1),
+      );
     }
   });
 
@@ -167,6 +170,7 @@ describe('chapter derivation', () => {
     expect(chapterForLevel(pack, 'game-monster-count', 10)?.order).toBe(1);
     expect(chapterForLevel(pack, 'game-monster-count', 11)?.order).toBe(2);
     expect(chapterForLevel(pack, 'game-monster-count', 12)?.order).toBe(2);
+    expect(chapterForLevel(pack, 'game-monster-count', 20)?.order).toBe(3);
   });
 
   it('has no chapter for an order outside the game', () => {
@@ -201,7 +205,7 @@ describe('chapter derivation', () => {
     expect(chapters).toHaveLength(2);
     expect(chapters[0]!.authored).toBe(false);
     expect(chapters[0]!.levels).toHaveLength(DEFAULT_CHAPTER_SIZE);
-    expect(chapters[1]!.levels).toHaveLength(2);
+    expect(chapters[1]!.levels).toHaveLength(10);
     expect(chapters[1]!.isFinale).toBe(true);
   });
 

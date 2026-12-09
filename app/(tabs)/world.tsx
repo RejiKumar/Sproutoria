@@ -15,6 +15,7 @@ import { ErrorState, LoadingState } from '@/components/state-views';
 import { WorldMap } from '@/components/WorldMap';
 import { Text } from '@/design-system/Text';
 import { Screen } from '@/design-system/Screen';
+import { useScrollToTopOnFocus } from '@/design-system/useScrollToTopOnFocus';
 import { BrandMark } from '@/design-system/BrandMark';
 import { findGame } from '@/game';
 import { GameTopBar, RoundControl } from '@/game-ui/GameTopBar';
@@ -49,6 +50,7 @@ import {
 } from '@/world';
 
 export default function WorldTab() {
+  const scrollRef = useScrollToTopOnFocus();
   const router = useRouter();
   const contentPack = useContentPack();
   const { activeChildId, profile } = useActiveChild();
@@ -141,7 +143,11 @@ export default function WorldTab() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <GameTopBar progress={completionFraction(pack!, progress)} onBack={() => router.back()} />
         <BrandMark tagline />
         <WorldGreeting

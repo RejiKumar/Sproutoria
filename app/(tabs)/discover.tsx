@@ -8,6 +8,7 @@ import { isPremiumGame, isEntitled, useBillingStore } from '@/billing';
 import { EmptyState, LoadingState } from '@/components/state-views';
 import { useContentPack } from '@/data';
 import { Screen } from '@/design-system/Screen';
+import { useScrollToTopOnFocus } from '@/design-system/useScrollToTopOnFocus';
 import { Text } from '@/design-system/Text';
 import { courseArtFor } from '@/game-ui/courseArt';
 import { GlowCard } from '@/game-ui/GlowCard';
@@ -25,6 +26,7 @@ import { radii } from '@/theme/radii';
 import { spacing } from '@/theme/spacing';
 
 export default function DiscoverTab() {
+  const scrollRef = useScrollToTopOnFocus();
   const router = useRouter();
   const contentPack = useContentPack();
   const { activeChildId } = useActiveChild();
@@ -70,7 +72,11 @@ export default function DiscoverTab() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.header}>
           <View style={styles.headings}>
             <Text variant="title" style={styles.title} testID="discover-title">

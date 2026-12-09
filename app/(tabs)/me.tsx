@@ -20,6 +20,7 @@ import {
 } from '@/progression';
 import { TEACH_PROMPT_SETS } from '@/teachSprout';
 import { Screen } from '@/design-system/Screen';
+import { useScrollToTopOnFocus } from '@/design-system/useScrollToTopOnFocus';
 import { Text } from '@/design-system/Text';
 import { GlowCard } from '@/game-ui/GlowCard';
 import { LevelDots } from '@/game-ui/LevelDots';
@@ -41,6 +42,7 @@ const AGE_BAND_LABELS: Record<AgeBand, string> = {
 };
 
 export default function MeTab() {
+  const scrollRef = useScrollToTopOnFocus();
   const router = useRouter();
   const contentPack = useContentPack();
   const { activeChildId, profile } = useActiveChild();
@@ -91,7 +93,11 @@ export default function MeTab() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         {/*
           ME is the child's own surface: who they are, what they have mastered, and what they have
           made. Progression lives here as a section rather than as a fourth tab, because "how am I

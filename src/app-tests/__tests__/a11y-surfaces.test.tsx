@@ -25,6 +25,7 @@ const mockUseActiveChild = jest.fn();
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
+  useFocusEffect: jest.fn(),
 }));
 
 jest.mock('@/data', () => ({

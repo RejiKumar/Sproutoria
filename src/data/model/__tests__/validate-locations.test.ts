@@ -391,8 +391,8 @@ describe('bundled pack integrity', () => {
     }
   });
 
-  it('keeps all 101 question ids', () => {
-    expect(bundled.questions).toHaveLength(101);
+  it('keeps all 476 question ids', () => {
+    expect(bundled.questions).toHaveLength(476);
   });
 
   it('resolves every question id referenced by a level', () => {
