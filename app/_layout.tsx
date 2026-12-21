@@ -5,7 +5,6 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 
 import { useAuthStore } from '@/auth';
-import { SignOutButton } from '@/components/SignOutButton';
 import { TimeUpOverlay, useScreenTimeTracker } from '@/controls';
 import { useLocalFirstBootstrap } from '@/db/bootstrap';
 import { ReduceMotionProvider } from '@/motion/reduce-motion';
@@ -45,7 +44,6 @@ export default function RootLayout() {
             <Stack.Screen name="parent" />
             <Stack.Screen name="sign-in" />
           </Stack>
-          <SignOutButton />
           <TimeUpOverlay />
           <StatusBar style="light" />
         </View>

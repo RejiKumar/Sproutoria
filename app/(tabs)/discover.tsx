@@ -190,6 +190,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
+    // Leave room for the sign-out control pinned top right.
+    paddingRight: 56,
   },
   headings: {
     flex: 1,

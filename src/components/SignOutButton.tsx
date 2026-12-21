@@ -1,48 +1,33 @@
-import { Pressable, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
 import { useAuth, useAuthActions } from '@/auth';
-import { Text } from '@/design-system/Text';
-import { colors } from '@/theme/colors';
+import { RoundControl } from '@/game-ui/GameTopBar';
+import { StyleSheet, View } from 'react-native';
 
-/** A small sign-out icon pinned to the top right of every screen while signed in. */
+import { spacing } from '@/theme/spacing';
+
+/**
+ * Sign-out control pinned to the top right of every screen while signed in, on the same line as
+ * the round back control.
+ */
 export function SignOutButton() {
   const { isSignedIn } = useAuth();
+
+  return isSignedIn ? <SignOutControl /> : null;
+}
+
+function SignOutControl() {
   const { signOut } = useAuthActions();
-  const insets = useSafeAreaInsets();
-
-  if (!isSignedIn) {
-    return null;
-  }
-
   return (
-    <Pressable
-      onPress={() => void signOut()}
-      accessibilityRole="button"
-      accessibilityLabel="Sign out"
-      hitSlop={8}
-      style={[styles.button, { top: insets.top + 6 }]}
-      testID="sign-out-icon"
-    >
-      <Text style={styles.icon}>🚪</Text>
-    </Pressable>
+    <View style={styles.wrap} pointerEvents="box-none">
+      <RoundControl
+        glyph="🚪"
+        label="Sign out"
+        onPress={() => void signOut()}
+        testID="sign-out-icon"
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  button: {
-    position: 'absolute',
-    right: 12,
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    zIndex: 50,
-    elevation: 6,
-  },
-  icon: { fontSize: 18, color: colors.text },
+  wrap: { position: 'absolute', top: 0, right: spacing.md, zIndex: 50, elevation: 6 },
 });

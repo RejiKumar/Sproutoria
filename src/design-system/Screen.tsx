@@ -2,6 +2,7 @@ import { PropsWithChildren } from 'react';
 import { StyleSheet, StyleProp, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { SignOutButton } from '@/components/SignOutButton';
 import { SkyBackdrop } from '@/game-ui/SkyBackdrop';
 import { colors } from '@/theme/colors';
 import { responsiveValue, useBreakpoints } from '@/theme/responsive';
@@ -53,6 +54,7 @@ export function Screen({ children, style, backdrop = true }: PropsWithChildren<S
         >
           {children}
         </View>
+        <SignOutButton />
       </View>
     </View>
   );

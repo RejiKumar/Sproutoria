@@ -12,7 +12,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useShallow } from 'zustand/react/shallow';
 
 import { DeleteAccount } from '@/account/DeleteAccountSection';
-import { useAuth, useAuthActions } from '@/auth';
+import { useAuth } from '@/auth';
 import { ParentControls } from '@/controls';
 import { avatarMeta } from '@/child';
 import { ContentSafetySummary } from '@/components/content-safety';
@@ -322,7 +322,6 @@ function DashboardSection() {
 
 export default function ParentHomeScreen() {
   const auth = useAuth();
-  const { signOut } = useAuthActions();
   const uid = useParentUid();
   const queryClient = useQueryClient();
   const offline = useOffline();
@@ -337,9 +336,6 @@ export default function ParentHomeScreen() {
             <Text variant="caption" color="textMuted">
               Signed in as {auth.email ?? 'parent'}
             </Text>
-            <View style={styles.signOut}>
-              <Button label="Sign out" variant="secondary" onPress={signOut} />
-            </View>
           </View>
 
           <OfflineBanner
@@ -369,7 +365,7 @@ export default function ParentHomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingVertical: spacing.lg, gap: spacing.lg },
+  content: { paddingBottom: spacing.lg, gap: spacing.lg },
   dashboard: { gap: spacing.sm },
   rewardGroup: { gap: spacing.xxs, marginTop: spacing.xs },
   rewardRow: {
@@ -381,7 +377,6 @@ const styles = StyleSheet.create({
   },
   rewardLabel: { flex: 1 },
   header: { gap: spacing.xxs },
-  signOut: { alignSelf: 'flex-start', marginTop: spacing.xs },
   childList: { gap: spacing.xs },
   childCard: {
     flexDirection: 'row',

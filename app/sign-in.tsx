@@ -320,7 +320,6 @@ const styles = StyleSheet.create({
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingTop: spacing.sm,
   },
   header: {
     gap: spacing.xxs,

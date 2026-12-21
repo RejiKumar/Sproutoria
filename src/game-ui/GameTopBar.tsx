@@ -1,5 +1,6 @@
 import { StyleSheet, Text as RNText, View } from 'react-native';
 
+import { useAuth } from '@/auth';
 import { PressedScale } from '@/design-system/PressedScale';
 import { ProgressBar } from '@/game-ui/ProgressBar';
 import { glowStyle, hexToRgba } from '@/theme/glow';
@@ -70,8 +71,12 @@ export function GameTopBar({
   hintLabel = 'Show hint',
   hintVisible = false,
 }: GameTopBarProps) {
+  const { isSignedIn } = useAuth();
   return (
-    <View style={styles.bar} testID="game-top-bar">
+    <View
+      style={[styles.bar, isSignedIn ? { paddingRight: CONTROL + spacing.md } : null]}
+      testID="game-top-bar"
+    >
       {onBack ? <RoundControl glyph="‹" label="Back" onPress={onBack} testID="game-back" /> : null}
       <ProgressBar
         progress={progress}
