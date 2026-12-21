@@ -135,13 +135,17 @@ export function AdventurePath({
           return null;
         }
         const isCurrent = node.state === 'current';
+        // Several games can be "current" at once; the mascot stands on the first only, so it never
+        // piles up over the neighbouring nodes and labels.
+        const hasMascot =
+          isCurrent && mascot && nodes.findIndex((n) => n.state === 'current') === index;
         return (
           <View
             key={node.id}
             testID={`adventure-node-${node.id}`}
             style={[styles.nodeSlot, { left: point.x - NODE / 2, top: point.y - NODE / 2 }]}
           >
-            {isCurrent && mascot ? (
+            {hasMascot && mascot ? (
               <View pointerEvents="none" style={styles.mascot} testID="adventure-mascot">
                 <CharacterSprite
                   character={mascot.character}

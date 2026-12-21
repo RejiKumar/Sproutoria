@@ -362,6 +362,8 @@ export default function MeTab() {
 
 const styles = StyleSheet.create({
   content: {
+    // Clears the sign-out control pinned top right.
+    paddingTop: 56,
     gap: spacing.lg,
     paddingBottom: spacing.xxl,
   },
