@@ -69,7 +69,7 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   scene: {
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
   },
   tabBar: {
     backgroundColor: palette.gameAbyss,

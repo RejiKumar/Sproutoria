@@ -11,6 +11,7 @@ import { ReduceMotionProvider } from '@/motion/reduce-motion';
 import { deferUntilIdle, markInteractionsIdle, markStartup } from '@/performance';
 import { queryClient } from '@/lib/queryClient';
 import { useRootStore } from '@/state/rootStore';
+import { SkyBackdrop } from '@/game-ui/SkyBackdrop';
 import { colors } from '@/theme/colors';
 
 export default function RootLayout() {
@@ -30,11 +31,14 @@ export default function RootLayout() {
     <ReduceMotionProvider>
       <QueryClientProvider client={queryClient}>
         <View style={{ flex: 1, backgroundColor: colors.background }}>
+          {/* One backdrop for the whole app: a per-screen canvas repaints on every navigation, which
+              shows as a blink. Screens and the navigator are transparent over it. */}
+          <SkyBackdrop testID="app-backdrop" />
           <Stack
             screenOptions={{
               headerShown: false,
               // Without this the navigator's default (white) theme background flashes between screens.
-              contentStyle: { backgroundColor: colors.background },
+              contentStyle: { backgroundColor: 'transparent' },
             }}
           >
             <Stack.Screen name="(tabs)" />

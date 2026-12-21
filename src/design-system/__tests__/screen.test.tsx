@@ -6,7 +6,6 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { Screen } from '@/design-system/Screen';
 import { Text } from '@/design-system/Text';
-import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 
 const insets = { top: 4, right: 5, bottom: 6, left: 7 };
@@ -26,7 +25,7 @@ describe('Screen', () => {
     expect(screen.getByText('Hello screen')).toBeTruthy();
   });
 
-  it('fills the atmosphere and applies safe-area insets', async () => {
+  it('lets the shared app backdrop show through and applies safe-area insets', async () => {
     const { toJSON } = await render(
       <Screen>
         <Text>content</Text>
@@ -38,7 +37,7 @@ describe('Screen', () => {
     if (wrapper && !Array.isArray(wrapper) && typeof wrapper === 'object' && 'props' in wrapper) {
       const style = StyleSheet.flatten(wrapper.props.style as object);
       expect(style).toMatchObject({
-        backgroundColor: colors.background,
+        backgroundColor: 'transparent',
         paddingTop: insets.top,
         paddingBottom: insets.bottom,
       });

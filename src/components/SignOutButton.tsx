@@ -1,6 +1,6 @@
 import { useAuth, useAuthActions } from '@/auth';
 import { RoundControl } from '@/game-ui/GameTopBar';
-import { StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { spacing } from '@/theme/spacing';
 
@@ -16,14 +16,26 @@ export function SignOutButton() {
 
 function SignOutControl() {
   const { signOut } = useAuthActions();
+
+  const confirmSignOut = () => {
+    // A child can reach this control, so ask first; then say plainly that it worked.
+    Alert.alert('Sign out?', 'You will need to sign in again to use the parent area.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Sign out',
+        style: 'destructive',
+        onPress: () => {
+          void signOut().then(() => {
+            Alert.alert('Signed out', 'You have been signed out.');
+          });
+        },
+      },
+    ]);
+  };
+
   return (
     <View style={styles.wrap} pointerEvents="box-none">
-      <RoundControl
-        glyph="🚪"
-        label="Sign out"
-        onPress={() => void signOut()}
-        testID="sign-out-icon"
-      />
+      <RoundControl glyph="🚪" label="Sign out" onPress={confirmSignOut} testID="sign-out-icon" />
     </View>
   );
 }

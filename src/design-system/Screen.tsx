@@ -3,7 +3,6 @@ import { StyleSheet, StyleProp, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SignOutButton } from '@/components/SignOutButton';
-import { SkyBackdrop } from '@/game-ui/SkyBackdrop';
 import { colors } from '@/theme/colors';
 import { responsiveValue, useBreakpoints } from '@/theme/responsive';
 import { spacing } from '@/theme/spacing';
@@ -25,6 +24,8 @@ export function Screen({ children, style, backdrop = true }: PropsWithChildren<S
     <View
       style={[
         styles.wrapper,
+        // The shared app backdrop shows through; only screens that paint their own art are opaque.
+        backdrop ? styles.transparent : null,
         {
           paddingTop: insets.top,
           paddingBottom: insets.bottom,
@@ -32,14 +33,6 @@ export function Screen({ children, style, backdrop = true }: PropsWithChildren<S
       ]}
     >
       <View style={[styles.shell, { maxWidth: spacing.maxWidth }]}>
-        {backdrop ? (
-          <View
-            pointerEvents="none"
-            style={[styles.fullBleed, { top: -insets.top, bottom: -insets.bottom }]}
-          >
-            <SkyBackdrop />
-          </View>
-        ) : null}
         <View
           style={[
             styles.content,
@@ -65,6 +58,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
     alignItems: 'center',
+  },
+  transparent: {
+    backgroundColor: 'transparent',
   },
   /** Extends the atmosphere under the status and navigation bar insets. */
   fullBleed: {
