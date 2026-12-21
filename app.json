@@ -9,7 +9,7 @@
     "scheme": "wondersprout",
     "android": {
       "package": "com.sproutoria.app",
-      "versionCode": 2,
+      "versionCode": 3,
       "googleServicesFile": "./google-services.json",
       "predictiveBackGestureEnabled": false,
       "blockedPermissions": [
