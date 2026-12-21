@@ -7,7 +7,14 @@ export interface AudioService {
   /** Reads text aloud, replacing anything currently being spoken. */
   speak(text: string): Promise<void>;
   stopSpeaking(): Promise<void>;
+  /** Reads text after whatever is being spoken finishes, without cutting it off. */
+  speakQueued?(text: string): Promise<void>;
+  /** Resolves once the current read-aloud has finished (or after a safety cap). */
+  whenIdle?(): Promise<void>;
+  isSpeaking?(): boolean;
 }
+
+const IDLE_CAP_MS = 6000;
 
 export class NoopAudioService implements AudioService {
   async playCue(_cue: SoundCue): Promise<void> {}
@@ -25,6 +32,61 @@ interface PlayerLike {
 /** Real implementation over expo-audio (effects) and expo-speech (read-aloud). */
 export class ExpoAudioService implements AudioService {
   private players: Partial<Record<SoundCue, PlayerLike>> = {};
+  private speaking = 0;
+  private idleWaiters: (() => void)[] = [];
+
+  private markDone = (): void => {
+    this.speaking = Math.max(0, this.speaking - 1);
+    if (this.speaking === 0) {
+      const waiters = this.idleWaiters;
+      this.idleWaiters = [];
+      waiters.forEach((resolve) => resolve());
+    }
+  };
+
+  private begin(text: string): void {
+    const Speech = require('expo-speech') as typeof import('expo-speech');
+    this.speaking += 1;
+    let finished = false;
+    const done = () => {
+      if (!finished) {
+        finished = true;
+        this.markDone();
+      }
+    };
+    Speech.speak(text, {
+      rate: 0.9,
+      pitch: 1.1,
+      onDone: done,
+      onStopped: done,
+      onError: done,
+    });
+  }
+
+  async speakQueued(text: string): Promise<void> {
+    try {
+      this.begin(text);
+    } catch {
+      // Narration is optional.
+    }
+  }
+
+  isSpeaking(): boolean {
+    return this.speaking > 0;
+  }
+
+  whenIdle(): Promise<void> {
+    if (this.speaking === 0) {
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      const timer = setTimeout(resolve, IDLE_CAP_MS);
+      this.idleWaiters.push(() => {
+        clearTimeout(timer);
+        resolve();
+      });
+    });
+  }
 
   private getPlayer(cue: SoundCue): PlayerLike {
     const existing = this.players[cue];
@@ -58,7 +120,7 @@ export class ExpoAudioService implements AudioService {
     try {
       const Speech = require('expo-speech') as typeof import('expo-speech');
       Speech.stop();
-      Speech.speak(text, { rate: 0.9, pitch: 1.1 });
+      this.begin(text);
     } catch {
       // Narration is optional.
     }

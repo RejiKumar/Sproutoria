@@ -94,6 +94,6 @@ jest.mock('expo-audio', () => ({
 }));
 
 jest.mock('expo-speech', () => ({
-  speak: jest.fn(),
+  speak: jest.fn((_text, options) => options && options.onDone && options.onDone()),
   stop: jest.fn(),
 }));

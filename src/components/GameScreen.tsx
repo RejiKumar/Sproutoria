@@ -4,7 +4,7 @@ import { Image, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react
 import { announce, feedbackAnnouncement, rewardAnnouncement } from '@/a11y';
 import { ConfettiBurst } from '@/celebration/ConfettiBurst';
 import { FlowerBurst } from '@/celebration/FlowerBurst';
-import { narrate, playCue, stopNarration } from '@/audio';
+import { isNarrating, narrate, playCue, stopNarration, whenNarrationIdle } from '@/audio';
 import { optionGlyph, spokenOption, usePreReaderStore } from '@/prereader';
 import { encouragementFor } from '@/character/guide';
 import { getHapticsService } from '@/haptics';
@@ -150,10 +150,21 @@ export function GameScreen({
     if (!isHeldResult || !feedback || whyOpen) {
       return;
     }
+    let cancelled = false;
     autoAdvanceTimer.current = setTimeout(() => {
-      setReleasedFeedbackId(feedback.questionId);
+      // Let the spoken feedback finish before moving to the next question.
+      if (!isNarrating()) {
+        setReleasedFeedbackId(feedback.questionId);
+        return;
+      }
+      void whenNarrationIdle().then(() => {
+        if (!cancelled) {
+          setReleasedFeedbackId(feedback.questionId);
+        }
+      });
     }, RESULT_HOLD_MS);
     return () => {
+      cancelled = true;
       if (autoAdvanceTimer.current) {
         clearTimeout(autoAdvanceTimer.current);
       }
@@ -421,7 +432,8 @@ function QuestionScene({
   const preReader = usePreReaderStore((state) => state.enabled);
   useEffect(() => {
     // Pre-reader mode always reads the question: the words on screen are not the way in.
-    narrate(prompt, preReader);
+    // Queued, so it never cuts off the praise/encouragement that is still being spoken.
+    narrate(prompt, preReader, true);
   }, [prompt, preReader]);
 
   return (

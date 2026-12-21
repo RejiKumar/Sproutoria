@@ -58,8 +58,22 @@ export function stopNarration(): void {
 }
 
 /** Reads text aloud if narration is on. `force` is for an explicit "read to me" tap. */
-export function narrate(text: string, force = false): void {
+export function narrate(text: string, force = false, queue = false): void {
   if (force || useAudioSettings.getState().narrationEnabled) {
-    void getAudioService().speak(text);
+    const audio = getAudioService();
+    if (queue && audio.speakQueued) {
+      void audio.speakQueued(text);
+    } else {
+      void audio.speak(text);
+    }
   }
+}
+
+/** Resolves when any read-aloud in progress has finished, so UI can wait before moving on. */
+export function isNarrating(): boolean {
+  return getAudioService().isSpeaking?.() ?? false;
+}
+
+export function whenNarrationIdle(): Promise<void> {
+  return getAudioService().whenIdle?.() ?? Promise.resolve();
 }
