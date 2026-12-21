@@ -1,5 +1,5 @@
 import { BackButton } from '@/design-system/BackButton';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -151,6 +151,14 @@ function ChildList() {
   const { activeChildId, setActiveChild } = useActiveChild();
   const { mutateAsync: deleteChild, isPending } = useDeleteChild();
 
+  // Progress is saved against the active child, so never leave a family with profiles but none active.
+  const hasActive = children.some((child) => child.childId === activeChildId);
+  useEffect(() => {
+    if (!hasActive && children.length > 0) {
+      setActiveChild(children[0].childId);
+    }
+  }, [hasActive, children, setActiveChild]);
+
   if (isLoading) {
     return <ActivityIndicator color={colors.primary} />;
   }
@@ -179,7 +187,7 @@ function ChildList() {
           <Pressable
             key={child.childId}
             accessibilityRole="button"
-            onPress={() => setActiveChild(active ? null : child.childId)}
+            onPress={() => setActiveChild(child.childId)}
             style={[styles.childCard, active && styles.childCardActive]}
           >
             <AvatarBadge emoji={avatarMeta(child.avatarId).initial} id={child.childId} size={40} />
