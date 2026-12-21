@@ -37,6 +37,9 @@ export default function RootLayout() {
           <Stack
             screenOptions={{
               headerShown: false,
+              // Screens are transparent over the shared backdrop, so a slide or fade would show the
+              // previous screen through the new one. Switch instantly instead.
+              animation: 'none',
               // Without this the navigator's default (white) theme background flashes between screens.
               contentStyle: { backgroundColor: 'transparent' },
             }}
