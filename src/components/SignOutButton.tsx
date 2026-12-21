@@ -24,7 +24,7 @@ export function SignOutButton() {
       style={[styles.button, { top: insets.top + 6 }]}
       testID="sign-out-icon"
     >
-      <Text style={styles.icon}>⎋</Text>
+      <Text style={styles.icon}>🚪</Text>
     </Pressable>
   );
 }
